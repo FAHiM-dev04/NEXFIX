@@ -1,0 +1,1064 @@
+﻿@model IEnumerable<NEXFIX.ViewModels.TechnicianRepairJobViewModel>
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Technician Dashboard";
+
+    int pendingCount = ViewBag.PendingCount ?? 0;
+    int inProgressCount = ViewBag.InProgressCount ?? 0;
+    int completedCount = ViewBag.CompletedCount ?? 0;
+    int totalRecords = ViewBag.TotalRecords ?? 0;
+
+    string currentSearch = ViewBag.Search as string ?? "";
+}
+
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css"
+      rel="stylesheet" />
+
+<style>
+    .technician-dashboard {
+        padding: 10px 5px 30px;
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+        .page-heading h2 {
+            color: #172554;
+            font-size: 25px;
+            font-weight: 750;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    .heading-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        background: #e8efff;
+        color: #1d4ed8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .heading-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    /* STATISTICS */
+
+    .dashboard-stat {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        padding: 21px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: .2s;
+    }
+
+        .dashboard-stat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 22px rgba(15, 23, 42, .07);
+        }
+
+    .stat-icon {
+        width: 49px;
+        height: 49px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+        .stat-icon.pending {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        .stat-icon.progress {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .stat-icon.completed {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+    .stat-label {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 550;
+        margin-bottom: 5px;
+    }
+
+    .stat-value {
+        color: #172554;
+        font-size: 25px;
+        font-weight: 750;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .stat-description {
+        color: #94a3b8;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    /* MAIN CARD */
+
+    .repair-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 14px;
+        box-shadow: 0 5px 22px rgba(15, 23, 42, .05);
+        overflow: hidden;
+    }
+
+    .card-top {
+        padding: 22px 25px;
+        border-bottom: 1px solid #edf0f5;
+        background: #fbfcfe;
+    }
+
+        .card-top h5 {
+            color: #172554;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 5px;
+        }
+
+        .card-top p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .card-content {
+        padding: 24px 25px;
+    }
+
+    /* SEARCH */
+
+    .search-input {
+        min-height: 48px;
+        border: 1px solid #dbe2ea;
+        border-radius: 8px;
+        font-size: 14px;
+        padding: 10px 14px;
+        box-shadow: none;
+    }
+
+        .search-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+        }
+
+    .btn-search {
+        min-height: 48px;
+        background: #172554;
+        color: white;
+        border: 1px solid #172554;
+        border-radius: 8px;
+        padding: 10px 19px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+        .btn-search:hover {
+            background: #243b75;
+            color: white;
+        }
+
+    .btn-clear {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #dbe2ea;
+        color: #475569;
+        background: white;
+        border-radius: 8px;
+        padding: 10px 17px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .btn-clear:hover {
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+    /* TABLE */
+
+    .table-responsive {
+        border: 1px solid #edf0f5;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    #technicianJobsTable {
+        font-size: 13px;
+        width: 100%;
+    }
+
+    .tabulator {
+        border: none;
+        background: white;
+        font-family: inherit;
+    }
+
+        .tabulator .tabulator-header {
+            background: #172554;
+            color: white;
+            border-bottom: none;
+        }
+
+            .tabulator .tabulator-header .tabulator-col {
+                background: #172554;
+                color: white;
+                border-right: none;
+            }
+
+                .tabulator .tabulator-header .tabulator-col:hover {
+                    background: #243b75;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-content {
+                    padding: 16px 15px;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+                    font-size: 12px;
+                    font-weight: 650;
+                    white-space: nowrap;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-sorter {
+                    color: white;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-arrow {
+                    border-bottom-color: white;
+                }
+
+                .tabulator .tabulator-header .tabulator-col.tabulator-col-sorter-element {
+                    cursor: pointer;
+                }
+
+    .tabulator-row {
+        background: white;
+        border-bottom: 1px solid #edf0f5;
+        min-height: 52px;
+        transition: background .2s;
+    }
+
+        .tabulator-row:hover {
+            background: #f8faff !important;
+        }
+
+        .tabulator-row:last-child {
+            border-bottom: none;
+        }
+
+        .tabulator-row .tabulator-cell {
+            padding: 16px 15px;
+            color: #475569;
+            font-size: 13px;
+            border-right: none;
+            vertical-align: middle;
+        }
+
+            .tabulator-row .tabulator-cell:last-child {
+                overflow: visible;
+            }
+
+    /* TABLE CONTENT */
+
+    .job-number {
+        color: #1d4ed8;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .customer-value {
+        color: #172554;
+        font-weight: 650;
+    }
+
+    .device-value {
+        color: #475569;
+        font-weight: 500;
+    }
+
+    .not-provided {
+        color: #94a3b8;
+        font-style: italic;
+        font-size: 12px;
+    }
+
+    .status-badge,
+    .priority-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .status-inprogress {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .status-completed {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-delivered {
+        background: #f0fdf4;
+        color: #166534;
+    }
+
+    .status-cancelled {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .status-default {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .priority-normal {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .priority-high {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .priority-urgent {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: nowrap;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border-radius: 7px;
+        padding: 7px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .btn-view {
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+    }
+
+        .btn-view:hover {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+    /* RECORD COUNT AND EMPTY STATE */
+
+    .total-records {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 18px;
+    }
+
+    .empty-state {
+        padding: 55px 20px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .empty-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 18px;
+        background: #eff6ff;
+        color: #3b82f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 18px;
+    }
+
+    .empty-state h5 {
+        color: #172554;
+        font-weight: 700;
+        font-size: 17px;
+        margin-bottom: 7px;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    .table-error {
+        display: none;
+        background: #fef2f2;
+        color: #b91c1c;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+    /* PAGINATION */
+
+    .tabulator .tabulator-footer {
+        background: #fbfcfe;
+        border-top: 1px solid #edf0f5;
+        padding: 10px 12px;
+        color: #475569;
+    }
+
+        .tabulator .tabulator-footer .tabulator-page {
+            border: 1px solid #dbe2ea;
+            border-radius: 6px;
+            padding: 5px 9px;
+            margin: 0 2px;
+            background: white;
+            color: #475569;
+        }
+
+            .tabulator .tabulator-footer .tabulator-page.active {
+                background: #172554;
+                border-color: #172554;
+                color: white;
+            }
+
+            .tabulator .tabulator-footer .tabulator-page:disabled {
+                opacity: .4;
+            }
+
+        .tabulator .tabulator-footer .tabulator-page-size {
+            border: 1px solid #dbe2ea;
+            border-radius: 6px;
+            padding: 6px 9px;
+            color: #475569;
+            background: white;
+        }
+
+    @@media (max-width: 768px) {
+        .technician-dashboard {
+            padding: 5px 0 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 21px;
+        }
+
+        .heading-content {
+            gap: 11px;
+        }
+
+        .card-content {
+            padding: 17px;
+        }
+
+        .card-top {
+            padding: 18px;
+        }
+
+        .dashboard-stat {
+            padding: 17px;
+        }
+    }
+</style>
+
+<div class="technician-dashboard">
+
+    <!-- PAGE HEADING -->
+    <div class="page-heading">
+
+        <div class="heading-content">
+
+            <div class="heading-icon">
+                <i class="bi bi-speedometer2"></i>
+            </div>
+
+            <div>
+                <h2>Technician Dashboard</h2>
+                <p>View and manage the repair jobs assigned to you.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- JOB STATISTICS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="dashboard-stat">
+
+                <div class="stat-icon pending">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+
+                <div>
+                    <div class="stat-label">Pending Jobs</div>
+                    <h3 class="stat-value">@pendingCount</h3>
+                    <div class="stat-description">Waiting to be started</div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-stat">
+
+                <div class="stat-icon progress">
+                    <i class="bi bi-tools"></i>
+                </div>
+
+                <div>
+                    <div class="stat-label">In Progress</div>
+                    <h3 class="stat-value">@inProgressCount</h3>
+                    <div class="stat-description">Currently being repaired</div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-stat">
+
+                <div class="stat-icon completed">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div>
+                    <div class="stat-label">Completed Jobs</div>
+                    <h3 class="stat-value">@completedCount</h3>
+                    <div class="stat-description">Successfully completed</div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ASSIGNED REPAIR JOBS CARD -->
+    <div class="repair-card">
+
+        <div class="card-top">
+
+            <h5>
+                <i class="bi bi-clipboard2-check me-2"></i>
+                My Assigned Repair Jobs
+            </h5>
+
+            <p>
+                View, search, sort and track your assigned repair jobs.
+            </p>
+
+        </div>
+
+        <div class="card-content">
+
+            <!-- SEARCH -->
+            <div class="row g-2 mb-4">
+
+                <div class="col-md-6">
+
+                    <input type="text"
+                           id="jobSearch"
+                           class="form-control search-input"
+                           placeholder="Search by job number, customer, device or status..."
+                           value="@currentSearch"
+                           autocomplete="off" />
+
+                </div>
+
+                <div class="col-auto">
+
+                    <button type="button"
+                            class="btn-search"
+                            id="searchButton">
+
+                        <i class="bi bi-search me-1"></i>
+                        Search
+
+                    </button>
+
+                </div>
+
+                <div class="col-auto">
+
+                    <button type="button"
+                            class="btn-clear"
+                            id="clearButton">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Clear
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- ERROR MESSAGE -->
+            <div class="table-error" id="tableError">
+
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                Unable to load assigned repair jobs.
+                Please refresh the page and try again.
+
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-responsive">
+
+                <div id="technicianJobsTable"></div>
+
+            </div>
+
+            <!-- RECORD COUNT -->
+            <div class="total-records" id="recordCount">
+                <i class="bi bi-clipboard2-check me-1"></i>
+                Total assigned jobs: <strong>@totalRecords</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const dataUrl = '@Url.Action("Index", "Technician")';
+        const detailsUrl = '@Url.Action("Details", "Technician")';
+
+        let currentSearch = "";
+        let table = null;
+
+        const tableError = document.getElementById("tableError");
+        const recordCount = document.getElementById("recordCount");
+        const searchInput = document.getElementById("jobSearch");
+
+        // Use the search value supplied by the controller.
+        currentSearch = searchInput.value.trim();
+
+        // HTML ESCAPING
+        function escapeHtml(value) {
+
+            return String(value ?? "").replace(/[&<>"']/g, function (character) {
+
+                return {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                }[character];
+
+            });
+        }
+
+        // STATUS FORMATTER
+        function statusFormatter(cell) {
+
+            const value = cell.getValue() || "Unknown";
+            const normalized = value.toLowerCase().replace(/\s+/g, "");
+
+            let cssClass = "status-default";
+
+            if (normalized === "pending") {
+                cssClass = "status-pending";
+            }
+            else if (normalized === "inprogress" ||
+                normalized === "waitingforparts") {
+                cssClass = "status-inprogress";
+            }
+            else if (normalized === "completed") {
+                cssClass = "status-completed";
+            }
+            else if (normalized === "delivered") {
+                cssClass = "status-delivered";
+            }
+            else if (normalized === "cancelled") {
+                cssClass = "status-cancelled";
+            }
+
+            return `
+                    <span class="status-badge ${cssClass}">
+                        ${escapeHtml(value === "InProgress" ? "In Progress" : value)}
+                    </span>`;
+        }
+
+        // PRIORITY FORMATTER
+        function priorityFormatter(cell) {
+
+            const value = cell.getValue() || "Normal";
+            const normalized = value.toLowerCase();
+
+            let cssClass = "priority-normal";
+
+            if (normalized === "high") {
+                cssClass = "priority-high";
+            }
+            else if (normalized === "urgent") {
+                cssClass = "priority-urgent";
+            }
+
+            return `
+                    <span class="priority-badge ${cssClass}">
+                        ${escapeHtml(value)}
+                    </span>`;
+        }
+
+        // DATE FORMATTER
+        function dateFormatter(cell) {
+
+            const value = cell.getValue();
+
+            if (!value) {
+                return `<span class="not-provided">Not provided</span>`;
+            }
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return escapeHtml(value);
+            }
+
+            return `
+                    <span class="date-value">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        ${escapeHtml(date.toLocaleString())}
+                    </span>`;
+        }
+
+        // ACTION FORMATTER
+        function actionFormatter(cell) {
+
+            const row = cell.getRow().getData();
+            const id = encodeURIComponent(row.repairJobId);
+
+            return `
+                    <div class="action-buttons">
+
+                        <a class="action-btn btn-view"
+                           href="${detailsUrl}?id=${id}"
+                           title="View Repair Job">
+
+                            <i class="bi bi-eye"></i>
+                            View
+
+                        </a>
+
+                    </div>`;
+        }
+
+        // =====================================================
+        // TABULATOR TABLE
+        // =====================================================
+
+        table = new Tabulator("#technicianJobsTable", {
+
+            ajaxURL: dataUrl,
+            ajaxConfig: "GET",
+
+            // REMOTE SORTING
+            sortMode: "remote",
+            columnHeaderSortMulti: false,
+            headerSortClickElement: "header",
+
+            // REMOTE PAGINATION
+            pagination: true,
+            paginationMode: "remote",
+            paginationSize: 20,
+            paginationSizeSelector: [10, 20, 50, 100],
+
+            // TABLE LAYOUT
+            layout: "fitColumns",
+            responsiveLayout: "collapse",
+
+            placeholder: `
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+                            <i class="bi bi-tools"></i>
+                        </div>
+
+                        <h5>No Assigned Repair Jobs Found</h5>
+
+                        <p>
+                            There are currently no repair jobs assigned to you.
+                        </p>
+
+                    </div>`,
+
+            // GENERATE REQUEST URL
+            ajaxURLGenerator: function (url, config, params) {
+
+                const query = new URLSearchParams();
+
+                query.set("page", params.page ?? 1);
+                query.set("size", params.size ?? 20);
+                query.set("search", currentSearch);
+
+                // Same working sorting implementation as RepairJob.
+                const activeSorters = table
+                    ? table.getSorters().map(function (sorter) {
+
+                        return {
+                            field: sorter.field,
+                            dir: sorter.dir
+                        };
+
+                    })
+                    : [];
+
+                query.set("sorters", JSON.stringify(activeSorters));
+
+                const requestUrl = `${url}?${query.toString()}`;
+
+                console.log("Technician active sorters:", activeSorters);
+                console.log("Technician request:", requestUrl);
+
+                return requestUrl;
+            },
+
+            // HANDLE SERVER RESPONSE
+            ajaxResponse: function (url, params, response) {
+
+                tableError.style.display = "none";
+
+                const total = response.totalRecords ?? 0;
+
+                recordCount.innerHTML = `
+                        <i class="bi bi-clipboard2-check me-1"></i>
+                        Total assigned jobs:
+                        <strong>${Number(total).toLocaleString()}</strong>
+                    `;
+
+                return response;
+            },
+
+            // HANDLE AJAX ERRORS
+            ajaxError: function (error) {
+
+                console.error("Technician Jobs AJAX error:", error);
+
+                tableError.style.display = "block";
+
+                recordCount.textContent =
+                    "Unable to load assigned repair jobs.";
+            },
+
+            // TABLE COLUMNS
+            columns: [
+
+                {
+                    title: "Job Number",
+                    field: "jobNumber",
+                    minWidth: 145,
+                    headerSort: true,
+                    sorter: "string",
+
+                    formatter: function (cell) {
+
+                        return `
+                                <span class="job-number">
+                                    ${escapeHtml(cell.getValue() || "—")}
+                                </span>`;
+                    }
+                },
+
+                {
+                    title: "Customer Name",
+                    field: "customerName",
+                    minWidth: 155,
+                    headerSort: true,
+                    sorter: "string",
+
+                    formatter: function (cell) {
+
+                        const value = cell.getValue();
+
+                        if (!value) {
+                            return `<span class="not-provided">Not provided</span>`;
+                        }
+
+                        return `
+                                <span class="customer-value">
+                                    <i class="bi bi-person me-1"></i>
+                                    ${escapeHtml(value)}
+                                </span>`;
+                    }
+                },
+
+                {
+                    title: "Device",
+                    field: "deviceName",
+                    minWidth: 155,
+                    headerSort: true,
+                    sorter: "string",
+
+                    formatter: function (cell) {
+
+                        const value = cell.getValue();
+
+                        if (!value) {
+                            return `<span class="not-provided">Not provided</span>`;
+                        }
+
+                        return `
+                                <span class="device-value">
+                                    <i class="bi bi-laptop me-1"></i>
+                                    ${escapeHtml(value)}
+                                </span>`;
+                    }
+                },
+
+                {
+                    title: "Priority",
+                    field: "priority",
+                    minWidth: 110,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: priorityFormatter
+                },
+
+                {
+                    title: "Status",
+                    field: "status",
+                    minWidth: 120,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: statusFormatter
+                },
+
+                {
+                    title: "Received At",
+                    field: "receivedAt",
+                    minWidth: 165,
+                    headerSort: true,
+                    sorter: "datetime",
+                    formatter: dateFormatter
+                },
+
+                {
+                    title: "Actions",
+                    field: "repairJobId",
+                    minWidth: 90,
+                    width: 90,
+                    headerSort: false,
+                    hozAlign: "center",
+                    formatter: actionFormatter
+                }
+
+            ]
+
+        });
+
+        // =====================================================
+        // SEARCH
+        // =====================================================
+
+        function performSearch() {
+
+            currentSearch = searchInput.value.trim();
+
+            if (table.getPage() === 1) {
+                table.setData();
+            }
+            else {
+                table.setPage(1);
+            }
+        }
+
+        document.getElementById("searchButton")
+            .addEventListener("click", performSearch);
+
+        searchInput.addEventListener("keydown", function (event) {
+
+            if (event.key === "Enter") {
+                performSearch();
+            }
+
+        });
+
+        // =====================================================
+        // CLEAR SEARCH
+        // =====================================================
+
+        document.getElementById("clearButton")
+            .addEventListener("click", function () {
+
+                searchInput.value = "";
+                currentSearch = "";
+
+                if (table.getPage() === 1) {
+                    table.setData();
+                }
+                else {
+                    table.setPage(1);
+                }
+
+            });
+
+    });
+</script>

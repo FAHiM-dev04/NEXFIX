@@ -1,0 +1,1524 @@
+﻿@model IEnumerable<NEXFIX.Models.Payment>
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Payment History";
+
+    bool isCompanyHistory = ViewBag.IsCompanyHistory == true;
+    bool canExport = User.IsInRole("Admin") || User.IsInRole("Manager");
+
+    decimal finalCost = ViewBag.FinalCost ?? 0m;
+    decimal totalPaid = ViewBag.TotalPaid ?? 0m;
+    decimal remainingBalance = finalCost - totalPaid;
+
+    int totalTransactions = ViewBag.totalTransactions ?? 0;
+
+    var payments = Model ?? Enumerable.Empty<NEXFIX.Models.Payment>();
+}
+
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css"
+      rel="stylesheet" />
+
+<style>
+    .payment-management {
+        padding: 10px 5px 30px;
+        min-width: 0;
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .heading-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .page-heading h2 {
+        color: #172554;
+        font-size: 25px;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .page-heading p {
+        color: #64748b;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .heading-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        background: #e8efff;
+        color: #1d4ed8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .job-reference {
+        color: #1d4ed8;
+        font-weight: 700;
+    }
+
+    /* Export Buttons */
+
+    .btn-export {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .btn-export-pdf {
+        background: #fff1f2;
+        color: #be123c;
+        border: 1px solid #fecdd3;
+    }
+
+        .btn-export-pdf:hover {
+            background: #ffe4e6;
+            color: #9f1239;
+        }
+
+    .btn-export-excel {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+    }
+
+        .btn-export-excel:hover {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+    .btn-add-payment {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #1d4ed8;
+        color: white;
+        border: 1px solid #1d4ed8;
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+        .btn-add-payment:hover {
+            background: #1e40af;
+            color: white;
+            border-color: #1e40af;
+        }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: white;
+        color: #475569;
+        border: 1px solid #dbe2ea;
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+        .btn-back:hover {
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+    /* Main Card */
+
+    .payment-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 14px;
+        box-shadow: 0 5px 22px rgba(15, 23, 42, .05);
+        overflow: hidden;
+        min-width: 0;
+    }
+
+    .card-top {
+        padding: 22px 25px;
+        border-bottom: 1px solid #edf0f5;
+        background: #fbfcfe;
+    }
+
+        .card-top h5 {
+            color: #172554;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 5px;
+        }
+
+        .card-top p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .card-content {
+        padding: 24px 25px;
+        min-width: 0;
+    }
+
+    /* Summary Cards */
+
+    .summary-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        height: 100%;
+        padding: 21px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: .2s;
+    }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 22px rgba(15, 23, 42, .07);
+        }
+
+    .summary-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+        .summary-icon.blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .summary-icon.green {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .summary-icon.orange {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+    .summary-label {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 550;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        color: #172554;
+        font-size: 21px;
+        font-weight: 750;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+        .summary-value.green-text {
+            color: #15803d;
+        }
+
+        .summary-value.orange-text {
+            color: #c2410c;
+        }
+
+    /* Search */
+
+    .search-input {
+        min-height: 45px;
+        border: 1px solid #dbe2ea;
+        border-radius: 8px;
+        font-size: 14px;
+        padding: 10px 14px;
+        box-shadow: none;
+    }
+
+        .search-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+        }
+
+    .btn-search {
+        min-height: 45px;
+        background: #172554;
+        color: white;
+        border: 1px solid #172554;
+        border-radius: 8px;
+        padding: 10px 17px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+        .btn-search:hover {
+            background: #243b75;
+            color: white;
+        }
+
+    .btn-clear {
+        min-height: 45px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #dbe2ea;
+        color: #475569;
+        background: white;
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+        .btn-clear:hover {
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+    /* Tabulator */
+
+    .table-responsive {
+        border: 1px solid #edf0f5;
+        border-radius: 10px;
+        overflow: hidden;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #paymentsTable {
+        font-size: 13px;
+        width: 100%;
+    }
+
+    .tabulator {
+        border: none;
+        background: white;
+        font-family: inherit;
+    }
+
+        .tabulator .tabulator-header {
+            background: #172554;
+            color: white;
+            border-bottom: none;
+        }
+
+            .tabulator .tabulator-header .tabulator-col {
+                background: #172554;
+                color: white;
+                border-right: none;
+            }
+
+                .tabulator .tabulator-header .tabulator-col:hover {
+                    background: #243b75;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-content {
+                    padding: 16px 15px;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+                    font-size: 12px;
+                    font-weight: 650;
+                    white-space: nowrap;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-sorter {
+                    color: white;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-arrow {
+                    border-bottom-color: white;
+                }
+
+    .tabulator-row {
+        background: white;
+        border-bottom: 1px solid #edf0f5;
+        min-height: 52px;
+        transition: background .2s;
+    }
+
+        .tabulator-row:hover {
+            background: #f8faff !important;
+        }
+
+        .tabulator-row .tabulator-cell {
+            padding: 16px 15px;
+            color: #475569;
+            font-size: 13px;
+            border-right: none;
+            vertical-align: middle;
+        }
+
+    .tabulator .tabulator-footer {
+        background: #fbfcfe;
+        border-top: 1px solid #edf0f5;
+        padding: 10px 12px;
+        color: #475569;
+    }
+
+        .tabulator .tabulator-footer .tabulator-page {
+            border: 1px solid #dbe2ea;
+            border-radius: 6px;
+            padding: 5px 9px;
+            margin: 0 2px;
+            background: white;
+            color: #475569;
+        }
+
+            .tabulator .tabulator-footer .tabulator-page.active {
+                background: #172554;
+                border-color: #172554;
+                color: white;
+            }
+
+            .tabulator .tabulator-footer .tabulator-page:disabled {
+                opacity: .4;
+            }
+
+        .tabulator .tabulator-footer .tabulator-page-size {
+            border: 1px solid #dbe2ea;
+            border-radius: 6px;
+            padding: 6px 9px;
+            color: #475569;
+            background: white;
+        }
+
+    /* Table Content */
+
+    .payment-id {
+        color: #94a3b8;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .job-number {
+        color: #1d4ed8;
+        font-weight: 700;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+        .job-number:hover {
+            color: #1e40af;
+            text-decoration: underline;
+        }
+
+    .payment-amount {
+        color: #15803d;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .method-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .reference-value {
+        color: #64748b;
+        font-size: 12px;
+        font-family: monospace;
+        white-space: nowrap;
+    }
+
+    .received-by {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .received-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #f0fdf4;
+        color: #16a34a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .received-name {
+        color: #172554;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .payment-date {
+        color: #64748b;
+        font-size: 12px;
+        white-space: nowrap;
+        line-height: 1.7;
+    }
+
+    .btn-receipt {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 7px;
+        padding: 7px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+        .btn-receipt:hover {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+    .not-provided {
+        color: #94a3b8;
+        font-style: italic;
+        font-size: 12px;
+    }
+
+    .total-records {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 18px;
+    }
+
+    .empty-state {
+        padding: 55px 20px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .empty-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 18px;
+        background: #eff6ff;
+        color: #3b82f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 18px;
+    }
+
+    .empty-state h5 {
+        color: #172554;
+        font-weight: 700;
+        font-size: 17px;
+        margin-bottom: 7px;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    .table-error {
+        display: none;
+        background: #fef2f2;
+        color: #b91c1c;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+    .notes-row td {
+        background: #fbfcfe !important;
+        color: #64748b !important;
+        font-size: 12px !important;
+        padding: 11px 16px !important;
+    }
+
+    .individual-payment-table {
+        min-width: 900px;
+        margin-bottom: 0;
+    }
+
+        .individual-payment-table thead th {
+            background: #172554;
+            color: white;
+            font-size: 12px;
+            font-weight: 650;
+            padding: 16px 15px;
+            white-space: nowrap;
+            border: none;
+        }
+
+        .individual-payment-table tbody td {
+            padding: 16px 15px;
+            color: #475569;
+            font-size: 13px;
+            border-bottom: 1px solid #edf0f5;
+            vertical-align: middle;
+        }
+
+        .individual-payment-table tbody tr:hover {
+            background: #f8faff;
+        }
+
+    @@media (max-width: 768px) {
+        .payment-management {
+            padding: 5px 0 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 21px;
+        }
+
+        .heading-content {
+            gap: 11px;
+        }
+
+        .card-content {
+            padding: 17px;
+        }
+
+        .card-top {
+            padding: 18px;
+        }
+
+        .summary-card {
+            padding: 17px;
+        }
+
+        .summary-value {
+            font-size: 19px;
+        }
+    }
+</style>
+
+<div class="payment-management">
+
+    <!-- Page Heading -->
+    <div class="page-heading">
+
+        <div class="heading-content">
+
+            <div class="heading-icon">
+                <i class="bi bi-credit-card-2-front"></i>
+            </div>
+
+            <div>
+                <h2>Payment History</h2>
+
+                @if (isCompanyHistory)
+                {
+                    <p>Manage, search and track your payment transactions.</p>
+                }
+                else
+                {
+                    <p>
+                        Payment history for
+                        <span class="job-reference">@ViewBag.JobNumber</span>
+                    </p>
+                }
+            </div>
+
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+
+            @if (isCompanyHistory)
+            {
+                <a asp-controller="RepairJob"
+                   asp-action="Index"
+                   class="btn-back">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Repair Jobs
+
+                </a>
+            }
+            else
+            {
+                @if (remainingBalance > 0)
+                {
+                    <a asp-controller="Payment"
+                       asp-action="Create"
+                       asp-route-id="@ViewBag.RepairJobId"
+                       class="btn-add-payment">
+
+                        <i class="bi bi-plus-lg"></i>
+                        Record Payment
+
+                    </a>
+                }
+
+                <a asp-controller="RepairJob"
+                   asp-action="Details"
+                   asp-route-id="@ViewBag.RepairJobId"
+                   class="btn-back">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Job
+
+                </a>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Success Message -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    <!-- Error Message -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    <!-- Summary Cards -->
+    @if (isCompanyHistory)
+    {
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6">
+                <div class="summary-card">
+
+                    <div class="summary-icon blue">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+
+                    <div>
+                        <div class="summary-label">Total Transactions</div>
+
+                        <h4 class="summary-value" id="summaryTransactionCount">
+                            @totalTransactions.ToString("N0")
+                        </h4>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="summary-card">
+
+                    <div class="summary-icon green">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+
+                    <div>
+                        <div class="summary-label">Total Collected</div>
+
+                        <h4 class="summary-value green-text">
+                            ৳@totalPaid.ToString("N2")
+                        </h4>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="summary-card">
+
+                    <div class="summary-icon blue">
+                        <i class="bi bi-tools"></i>
+                    </div>
+
+                    <div>
+                        <div class="summary-label">Final Repair Cost</div>
+
+                        <h4 class="summary-value">
+                            ৳@finalCost.ToString("N2")
+                        </h4>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="summary-card">
+
+                    <div class="summary-icon green">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                    <div>
+                        <div class="summary-label">Total Paid</div>
+
+                        <h4 class="summary-value green-text">
+                            ৳@totalPaid.ToString("N2")
+                        </h4>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="summary-card">
+
+                    <div class="summary-icon orange">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+
+                    <div>
+                        <div class="summary-label">Remaining Balance</div>
+
+                        <h4 class="summary-value @(remainingBalance > 0 ? "orange-text" : "green-text")">
+                            ৳@remainingBalance.ToString("N2")
+                        </h4>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    }
+
+    <!-- Payment Directory -->
+    <div class="payment-card">
+
+        <div class="card-top">
+
+            <h5>
+                <i class="bi bi-clipboard2-check me-2"></i>
+                Payment Directory
+            </h5>
+
+            <p>
+                View, search, sort and manage your payment transactions.
+            </p>
+
+        </div>
+
+        <div class="card-content">
+
+            @if (isCompanyHistory)
+            {
+                <!-- Search -->
+                <div class="row g-2 mb-3">
+
+                    <div class="col-md-6">
+
+                        <input type="text"
+                               id="paymentSearch"
+                               class="form-control search-input"
+                               placeholder="Search by payment ID, job number, method or receiver..." />
+
+                    </div>
+
+                    <div class="col-auto">
+
+                        <button type="button"
+                                class="btn-search"
+                                id="paymentSearchButton">
+
+                            <i class="bi bi-search me-1"></i>
+                            Search
+
+                        </button>
+
+                    </div>
+
+                    <div class="col-auto">
+
+                        <button type="button"
+                                class="btn-clear"
+                                id="paymentClearButton">
+
+                            <i class="bi bi-x-circle me-1"></i>
+                            Clear
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- Export Buttons: Directly Under Search -->
+                @if (canExport)
+                {
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+
+                        <a id="exportPdfButton"
+                           href="@Url.Action("Pdf", "PaymentExport")"
+                           class="btn-export btn-export-pdf">
+
+                            <i class="bi bi-file-earmark-pdf"></i>
+                            Export PDF
+
+                        </a>
+
+                        <a id="exportExcelButton"
+                           href="@Url.Action("Excel", "PaymentExport")"
+                           class="btn-export btn-export-excel">
+
+                            <i class="bi bi-file-earmark-excel"></i>
+                            Export Excel
+
+                        </a>
+
+                    </div>
+                }
+
+                <!-- Error Message -->
+                <div class="table-error" id="paymentGridError">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Unable to load payment records. Please refresh the page and try again.
+                </div>
+
+                <!-- Payment Table -->
+                <div class="table-responsive">
+                    <div id="paymentsTable"></div>
+                </div>
+
+                <!-- Record Count -->
+                <div class="total-records" id="paymentGridCount">
+                    <i class="bi bi-receipt me-1"></i>
+                    Loading payment records...
+                </div>
+            }
+            else if (!payments.Any())
+            {
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+
+                    <h5>No Payments Found</h5>
+
+                    <p>
+                        Payment transactions will appear here once payments are recorded.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <!-- Individual Repair Job Payment History -->
+                <div class="table-responsive">
+
+                    <table class="table individual-payment-table">
+
+                        <thead>
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Transaction Reference</th>
+                                <th>Received By</th>
+                                <th>Payment Date</th>
+                                <th>Receipt</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var payment in payments)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <span class="payment-id">
+                                            #@payment.PaymentId
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="payment-amount">
+                                            ৳@payment.Amount.ToString("N2")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="method-badge">
+                                            @payment.PaymentMethod
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (string.IsNullOrWhiteSpace(payment.TransactionReference))
+                                        {
+                                            <span class="not-provided">Not provided</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="reference-value">
+                                                @payment.TransactionReference
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (payment.ReceivedByUser != null)
+                                        {
+                                            <div class="received-by">
+
+                                                <div class="received-avatar">
+                                                    <i class="bi bi-person-check"></i>
+                                                </div>
+
+                                                <span class="received-name">
+                                                    @payment.ReceivedByUser.FullName
+                                                </span>
+
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="not-provided">Unknown</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <span class="payment-date">
+                                            <i class="bi bi-calendar3 me-1"></i>
+                                            @payment.PaidAt.ToLocalTime().ToString("dd MMM yyyy")
+                                            <br />
+                                            <i class="bi bi-clock me-1"></i>
+                                            @payment.PaidAt.ToLocalTime().ToString("hh:mm tt")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a asp-controller="Payment"
+                                           asp-action="Receipt"
+                                           asp-route-id="@payment.PaymentId"
+                                           class="btn-receipt">
+
+                                            <i class="bi bi-receipt"></i>
+                                            View Receipt
+
+                                        </a>
+                                    </td>
+
+                                </tr>
+
+                                @if (!string.IsNullOrWhiteSpace(payment.Notes))
+                                {
+                                    <tr class="notes-row">
+                                        <td colspan="7">
+                                            <i class="bi bi-chat-left-text me-2"></i>
+                                            <strong>Notes:</strong>
+                                            @payment.Notes
+                                        </td>
+                                    </tr>
+                                }
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="total-records">
+                    <i class="bi bi-receipt me-1"></i>
+                    Total payments:
+                    <strong>@payments.Count()</strong>
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@if (isCompanyHistory)
+{
+    <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const dataUrl = '@Url.Action("History", "Payment")';
+            const detailsUrl = '@Url.Action("Details", "RepairJob")';
+            const receiptUrl = '@Url.Action("Receipt", "Payment")';
+
+            const pdfExportUrl = '@Url.Action("Pdf", "PaymentExport")';
+            const excelExportUrl = '@Url.Action("Excel", "PaymentExport")';
+
+            const searchInput = document.getElementById("paymentSearch");
+            const searchButton = document.getElementById("paymentSearchButton");
+            const clearButton = document.getElementById("paymentClearButton");
+
+            const pdfButton = document.getElementById("exportPdfButton");
+            const excelButton = document.getElementById("exportExcelButton");
+
+            const tableError = document.getElementById("paymentGridError");
+            const recordCount = document.getElementById("paymentGridCount");
+            const summaryCount = document.getElementById("summaryTransactionCount");
+
+            let currentSearch = "";
+            let table = null;
+
+            // Update export links using the current search.
+            function updateExportLinks() {
+
+                const searchQuery =
+                    "?search=" + encodeURIComponent(currentSearch);
+
+                if (pdfButton) {
+                    pdfButton.href = pdfExportUrl + searchQuery;
+                }
+
+                if (excelButton) {
+                    excelButton.href = excelExportUrl + searchQuery;
+                }
+            }
+
+            if (typeof Tabulator === "undefined") {
+
+                tableError.style.display = "block";
+
+                tableError.textContent =
+                    "Tabulator could not be loaded. Please refresh the page.";
+
+                return;
+            }
+
+            function escapeHtml(value) {
+
+                return String(value ?? "").replace(/[&<>"']/g, function (character) {
+
+                    return {
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;",
+                        "'": "&#39;"
+                    }[character];
+
+                });
+            }
+
+            function amountFormatter(cell) {
+
+                const value = Number(cell.getValue());
+
+                if (!Number.isFinite(value)) {
+                    return `<span class="payment-amount">৳0.00</span>`;
+                }
+
+                return `
+                            <span class="payment-amount">
+                                ৳${value.toLocaleString("en-BD", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                })}
+                            </span>`;
+            }
+
+            function dateFormatter(cell) {
+
+                const value = cell.getValue();
+
+                if (!value) {
+                    return `<span class="not-provided">Not provided</span>`;
+                }
+
+                const date = new Date(value);
+
+                if (Number.isNaN(date.getTime())) {
+                    return `<span class="not-provided">Invalid date</span>`;
+                }
+
+                const dateText = date.toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric"
+                });
+
+                const timeText = date.toLocaleTimeString("en-US", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true
+                });
+
+                return `
+                            <span class="payment-date">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                ${escapeHtml(dateText)}
+                                <br>
+                                <i class="bi bi-clock me-1"></i>
+                                ${escapeHtml(timeText)}
+                            </span>`;
+            }
+
+            function jobNumberFormatter(cell) {
+
+                const row = cell.getRow().getData();
+                const value = cell.getValue() || "N/A";
+
+                if (!row.repairJobId) {
+                    return `<span class="not-provided">${escapeHtml(value)}</span>`;
+                }
+
+                return `
+                            <a href="${detailsUrl}?id=${encodeURIComponent(row.repairJobId)}"
+                               class="job-number">
+                                ${escapeHtml(value)}
+                            </a>`;
+            }
+
+            function paymentMethodFormatter(cell) {
+
+                const value = cell.getValue() || "Unknown";
+
+                return `
+                            <span class="method-badge">
+                                ${escapeHtml(value)}
+                            </span>`;
+            }
+
+            function referenceFormatter(cell) {
+
+                const value = cell.getValue();
+
+                if (!value) {
+                    return `<span class="not-provided">Not provided</span>`;
+                }
+
+                return `
+                            <span class="reference-value">
+                                ${escapeHtml(value)}
+                            </span>`;
+            }
+
+            function receivedByFormatter(cell) {
+
+                const value = cell.getValue();
+
+                if (!value) {
+                    return `<span class="not-provided">Unknown</span>`;
+                }
+
+                return `
+                            <div class="received-by">
+                                <div class="received-avatar">
+                                    <i class="bi bi-person-check"></i>
+                                </div>
+                                <span class="received-name">
+                                    ${escapeHtml(value)}
+                                </span>
+                            </div>`;
+            }
+
+            function receiptFormatter(cell) {
+
+                const paymentId = cell.getValue();
+
+                return `
+                            <a href="${receiptUrl}?id=${encodeURIComponent(paymentId)}"
+                               class="btn-receipt">
+                                <i class="bi bi-receipt"></i>
+                                View Receipt
+                            </a>`;
+            }
+
+            table = new Tabulator("#paymentsTable", {
+
+                ajaxURL: dataUrl,
+                ajaxConfig: "GET",
+
+                sortMode: "remote",
+                columnHeaderSortMulti: false,
+
+                pagination: true,
+                paginationMode: "remote",
+                paginationSize: 20,
+                paginationSizeSelector: [10, 20, 50, 100],
+
+                filterMode: "remote",
+
+                layout: "fitColumns",
+                responsiveLayout: "collapse",
+
+                initialSort: [
+                    { column: "paidAt", dir: "desc" }
+                ],
+
+                placeholder: `
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <i class="bi bi-wallet2"></i>
+                                </div>
+                                <h5>No Payments Found</h5>
+                                <p>No payment records are available.</p>
+                            </div>`,
+
+                ajaxURLGenerator: function (url, config, params) {
+
+                    const activeSorters = table
+                        ? table.getSorters().map(function (sorter) {
+
+                            return {
+                                field: sorter.field,
+                                dir: sorter.dir
+                            };
+
+                        })
+                        : [];
+
+                    const query = new URLSearchParams();
+
+                    query.set("data", "true");
+                    query.set("page", params.page ?? 1);
+                    query.set("size", params.size ?? 20);
+                    query.set("search", currentSearch);
+                    query.set("sorters", JSON.stringify(activeSorters));
+
+                    return `${url}?${query.toString()}`;
+                },
+
+                ajaxResponse: function (url, params, response) {
+
+                    tableError.style.display = "none";
+
+                    const total = Number(response.totalRecords ?? 0);
+
+                    recordCount.innerHTML = `
+                                <i class="bi bi-receipt me-1"></i>
+                                Total matching payments:
+                                <strong>${total.toLocaleString()}</strong>
+                            `;
+
+                    if (summaryCount) {
+                        summaryCount.textContent = total.toLocaleString();
+                    }
+
+                    return response;
+                },
+
+                ajaxError: function (error) {
+
+                    console.error("Payment History AJAX error:", error);
+
+                    tableError.style.display = "block";
+
+                    recordCount.textContent =
+                        "Unable to load payment records.";
+                },
+
+                columns: [
+
+                    {
+                        title: "Payment ID",
+                        field: "paymentId",
+                        minWidth: 105,
+                        sorter: "number",
+
+                        formatter: function (cell) {
+
+                            return `
+                                        <span class="payment-id">
+                                            #${escapeHtml(cell.getValue())}
+                                        </span>`;
+                        }
+                    },
+
+                    {
+                        title: "Job Number",
+                        field: "jobNumber",
+                        minWidth: 125,
+                        sorter: "string",
+                        formatter: jobNumberFormatter
+                    },
+
+                    {
+                        title: "Amount",
+                        field: "amount",
+                        minWidth: 115,
+                        sorter: "number",
+                        formatter: amountFormatter
+                    },
+
+                    {
+                        title: "Method",
+                        field: "paymentMethod",
+                        minWidth: 115,
+                        sorter: "string",
+                        formatter: paymentMethodFormatter
+                    },
+
+                    {
+                        title: "Transaction Reference",
+                        field: "transactionReference",
+                        minWidth: 155,
+                        sorter: "string",
+                        responsive: 3,
+                        formatter: referenceFormatter
+                    },
+
+                    {
+                        title: "Received By",
+                        field: "receivedBy",
+                        minWidth: 145,
+                        sorter: "string",
+                        formatter: receivedByFormatter
+                    },
+
+                    {
+                        title: "Payment Date",
+                        field: "paidAt",
+                        minWidth: 160,
+                        sorter: "string",
+                        formatter: dateFormatter
+                    },
+
+                    {
+                        title: "Notes",
+                        field: "notes",
+                        minWidth: 130,
+                        headerSort: false,
+                        responsive: 2,
+
+                        formatter: function (cell) {
+
+                            const value = cell.getValue();
+
+                            if (!value) {
+                                return `<span class="not-provided">Not provided</span>`;
+                            }
+
+                            return `
+                                        <span title="${escapeHtml(value)}">
+                                            ${escapeHtml(value)}
+                                        </span>`;
+                        }
+                    },
+
+                    {
+                        title: "Actions",
+                        field: "paymentId",
+                        minWidth: 125,
+                        width: 125,
+                        headerSort: false,
+                        hozAlign: "center",
+                        formatter: receiptFormatter
+                    }
+
+                ]
+
+            });
+
+            // Search
+            function performSearch() {
+
+                currentSearch = searchInput.value.trim();
+
+                updateExportLinks();
+
+                if (table.getPage() === 1) {
+                    table.setData();
+                }
+                else {
+                    table.setPage(1);
+                }
+            }
+
+            searchButton.addEventListener("click", performSearch);
+
+            searchInput.addEventListener("keydown", function (event) {
+
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    performSearch();
+                }
+
+            });
+
+            // Clear Search
+            clearButton.addEventListener("click", function () {
+
+                searchInput.value = "";
+                currentSearch = "";
+
+                updateExportLinks();
+
+                if (table.getPage() === 1) {
+                    table.setData();
+                }
+                else {
+                    table.setPage(1);
+                }
+
+            });
+
+            // Initialize export links.
+            updateExportLinks();
+
+        });
+    </script>
+}

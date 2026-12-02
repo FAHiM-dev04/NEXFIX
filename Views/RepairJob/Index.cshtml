@@ -1,0 +1,1137 @@
+﻿@model IEnumerable<NEXFIX.Models.RepairJob>
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Repair Jobs";
+
+    bool canAssign =
+        User.IsInRole("Admin") || User.IsInRole("Manager");
+
+    bool canExport =
+        User.IsInRole("Admin") || User.IsInRole("Manager");
+}
+
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css"
+      rel="stylesheet" />
+
+<style>
+    .repair-management {
+        padding: 10px 5px 30px;
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+        .page-heading h2 {
+            color: #172554;
+            font-size: 25px;
+            font-weight: 750;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    .heading-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        background: #e8efff;
+        color: #1d4ed8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .heading-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .btn-add-job {
+        background: #1d4ed8;
+        color: white;
+        border: 1px solid #1d4ed8;
+        border-radius: 8px;
+        padding: 11px 18px;
+        font-size: 14px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+        .btn-add-job:hover {
+            background: #1e40af;
+            color: white;
+            border-color: #1e40af;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(29, 78, 216, .2);
+        }
+
+    .repair-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 14px;
+        box-shadow: 0 5px 22px rgba(15, 23, 42, .05);
+        overflow: hidden;
+    }
+
+    .card-top {
+        padding: 22px 25px;
+        border-bottom: 1px solid #edf0f5;
+        background: #fbfcfe;
+    }
+
+        .card-top h5 {
+            color: #172554;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 5px;
+        }
+
+        .card-top p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .card-content {
+        padding: 24px 25px;
+    }
+
+    .search-input {
+        min-height: 48px;
+        border: 1px solid #dbe2ea;
+        border-radius: 8px;
+        font-size: 14px;
+        padding: 10px 14px;
+        box-shadow: none;
+    }
+
+        .search-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+        }
+
+    .btn-search {
+        min-height: 48px;
+        background: #172554;
+        color: white;
+        border: 1px solid #172554;
+        border-radius: 8px;
+        padding: 10px 19px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+        .btn-search:hover {
+            background: #243b75;
+            color: white;
+        }
+
+    .btn-clear {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #dbe2ea;
+        color: #475569;
+        background: white;
+        border-radius: 8px;
+        padding: 10px 17px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .btn-clear:hover {
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+    /* EXPORT BUTTONS */
+    .export-buttons {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .btn-export {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .btn-export-pdf {
+        color: #b91c1c;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+    }
+
+        .btn-export-pdf:hover {
+            color: #991b1b;
+            background: #fee2e2;
+        }
+
+    .btn-export-excel {
+        color: #047857;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+    }
+
+        .btn-export-excel:hover {
+            color: #065f46;
+            background: #d1fae5;
+        }
+
+    .table-responsive {
+        border: 1px solid #edf0f5;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    #repairJobsTable {
+        font-size: 13px;
+        width: 100%;
+    }
+
+    .tabulator {
+        border: none;
+        background: white;
+        font-family: inherit;
+    }
+
+        .tabulator .tabulator-header {
+            background: #172554;
+            color: white;
+            border-bottom: none;
+        }
+
+            .tabulator .tabulator-header .tabulator-col {
+                background: #172554;
+                color: white;
+                border-right: none;
+            }
+
+                .tabulator .tabulator-header .tabulator-col:hover {
+                    background: #243b75;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-content {
+                    padding: 16px 15px;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+                    font-size: 12px;
+                    font-weight: 650;
+                    white-space: nowrap;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-sorter {
+                    color: white;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-arrow {
+                    border-bottom-color: white;
+                }
+
+                .tabulator .tabulator-header .tabulator-col.tabulator-col-sorter-element {
+                    cursor: pointer;
+                }
+
+    .tabulator-row {
+        background: white;
+        border-bottom: 1px solid #edf0f5;
+        min-height: 52px;
+        transition: background .2s;
+    }
+
+        .tabulator-row:hover {
+            background: #f8faff !important;
+        }
+
+        .tabulator-row:last-child {
+            border-bottom: none;
+        }
+
+        .tabulator-row .tabulator-cell {
+            padding: 16px 15px;
+            color: #475569;
+            font-size: 13px;
+            border-right: none;
+            vertical-align: middle;
+        }
+
+            .tabulator-row .tabulator-cell:last-child {
+                overflow: visible;
+            }
+
+    .job-number {
+        color: #1d4ed8;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .customer-value {
+        color: #172554;
+        font-weight: 650;
+    }
+
+    .device-value {
+        color: #475569;
+        font-weight: 500;
+    }
+
+    .technician-value {
+        color: #475569;
+    }
+
+    .not-provided {
+        color: #94a3b8;
+        font-style: italic;
+        font-size: 12px;
+    }
+
+    .status-badge,
+    .priority-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .status-inprogress {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .status-completed {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-delivered {
+        background: #f0fdf4;
+        color: #166534;
+    }
+
+    .status-cancelled {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .priority-normal {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .priority-high {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .priority-urgent {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: nowrap;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border-radius: 7px;
+        padding: 7px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .btn-view {
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+    }
+
+        .btn-view:hover {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+    .btn-assign {
+        color: #047857;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+    }
+
+        .btn-assign:hover {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+    .total-records {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 18px;
+    }
+
+    .empty-state {
+        padding: 55px 20px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .empty-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 18px;
+        background: #eff6ff;
+        color: #3b82f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 18px;
+    }
+
+    .empty-state h5 {
+        color: #172554;
+        font-weight: 700;
+        font-size: 17px;
+        margin-bottom: 7px;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    .table-error {
+        display: none;
+        background: #fef2f2;
+        color: #b91c1c;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+    .success-alert,
+    .error-alert {
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    .tabulator .tabulator-footer {
+        background: #fbfcfe;
+        border-top: 1px solid #edf0f5;
+        padding: 10px 12px;
+        color: #475569;
+    }
+
+        .tabulator .tabulator-footer .tabulator-page {
+            border: 1px solid #dbe2ea;
+            border-radius: 6px;
+            padding: 5px 9px;
+            margin: 0 2px;
+            background: white;
+            color: #475569;
+        }
+
+            .tabulator .tabulator-footer .tabulator-page.active {
+                background: #172554;
+                border-color: #172554;
+                color: white;
+            }
+
+            .tabulator .tabulator-footer .tabulator-page:disabled {
+                opacity: .4;
+            }
+
+        .tabulator .tabulator-footer .tabulator-page-size {
+            border: 1px solid #dbe2ea;
+            border-radius: 6px;
+            padding: 6px 9px;
+            color: #475569;
+            background: white;
+        }
+
+    @@media (max-width: 768px) {
+        .repair-management {
+            padding: 5px 0 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 21px;
+        }
+
+        .heading-content {
+            gap: 11px;
+        }
+
+        .card-content {
+            padding: 17px;
+        }
+
+        .card-top {
+            padding: 18px;
+        }
+
+        .btn-add-job {
+            width: 100%;
+            text-align: center;
+        }
+
+        .export-buttons {
+            width: 100%;
+        }
+
+        .btn-export {
+            flex: 1;
+        }
+    }
+</style>
+
+<div class="repair-management">
+
+    <!-- Page Heading -->
+    <div class="page-heading">
+
+        <div class="heading-content">
+
+            <div class="heading-icon">
+                <i class="bi bi-tools"></i>
+            </div>
+
+            <div>
+                <h2>Repair Jobs</h2>
+                <p>Manage, search and track your repair jobs.</p>
+            </div>
+
+        </div>
+
+        <a asp-controller="RepairJob"
+           asp-action="Create"
+           class="btn-add-job">
+            <i class="bi bi-plus-lg me-2"></i>
+            New Repair Job
+        </a>
+
+    </div>
+
+    <!-- Success Message -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show success-alert"
+             role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <!-- Error Message -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show error-alert"
+             role="alert">
+
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <!-- Repair Jobs Card -->
+    <div class="repair-card">
+
+        <div class="card-top">
+
+            <h5>
+                <i class="bi bi-clipboard2-check me-2"></i>
+                Repair Job Directory
+            </h5>
+
+            <p>
+                View, search, sort and manage your repair jobs.
+            </p>
+
+        </div>
+
+        <div class="card-content">
+
+            <!-- Search -->
+            <div class="row g-2 mb-4 align-items-center">
+
+                <div class="col-md-6">
+
+                    <input type="text"
+                           id="jobSearch"
+                           class="form-control search-input"
+                           placeholder="Search by job number, customer, device or status..." />
+
+                </div>
+
+                <div class="col-auto">
+
+                    <button type="button"
+                            class="btn-search"
+                            id="searchButton">
+
+                        <i class="bi bi-search me-1"></i>
+                        Search
+
+                    </button>
+
+                </div>
+
+                <div class="col-auto">
+
+                    <button type="button"
+                            class="btn-clear"
+                            id="clearButton">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Clear
+
+                    </button>
+
+                </div>
+
+                @if (canExport)
+                {
+                    <div class="col-auto">
+
+                        <div class="export-buttons">
+
+                            <a href="@Url.Action("Pdf", "RepairJobExport")"
+                               id="exportPdfButton"
+                               class="btn-export btn-export-pdf">
+
+                                <i class="bi bi-file-earmark-pdf-fill"></i>
+                                Export PDF
+
+                            </a>
+
+                            <a href="@Url.Action("Excel", "RepairJobExport")"
+                               id="exportExcelButton"
+                               class="btn-export btn-export-excel">
+
+                                <i class="bi bi-file-earmark-excel-fill"></i>
+                                Export Excel
+
+                            </a>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+            <!-- Error Message -->
+            <div class="table-error" id="tableError">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                Unable to load repair jobs. Please refresh the page and try again.
+            </div>
+
+            <!-- Repair Jobs Table -->
+            <div class="table-responsive">
+
+                <div id="repairJobsTable"></div>
+
+            </div>
+
+            <!-- Record Count -->
+            <div class="total-records" id="recordCount">
+                <i class="bi bi-clipboard2-check me-1"></i>
+                Loading repair jobs...
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const dataUrl = '@Url.Action("Index", "RepairJob")';
+        const detailsUrl = '@Url.Action("Details", "RepairJob")';
+        const assignUrl = '@Url.Action("AssignTechnician", "RepairJob")';
+
+        const canAssign = @canAssign.ToString().ToLowerInvariant();
+        const canExport = @canExport.ToString().ToLowerInvariant();
+
+        let currentSearch = "";
+        let table = null;
+
+        const tableError = document.getElementById("tableError");
+        const recordCount = document.getElementById("recordCount");
+        const searchInput = document.getElementById("jobSearch");
+
+        // ========================================
+        // EXPORT URLS
+        // ========================================
+
+        const pdfButton = document.getElementById("exportPdfButton");
+        const excelButton = document.getElementById("exportExcelButton");
+
+        function updateExportLinks() {
+
+            if (!canExport) {
+                return;
+            }
+
+            const search = encodeURIComponent(currentSearch);
+
+            if (pdfButton) {
+                pdfButton.href =
+                    '@Url.Action("Pdf", "RepairJobExport")' +
+                    '?search=' + search;
+            }
+
+            if (excelButton) {
+                excelButton.href =
+                    '@Url.Action("Excel", "RepairJobExport")' +
+                    '?search=' + search;
+            }
+        }
+
+        function escapeHtml(value) {
+
+            return String(value ?? "").replace(/[&<>"']/g, function (character) {
+
+                return {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                }[character];
+
+            });
+        }
+
+        function statusFormatter(cell) {
+
+            const value = cell.getValue() || "Unknown";
+            const normalized = value.toLowerCase().replace(/\s+/g, "");
+
+            let cssClass = "status-pending";
+
+            if (normalized === "inprogress") {
+                cssClass = "status-inprogress";
+            }
+            else if (normalized === "completed") {
+                cssClass = "status-completed";
+            }
+            else if (normalized === "delivered") {
+                cssClass = "status-delivered";
+            }
+            else if (normalized === "cancelled") {
+                cssClass = "status-cancelled";
+            }
+
+            return `<span class="status-badge ${cssClass}">${escapeHtml(value)}</span>`;
+        }
+
+        function priorityFormatter(cell) {
+
+            const value = cell.getValue() || "Normal";
+            const normalized = value.toLowerCase();
+
+            let cssClass = "priority-normal";
+
+            if (normalized === "high") {
+                cssClass = "priority-high";
+            }
+            else if (normalized === "urgent") {
+                cssClass = "priority-urgent";
+            }
+
+            return `<span class="priority-badge ${cssClass}">${escapeHtml(value)}</span>`;
+        }
+
+        function dateFormatter(cell) {
+
+            const value = cell.getValue();
+
+            if (!value) {
+                return `<span class="not-provided">Not provided</span>`;
+            }
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return escapeHtml(value);
+            }
+
+            return `
+                            <span class="date-value">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                ${escapeHtml(date.toLocaleString())}
+                            </span>`;
+        }
+
+        function actionFormatter(cell) {
+
+            const row = cell.getRow().getData();
+            const id = encodeURIComponent(row.repairJobId);
+
+            let html = `
+                            <div class="action-buttons">
+
+                                <a class="action-btn btn-view"
+                                   href="${detailsUrl}?id=${id}"
+                                   title="View Repair Job">
+
+                                    <i class="bi bi-eye"></i>
+                                    View
+
+                                </a>`;
+
+            if (canAssign) {
+
+                html += `
+                                <a class="action-btn btn-assign"
+                                   href="${assignUrl}?id=${id}"
+                                   title="Assign Technician">
+
+                                    <i class="bi bi-person-plus"></i>
+                                    Assign
+
+                                </a>`;
+            }
+
+            html += `</div>`;
+
+            return html;
+        }
+
+        table = new Tabulator("#repairJobsTable", {
+
+            ajaxURL: dataUrl,
+            ajaxConfig: "GET",
+
+            // Remote sorting
+            sortMode: "remote",
+            columnHeaderSortMulti: false,
+            headerSortClickElement: "header",
+
+            // Remote pagination
+            pagination: true,
+            paginationMode: "remote",
+            paginationSize: 20,
+            paginationSizeSelector: [10, 20, 50, 100],
+
+            // Remote filtering
+            filterMode: "remote",
+
+            layout: "fitColumns",
+            responsiveLayout: "collapse",
+
+            placeholder: `
+                            <div class="empty-state">
+
+                                <div class="empty-icon">
+                                    <i class="bi bi-tools"></i>
+                                </div>
+
+                                <h5>No Repair Jobs Found</h5>
+
+                                <p>
+                                    No repair job records are available.
+                                    Create your first repair job to get started.
+                                </p>
+
+                            </div>`,
+
+            // Generate request URL
+            ajaxURLGenerator: function (url, config, params) {
+
+                const query = new URLSearchParams();
+
+                query.set("page", params.page ?? 1);
+                query.set("size", params.size ?? 20);
+                query.set("search", currentSearch);
+
+                // Preserve remote sorting
+                const activeSorters = table
+                    ? table.getSorters().map(function (sorter) {
+
+                        return {
+                            field: sorter.field,
+                            dir: sorter.dir
+                        };
+
+                    })
+                    : [];
+
+                query.set("sorters", JSON.stringify(activeSorters));
+
+                query.set(
+                    "filter",
+                    JSON.stringify(params.filter ?? [])
+                );
+
+                const requestUrl = `${url}?${query.toString()}`;
+
+                console.log("Active Tabulator sorters:", activeSorters);
+                console.log("Tabulator request:", requestUrl);
+
+                return requestUrl;
+            },
+
+            // Handle server response
+            ajaxResponse: function (url, params, response) {
+
+                tableError.style.display = "none";
+
+                const total = response.totalRecords ?? 0;
+
+                recordCount.innerHTML = `
+                                <i class="bi bi-clipboard2-check me-1"></i>
+                                Total repair jobs: <strong>${total.toLocaleString()}</strong>
+                            `;
+
+                return response;
+            },
+
+            // Handle AJAX errors
+            ajaxError: function (error) {
+
+                console.error("Repair Jobs AJAX error:", error);
+
+                tableError.style.display = "block";
+
+                recordCount.textContent =
+                    "Unable to load repair jobs.";
+            },
+
+            columns: [
+
+                {
+                    title: "Job Number",
+                    field: "jobNumber",
+                    minWidth: 145,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: function (cell) {
+
+                        return `
+                                        <span class="job-number">
+                                            ${escapeHtml(cell.getValue())}
+                                        </span>`;
+                    }
+                },
+
+                {
+                    title: "Customer Name",
+                    field: "customerName",
+                    minWidth: 155,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: function (cell) {
+
+                        const value = cell.getValue();
+
+                        if (!value) {
+                            return `<span class="not-provided">Not provided</span>`;
+                        }
+
+                        return `
+                                        <span class="customer-value">
+                                            <i class="bi bi-person me-1"></i>
+                                            ${escapeHtml(value)}
+                                        </span>`;
+                    }
+                },
+
+                {
+                    title: "Device",
+                    field: "deviceName",
+                    minWidth: 155,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: function (cell) {
+
+                        const value = cell.getValue();
+
+                        if (!value) {
+                            return `<span class="not-provided">Not provided</span>`;
+                        }
+
+                        return `
+                                        <span class="device-value">
+                                            <i class="bi bi-laptop me-1"></i>
+                                            ${escapeHtml(value)}
+                                        </span>`;
+                    }
+                },
+
+                {
+                    title: "Technician",
+                    field: "assignedTechnicianName",
+                    minWidth: 150,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: function (cell) {
+
+                        const value = cell.getValue();
+
+                        if (!value) {
+                            return `<span class="not-provided">Not assigned</span>`;
+                        }
+
+                        return `
+                                        <span class="technician-value">
+                                            <i class="bi bi-person-gear me-1"></i>
+                                            ${escapeHtml(value)}
+                                        </span>`;
+                    }
+                },
+
+                {
+                    title: "Priority",
+                    field: "priority",
+                    minWidth: 110,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: priorityFormatter
+                },
+
+                {
+                    title: "Status",
+                    field: "status",
+                    minWidth: 120,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: statusFormatter
+                },
+
+                {
+                    title: "Received At",
+                    field: "receivedAt",
+                    minWidth: 165,
+                    headerSort: true,
+                    sorter: "datetime",
+                    formatter: dateFormatter
+                },
+
+                {
+                    title: "Actions",
+                    field: "repairJobId",
+                    minWidth: canAssign ? 170 : 90,
+                    width: canAssign ? 170 : 90,
+                    headerSort: false,
+                    hozAlign: "center",
+                    formatter: actionFormatter
+                }
+
+            ]
+
+        });
+
+        // SEARCH
+        function performSearch() {
+
+            currentSearch = searchInput.value.trim();
+
+            // Update export links with the current search.
+            updateExportLinks();
+
+            if (table.getPage() === 1) {
+                table.setData();
+            }
+            else {
+                table.setPage(1);
+            }
+        }
+
+        document.getElementById("searchButton")
+            .addEventListener("click", performSearch);
+
+        searchInput.addEventListener("keydown", function (event) {
+
+            if (event.key === "Enter") {
+                performSearch();
+            }
+
+        });
+
+        // CLEAR SEARCH
+        document.getElementById("clearButton")
+            .addEventListener("click", function () {
+
+                searchInput.value = "";
+                currentSearch = "";
+
+                updateExportLinks();
+
+                if (table.getPage() === 1) {
+                    table.setData();
+                }
+                else {
+                    table.setPage(1);
+                }
+
+            });
+
+        // Initialize export links.
+        updateExportLinks();
+
+    });
+</script>

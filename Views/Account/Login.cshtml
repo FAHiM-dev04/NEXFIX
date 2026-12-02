@@ -1,0 +1,546 @@
+﻿@model NEXFIX.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"] - NEXFIX</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nexfix-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/NEXFIX.styles.css" asp-append-version="true" />
+
+    <style>
+            body {
+                background: #F4F6FA;
+                margin: 0;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* EXACT DASHBOARD NAVBAR STYLING */
+
+            .dashboard-navbar {
+                min-height: 68px;
+                background: #0B1220;
+                box-shadow: 0 2px 12px rgba(0,0,0,.12);
+            }
+
+            .dashboard-brand {
+                color: #FFFFFF;
+                font-size: 23px;
+                font-weight: 800;
+                letter-spacing: -.5px;
+                text-decoration: none;
+                white-space: nowrap;
+            }
+
+                .dashboard-brand:hover {
+                    color: #FFFFFF;
+                }
+
+            .dashboard-nav .nav-link {
+                color: #CBD5E1;
+                font-size: 13px;
+                font-weight: 500;
+                padding: 10px 11px !important;
+                border-radius: 7px;
+                transition: .2s;
+                white-space: nowrap;
+            }
+
+                .dashboard-nav .nav-link:hover {
+                    color: #FFFFFF;
+                    background: rgba(255,255,255,.09);
+                }
+
+                .dashboard-nav .nav-link i {
+                    margin-right: 5px;
+                    font-size: 14px;
+                }
+
+            .navbar-toggler {
+                border-color: rgba(255,255,255,.25);
+            }
+
+                .navbar-toggler:focus {
+                    box-shadow: none;
+                }
+
+            .navbar-toggler-icon {
+                filter: invert(1);
+            }
+
+            /* LOGIN CONTENT */
+
+            .login-main {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                padding: 55px 15px;
+            }
+
+            .login-wrapper {
+                max-width: 1050px;
+                width: 100%;
+                margin: auto;
+            }
+
+            /* WELCOME PANEL */
+
+            .welcome-panel {
+                background: #0B1220;
+                color: white;
+                border-radius: 16px 0 0 16px;
+                padding: 55px 42px;
+                min-height: 530px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                position: relative;
+                overflow: hidden;
+            }
+
+                .welcome-panel::before {
+                    content: "";
+                    position: absolute;
+                    width: 260px;
+                    height: 260px;
+                    border: 1px solid rgba(255,255,255,0.10);
+                    border-radius: 50%;
+                    right: -100px;
+                    top: -100px;
+                }
+
+                .welcome-panel::after {
+                    content: "";
+                    position: absolute;
+                    width: 220px;
+                    height: 220px;
+                    border: 1px solid rgba(255,255,255,0.10);
+                    border-radius: 50%;
+                    left: -100px;
+                    bottom: -100px;
+                }
+
+            .welcome-label {
+                color: #93C5FD;
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                margin-bottom: 18px;
+            }
+
+            .welcome-title {
+                font-size: 34px;
+                font-weight: 800;
+                line-height: 1.3;
+                margin-bottom: 20px;
+            }
+
+            .welcome-description {
+                color: #CBD5E1;
+                line-height: 1.8;
+                font-size: 15px;
+                max-width: 360px;
+            }
+
+            .feature-list {
+                margin-top: 35px;
+            }
+
+            .feature-item {
+                display: flex;
+                align-items: center;
+                gap: 13px;
+                margin-bottom: 19px;
+                color: #E2E8F0;
+                font-size: 14px;
+            }
+
+            .feature-icon {
+                width: 35px;
+                height: 35px;
+                background: rgba(59,130,246,0.20);
+                color: #93C5FD;
+                border-radius: 9px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            /* LOGIN FORM PANEL */
+
+            .login-panel {
+                background: white;
+                border-radius: 0 16px 16px 0;
+                padding: 50px 48px;
+                min-height: 530px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                box-shadow: 0 12px 35px rgba(15,23,42,0.07);
+            }
+
+            .login-heading {
+                font-size: 27px;
+                font-weight: 800;
+                color: #0B1220;
+                margin-bottom: 8px;
+            }
+
+            .login-subtitle {
+                color: #64748B;
+                font-size: 14px;
+                margin-bottom: 30px;
+            }
+
+            .form-label {
+                font-size: 13px;
+                font-weight: 700;
+                color: #334155;
+                margin-bottom: 8px;
+            }
+
+            .form-control {
+                min-height: 47px;
+                border-radius: 8px;
+                border: 1px solid #DBE2EA;
+                font-size: 14px;
+                padding: 11px 13px;
+            }
+
+                .form-control:focus {
+                    border-color: #2563EB;
+                    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+                }
+
+            .password-wrapper {
+                position: relative;
+            }
+
+                .password-wrapper .form-control {
+                    padding-right: 45px;
+                }
+
+            .password-toggle {
+                position: absolute;
+                right: 13px;
+                top: 50%;
+                transform: translateY(-50%);
+                border: none;
+                background: transparent;
+                color: #64748B;
+                cursor: pointer;
+            }
+
+            .remember-label {
+                color: #475569;
+                font-size: 13px;
+            }
+
+            .form-check-input:checked {
+                background-color: #2563EB;
+                border-color: #2563EB;
+            }
+
+            .btn-login {
+                background: #2563EB;
+                color: white;
+                width: 100%;
+                min-height: 48px;
+                border-radius: 8px;
+                font-weight: 700;
+                font-size: 15px;
+                border: none;
+                transition: .2s;
+            }
+
+                .btn-login:hover {
+                    background: #1D4ED8;
+                    color: white;
+                    transform: translateY(-1px);
+                }
+
+            /* FOOTER */
+
+            .dashboard-footer {
+                background: #FFFFFF;
+                border-top: 1px solid #E2E8F0;
+                padding: 16px 28px;
+                color: #64748B;
+                font-size: 12px;
+            }
+
+            /* RESPONSIVE */
+
+            @@media (max-width: 991.98px) {
+                .dashboard-nav {
+                    padding-top: 12px;
+                    padding-bottom: 12px;
+                }
+
+                    .dashboard-nav .nav-link {
+                        padding: 10px 12px !important;
+                    }
+            }
+
+            @@media (max-width: 768px) {
+                .login-main {
+                    padding: 25px 16px;
+                }
+
+                .welcome-panel {
+                    min-height: auto;
+                    padding: 35px 28px;
+                    border-radius: 12px 12px 0 0;
+                }
+
+                .welcome-title {
+                    font-size: 27px;
+                }
+
+                .feature-list {
+                    margin-top: 22px;
+                }
+
+                .login-panel {
+                    min-height: auto;
+                    padding: 35px 25px;
+                    border-radius: 0 0 12px 12px;
+                }
+
+                .login-heading {
+                    font-size: 24px;
+                }
+            }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR: MATCHES _DashboardLayout.cshtml -->
+
+    <header>
+        <nav class="navbar navbar-expand-lg dashboard-navbar">
+            <div class="container-fluid px-4">
+
+                <a class="dashboard-brand"
+                   asp-controller="Home"
+                   asp-action="Index">
+                    NEXFIX<span class="text-primary">.</span>
+                </a>
+
+            </div>
+        </nav>
+    </header>
+
+    <!-- LOGIN CONTENT -->
+
+    <main class="login-main">
+
+        <div class="login-wrapper">
+
+            <div class="row g-0">
+
+                <div class="col-md-6">
+
+                    <div class="welcome-panel">
+
+                        <div class="welcome-label">
+                            Welcome to NEXFIX
+                        </div>
+
+                        <h1 class="welcome-title">
+                            Manage Your Repair Business Smarter.
+                        </h1>
+
+                        <p class="welcome-description">
+                            A centralized workspace to manage repair jobs,
+                            customers, devices, employees and business finances.
+                        </p>
+
+                        <div class="feature-list">
+
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="bi bi-tools"></i>
+                                </div>
+                                <span>Repair job management</span>
+                            </div>
+
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="bi bi-people"></i>
+                                </div>
+                                <span>Customer and employee management</span>
+                            </div>
+
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                </div>
+                                <span>Business and financial overview</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="login-panel">
+
+                        <h2 class="login-heading">
+                            Sign In
+                        </h2>
+
+                        <p class="login-subtitle">
+                            Enter your account details to continue.
+                        </p>
+
+                        <form asp-controller="Account"
+                              asp-action="Login"
+                              method="post">
+
+                            <div asp-validation-summary="ModelOnly"
+                                 class="text-danger small mb-3">
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label asp-for="Email" class="form-label">
+                                    Email Address
+                                </label>
+
+                                <input asp-for="Email"
+                                       class="form-control"
+                                       placeholder="Enter your email"
+                                       autocomplete="username" />
+
+                                <span asp-validation-for="Email"
+                                      class="text-danger small">
+                                </span>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label asp-for="Password" class="form-label">
+                                    Password
+                                </label>
+
+                                <div class="password-wrapper">
+
+                                    <input asp-for="Password"
+                                           id="loginPassword"
+                                           type="password"
+                                           class="form-control"
+                                           placeholder="Enter your password"
+                                           autocomplete="current-password" />
+
+                                    <button type="button"
+                                            class="password-toggle"
+                                            id="togglePassword"
+                                            aria-label="Show password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+
+                                </div>
+
+                                <span asp-validation-for="Password"
+                                      class="text-danger small">
+                                </span>
+
+                            </div>
+
+                            <div class="form-check mb-4">
+
+                                <input asp-for="RememberMe"
+                                       class="form-check-input" />
+
+                                <label asp-for="RememberMe"
+                                       class="form-check-label remember-label">
+                                    Remember me
+                                </label>
+
+                            </div>
+
+                            <button type="submit" class="btn btn-login">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>
+                                Sign In to NEXFIX
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="dashboard-footer">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+
+            <span>
+                © @DateTime.Now.Year NEXFIX. All rights reserved.
+            </span>
+
+            <span>
+                Repair Shop Management Platform
+            </span>
+
+        </div>
+    </footer>
+
+    <!-- PASSWORD VISIBILITY -->
+
+    <script>
+            const passwordInput = document.getElementById("loginPassword");
+            const toggleButton = document.getElementById("togglePassword");
+
+            toggleButton.addEventListener("click", function () {
+
+                const isPassword = passwordInput.type === "password";
+
+                passwordInput.type = isPassword ? "text" : "password";
+
+                toggleButton.innerHTML = isPassword
+                    ? '<i class="bi bi-eye-slash"></i>'
+                    : '<i class="bi bi-eye"></i>';
+
+                toggleButton.setAttribute(
+                    "aria-label",
+                    isPassword ? "Hide password" : "Show password"
+                );
+            });
+    </script>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <partial name="_ValidationScriptsPartial" />
+
+</body>
+</html>

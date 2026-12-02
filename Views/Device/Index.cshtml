@@ -1,0 +1,1126 @@
+﻿@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Device Management";
+
+    bool canExport =
+        User.IsInRole("Admin") || User.IsInRole("Manager");
+}
+
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css"
+      rel="stylesheet" />
+
+<style>
+    .device-management {
+        padding: 10px 5px 30px;
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+        .page-heading h2 {
+            color: #172554;
+            font-size: 25px;
+            font-weight: 750;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    .heading-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        background: #e8efff;
+        color: #1d4ed8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .heading-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .btn-add-device {
+        background: #1d4ed8;
+        color: white;
+        border: 1px solid #1d4ed8;
+        border-radius: 8px;
+        padding: 11px 18px;
+        font-size: 14px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+        .btn-add-device:hover {
+            background: #1e40af;
+            color: white;
+            border-color: #1e40af;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(29, 78, 216, .2);
+        }
+
+    .device-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 14px;
+        box-shadow: 0 5px 22px rgba(15, 23, 42, .05);
+        overflow: hidden;
+    }
+
+    .card-top {
+        padding: 22px 25px;
+        border-bottom: 1px solid #edf0f5;
+        background: #fbfcfe;
+    }
+
+        .card-top h5 {
+            color: #172554;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 5px;
+        }
+
+        .card-top p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .card-content {
+        padding: 24px 25px;
+    }
+
+    .search-input {
+        min-height: 48px;
+        border: 1px solid #dbe2ea;
+        border-radius: 8px;
+        font-size: 14px;
+        padding: 10px 14px;
+        box-shadow: none;
+    }
+
+        .search-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+        }
+
+    .btn-search {
+        min-height: 48px;
+        background: #172554;
+        color: white;
+        border: 1px solid #172554;
+        border-radius: 8px;
+        padding: 10px 19px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+        .btn-search:hover {
+            background: #243b75;
+            color: white;
+        }
+
+    .btn-clear {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #dbe2ea;
+        color: #475569;
+        background: white;
+        border-radius: 8px;
+        padding: 10px 17px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .btn-clear:hover {
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+    /* Export Buttons */
+    .btn-export {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .btn-export-pdf {
+        background: #fff1f2;
+        color: #be123c;
+        border: 1px solid #fecdd3;
+    }
+
+        .btn-export-pdf:hover {
+            background: #ffe4e6;
+            color: #9f1239;
+        }
+
+    .btn-export-excel {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+
+        .btn-export-excel:hover {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+    .table-responsive {
+        border: 1px solid #edf0f5;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    #devicesTable {
+        font-size: 13px;
+        width: 100%;
+    }
+
+    .tabulator {
+        border: none;
+        background: white;
+        font-family: inherit;
+    }
+
+        .tabulator .tabulator-header {
+            background: #172554;
+            color: white;
+            border-bottom: none;
+        }
+
+            .tabulator .tabulator-header .tabulator-col {
+                background: #172554;
+                color: white;
+                border-right: none;
+            }
+
+                .tabulator .tabulator-header .tabulator-col:hover {
+                    background: #243b75;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-content {
+                    padding: 16px 15px;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+                    font-size: 12px;
+                    font-weight: 650;
+                    white-space: nowrap;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-col-sorter {
+                    color: white;
+                }
+
+                .tabulator .tabulator-header .tabulator-col .tabulator-arrow {
+                    border-bottom-color: white;
+                }
+
+                .tabulator .tabulator-header .tabulator-col.tabulator-col-sorter-element {
+                    cursor: pointer;
+                }
+
+    .tabulator-row {
+        background: white;
+        border-bottom: 1px solid #edf0f5;
+        min-height: 52px;
+        transition: background .2s;
+    }
+
+        .tabulator-row:hover {
+            background: #f8faff !important;
+        }
+
+        .tabulator-row:last-child {
+            border-bottom: none;
+        }
+
+        .tabulator-row .tabulator-cell {
+            padding: 16px 15px;
+            color: #475569;
+            font-size: 13px;
+            border-right: none;
+            vertical-align: middle;
+        }
+
+            .tabulator-row .tabulator-cell:last-child {
+                overflow: visible;
+            }
+
+    .device-id {
+        color: #1d4ed8;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .customer-value {
+        color: #172554;
+        font-weight: 650;
+    }
+
+    .device-value {
+        color: #475569;
+        font-weight: 500;
+    }
+
+    .brand-value {
+        color: #172554;
+        font-weight: 650;
+    }
+
+    .model-value {
+        color: #475569;
+        font-weight: 500;
+    }
+
+    .serial-number {
+        color: #64748b;
+        font-size: 12px;
+        font-family: monospace;
+        white-space: nowrap;
+    }
+
+    .not-provided {
+        color: #94a3b8;
+        font-style: italic;
+        font-size: 12px;
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: nowrap;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border-radius: 7px;
+        padding: 7px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .btn-details {
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+    }
+
+        .btn-details:hover {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+    .btn-edit {
+        color: #a16207;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+    }
+
+        .btn-edit:hover {
+            background: #fef3c7;
+            color: #854d0e;
+        }
+
+    .btn-delete {
+        color: #dc2626;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+    }
+
+        .btn-delete:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+    .total-records {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 18px;
+    }
+
+    .empty-state {
+        padding: 55px 20px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .empty-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 18px;
+        background: #eff6ff;
+        color: #3b82f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 18px;
+    }
+
+    .empty-state h5 {
+        color: #172554;
+        font-weight: 700;
+        font-size: 17px;
+        margin-bottom: 7px;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    .table-error {
+        display: none;
+        background: #fef2f2;
+        color: #b91c1c;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+    .success-alert,
+    .error-alert {
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    .tabulator .tabulator-footer {
+        background: #fbfcfe;
+        border-top: 1px solid #edf0f5;
+        padding: 10px 12px;
+        color: #475569;
+    }
+
+        .tabulator .tabulator-footer .tabulator-page {
+            border: 1px solid #dbe2ea;
+            border-radius: 6px;
+            padding: 5px 9px;
+            margin: 0 2px;
+            background: white;
+            color: #475569;
+        }
+
+            .tabulator .tabulator-footer .tabulator-page.active {
+                background: #172554;
+                border-color: #172554;
+                color: white;
+            }
+
+            .tabulator .tabulator-footer .tabulator-page:disabled {
+                opacity: .4;
+            }
+
+        .tabulator .tabulator-footer .tabulator-page-size {
+            border: 1px solid #dbe2ea;
+            border-radius: 6px;
+            padding: 6px 9px;
+            color: #475569;
+            background: white;
+        }
+
+    @@media (max-width: 768px) {
+        .device-management {
+            padding: 5px 0 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 21px;
+        }
+
+        .heading-content {
+            gap: 11px;
+        }
+
+        .card-content {
+            padding: 17px;
+        }
+
+        .card-top {
+            padding: 18px;
+        }
+
+        .btn-add-device {
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn-export {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="device-management">
+
+    <!-- Page Heading -->
+    <div class="page-heading">
+
+        <div class="heading-content">
+
+            <div class="heading-icon">
+                <i class="bi bi-laptop"></i>
+            </div>
+
+            <div>
+                <h2>Device Management</h2>
+                <p>Manage, search and track your registered devices.</p>
+            </div>
+
+        </div>
+
+        <a asp-controller="Device"
+           asp-action="Create"
+           class="btn-add-device">
+
+            <i class="bi bi-plus-lg me-2"></i>
+            Register Device
+
+        </a>
+
+    </div>
+
+    <!-- Success Message -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show success-alert"
+             role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    <!-- Error Message -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show error-alert"
+             role="alert">
+
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    <!-- Devices Card -->
+    <div class="device-card">
+
+        <div class="card-top">
+
+            <h5>
+                <i class="bi bi-pc-display me-2"></i>
+                Device Directory
+            </h5>
+
+            <p>
+                View, search, sort and manage your registered devices.
+            </p>
+
+        </div>
+
+        <div class="card-content">
+
+            <!-- Search and Export -->
+            <div class="row g-2 mb-4">
+
+                <div class="col-md-6">
+
+                    <input type="text"
+                           id="deviceSearch"
+                           class="form-control search-input"
+                           placeholder="Search by customer, brand, model, type or serial number..." />
+
+                </div>
+
+                <div class="col-auto">
+
+                    <button type="button"
+                            class="btn-search"
+                            id="searchButton">
+
+                        <i class="bi bi-search me-1"></i>
+                        Search
+
+                    </button>
+
+                </div>
+
+                <div class="col-auto">
+
+                    <button type="button"
+                            class="btn-clear"
+                            id="clearButton">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Clear
+
+                    </button>
+
+                </div>
+
+                @if (canExport)
+                {
+                    <div class="col-auto">
+
+                        <a href="@Url.Action("Pdf", "DeviceExport")"
+                           id="exportPdfButton"
+                           class="btn-export btn-export-pdf">
+
+                            <i class="bi bi-file-earmark-pdf"></i>
+                            Export PDF
+
+                        </a>
+
+                    </div>
+
+                    <div class="col-auto">
+
+                        <a href="@Url.Action("Excel", "DeviceExport")"
+                           id="exportExcelButton"
+                           class="btn-export btn-export-excel">
+
+                            <i class="bi bi-file-earmark-excel"></i>
+                            Export Excel
+
+                        </a>
+
+                    </div>
+                }
+
+            </div>
+
+            <!-- Error Message -->
+            <div class="table-error" id="tableError">
+
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                Unable to load devices. Please refresh the page and try again.
+
+            </div>
+
+            <!-- Devices Table -->
+            <div class="table-responsive">
+
+                <div id="devicesTable"></div>
+
+            </div>
+
+            <!-- Record Count -->
+            <div class="total-records" id="recordCount">
+
+                <i class="bi bi-pc-display me-1"></i>
+                Loading devices...
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@Html.AntiForgeryToken()
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const dataUrl = '@Url.Action("Index", "Device")';
+
+        let currentSearch = "";
+        let table = null;
+
+        const tableError = document.getElementById("tableError");
+        const recordCount = document.getElementById("recordCount");
+        const searchInput = document.getElementById("deviceSearch");
+
+        // Export buttons
+        const exportPdfButton =
+            document.getElementById("exportPdfButton");
+
+        const exportExcelButton =
+            document.getElementById("exportExcelButton");
+
+        const pdfExportUrl = '@Url.Action("Pdf", "DeviceExport")';
+        const excelExportUrl = '@Url.Action("Excel", "DeviceExport")';
+
+        // Update export links with current search.
+        function updateExportLinks() {
+
+            const searchQuery = "?search=" +
+                encodeURIComponent(currentSearch);
+
+            if (exportPdfButton) {
+                exportPdfButton.href = pdfExportUrl + searchQuery;
+            }
+
+            if (exportExcelButton) {
+                exportExcelButton.href = excelExportUrl + searchQuery;
+            }
+        }
+
+        // HTML escaping
+        function escapeHtml(value) {
+
+            return String(value ?? "").replace(/[&<>"']/g, function (character) {
+
+                return {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                }[character];
+
+            });
+        }
+
+        // Device type formatter
+        function deviceTypeFormatter(cell) {
+
+            const value = cell.getValue();
+
+            if (!value) {
+                return `<span class="not-provided">Not provided</span>`;
+            }
+
+            return `
+                    <span class="device-value">
+                        <i class="bi bi-laptop me-1"></i>
+                        ${escapeHtml(value)}
+                    </span>`;
+        }
+
+        // Date formatter
+        function dateFormatter(cell) {
+
+            const value = cell.getValue();
+
+            if (!value) {
+                return `<span class="not-provided">Not provided</span>`;
+            }
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return escapeHtml(value);
+            }
+
+            return `
+                    <span class="device-value">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        ${escapeHtml(date.toLocaleString())}
+                    </span>`;
+        }
+
+        // Serial number formatter
+        function serialFormatter(cell) {
+
+            const value = cell.getValue();
+
+            if (!value || !String(value).trim()) {
+                return `<span class="not-provided">Not provided</span>`;
+            }
+
+            return `
+                    <span class="serial-number">
+                        ${escapeHtml(value)}
+                    </span>`;
+        }
+
+        // Action buttons
+        function actionFormatter(cell) {
+
+            const id = encodeURIComponent(cell.getValue());
+
+            return `
+                    <div class="action-buttons">
+
+                        <a href="/Device/Details/${id}"
+                           class="action-btn btn-details"
+                           title="View Device">
+
+                            <i class="bi bi-eye"></i>
+                            Details
+
+                        </a>
+
+                        <a href="/Device/Edit/${id}"
+                           class="action-btn btn-edit"
+                           title="Edit Device">
+
+                            <i class="bi bi-pencil-square"></i>
+                            Edit
+
+                        </a>
+
+                        <form action="/Device/Delete/${id}"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Are you sure you want to delete this device?');">
+
+                            <input type="hidden"
+                                   name="__RequestVerificationToken"
+                                   value="${escapeHtml(getAntiForgeryToken())}" />
+
+                            <button type="submit"
+                                    class="action-btn btn-delete"
+                                    title="Delete Device">
+
+                                <i class="bi bi-trash"></i>
+                                Delete
+
+                            </button>
+
+                        </form>
+
+                    </div>`;
+        }
+
+        // Anti-forgery token
+        function getAntiForgeryToken() {
+
+            const token = document.querySelector(
+                'input[name="__RequestVerificationToken"]'
+            );
+
+            return token ? token.value : "";
+        }
+
+        // Check Tabulator availability
+        if (typeof Tabulator === "undefined") {
+
+            tableError.style.display = "block";
+            tableError.textContent =
+                "Tabulator could not be loaded. Check your internet connection.";
+
+            return;
+        }
+
+        // Initialize Tabulator
+        table = new Tabulator("#devicesTable", {
+
+            ajaxURL: dataUrl,
+            ajaxConfig: "GET",
+
+            // Remote sorting
+            sortMode: "remote",
+            columnHeaderSortMulti: false,
+            headerSortClickElement: "header",
+
+            // Remote pagination
+            pagination: true,
+            paginationMode: "remote",
+            paginationSize: 20,
+            paginationSizeSelector: [10, 20, 50, 100],
+
+            layout: "fitColumns",
+            responsiveLayout: "collapse",
+
+            placeholder: `
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+                            <i class="bi bi-laptop"></i>
+                        </div>
+
+                        <h5>No Devices Found</h5>
+
+                        <p>
+                            No device records are available.
+                            Register your first device to get started.
+                        </p>
+
+                    </div>`,
+
+            initialSort: [
+                { column: "createdAt", dir: "desc" }
+            ],
+
+            // Generate request URL
+            ajaxURLGenerator: function (url, config, params) {
+
+                const query = new URLSearchParams();
+
+                query.set("page", params.page ?? 1);
+                query.set("size", params.size ?? 20);
+                query.set("search", currentSearch);
+
+                const activeSorters = table
+                    ? table.getSorters().map(function (sorter) {
+
+                        return {
+                            field: sorter.field,
+                            dir: sorter.dir
+                        };
+
+                    })
+                    : [];
+
+                query.set("sorters", JSON.stringify(activeSorters));
+
+                const requestUrl = `${url}?${query.toString()}`;
+
+                console.log("Active Device sorters:", activeSorters);
+                console.log("Device request:", requestUrl);
+
+                return requestUrl;
+            },
+
+            // Handle server response
+            ajaxResponse: function (url, params, response) {
+
+                tableError.style.display = "none";
+
+                if (!response || !Array.isArray(response.data)) {
+                    throw new Error("Invalid device response from server.");
+                }
+
+                const total = response.totalRecords ?? 0;
+
+                recordCount.innerHTML = `
+                        <i class="bi bi-pc-display me-1"></i>
+                        Total devices: <strong>${total.toLocaleString()}</strong>
+                    `;
+
+                return response;
+            },
+
+            // Handle AJAX errors
+            ajaxError: function (error) {
+
+                console.error("Device AJAX error:", error);
+
+                tableError.style.display = "block";
+
+                recordCount.innerHTML = `
+                        <i class="bi bi-pc-display me-1"></i>
+                        Unable to load devices.
+                    `;
+            },
+
+            columns: [
+
+                {
+                    title: "Device ID",
+                    field: "deviceId",
+                    minWidth: 100,
+                    headerSort: true,
+                    sorter: "number",
+                    formatter: function (cell) {
+
+                        return `
+                                <span class="device-id">
+                                    #${escapeHtml(cell.getValue())}
+                                </span>`;
+                    }
+                },
+
+                {
+                    title: "Customer",
+                    field: "customerName",
+                    minWidth: 165,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: function (cell) {
+
+                        const value = cell.getValue();
+
+                        if (!value) {
+                            return `<span class="not-provided">Not provided</span>`;
+                        }
+
+                        return `
+                                <span class="customer-value">
+                                    <i class="bi bi-person me-1"></i>
+                                    ${escapeHtml(value)}
+                                </span>`;
+                    }
+                },
+
+                {
+                    title: "Device Type",
+                    field: "deviceType",
+                    minWidth: 135,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: deviceTypeFormatter
+                },
+
+                {
+                    title: "Brand",
+                    field: "brand",
+                    minWidth: 110,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: function (cell) {
+
+                        const value = cell.getValue();
+
+                        if (!value) {
+                            return `<span class="not-provided">Not provided</span>`;
+                        }
+
+                        return `
+                                <span class="brand-value">
+                                    ${escapeHtml(value)}
+                                </span>`;
+                    }
+                },
+
+                {
+                    title: "Model",
+                    field: "model",
+                    minWidth: 125,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: function (cell) {
+
+                        const value = cell.getValue();
+
+                        if (!value) {
+                            return `<span class="not-provided">Not provided</span>`;
+                        }
+
+                        return `
+                                <span class="model-value">
+                                    ${escapeHtml(value)}
+                                </span>`;
+                    }
+                },
+
+                {
+                    title: "Serial Number",
+                    field: "serialNumber",
+                    minWidth: 145,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: serialFormatter
+                },
+
+                {
+                    title: "Registered At",
+                    field: "createdAt",
+                    minWidth: 165,
+                    headerSort: true,
+                    sorter: "datetime",
+                    formatter: dateFormatter
+                },
+
+                {
+                    title: "Actions",
+                    field: "deviceId",
+                    minWidth: 245,
+                    width: 245,
+                    headerSort: false,
+                    hozAlign: "center",
+                    formatter: actionFormatter
+                }
+
+            ]
+
+        });
+
+        // SEARCH
+        function performSearch() {
+
+            currentSearch = searchInput.value.trim();
+
+            // Update export links.
+            updateExportLinks();
+
+            if (table.getPage() === 1) {
+                table.setData();
+            }
+            else {
+                table.setPage(1);
+            }
+        }
+
+        document.getElementById("searchButton")
+            .addEventListener("click", performSearch);
+
+        searchInput.addEventListener("keydown", function (event) {
+
+            if (event.key === "Enter") {
+                event.preventDefault();
+                performSearch();
+            }
+
+        });
+
+        // CLEAR SEARCH
+        document.getElementById("clearButton")
+            .addEventListener("click", function () {
+
+                searchInput.value = "";
+                currentSearch = "";
+
+                // Reset export links.
+                updateExportLinks();
+
+                if (table.getPage() === 1) {
+                    table.setData();
+                }
+                else {
+                    table.setPage(1);
+                }
+
+            });
+
+        // Initialize export links.
+        updateExportLinks();
+
+    });
+</script>

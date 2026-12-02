@@ -1,0 +1,1180 @@
+﻿@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Admin Dashboard";
+
+    decimal totalRevenue = ViewBag.TotalRevenue ?? 0m;
+    decimal totalExpenses = ViewBag.TotalExpenses ?? 0m;
+    decimal netProfit = ViewBag.NetProfit ?? (totalRevenue - totalExpenses);
+
+    decimal cashRevenue = ViewBag.CashRevenue ?? 0m;
+    decimal bkashRevenue = ViewBag.BkashRevenue ?? 0m;
+    decimal nagadRevenue = ViewBag.NagadRevenue ?? 0m;
+    decimal bankRevenue = ViewBag.BankRevenue ?? 0m;
+    decimal cardRevenue = ViewBag.CardRevenue ?? 0m;
+
+    string monthlyChartJson = ViewBag.MonthlyFinancialChart as string
+        ?? "{\"labels\":[],\"revenue\":[],\"expenses\":[]}";
+
+    string paymentChartJson = ViewBag.PaymentMethodChart as string
+        ?? "{\"labels\":[],\"amounts\":[]}";
+
+    string repairChartJson = ViewBag.RepairStatusChart as string
+        ?? "{\"labels\":[],\"counts\":[]}";
+
+    var recentJobs = ViewBag.RecentJobs as IEnumerable<NEXFIX.Models.RepairJob>
+        ?? Enumerable.Empty<NEXFIX.Models.RepairJob>();
+
+    var recentPayments = ViewBag.RecentPayments as IEnumerable<NEXFIX.Models.Payment>
+        ?? Enumerable.Empty<NEXFIX.Models.Payment>();
+}
+
+<style>
+    .admin-dashboard {
+        padding: 10px 5px 30px;
+    }
+
+    .page-title {
+        font-size: 25px;
+        font-weight: 750;
+        color: #172554;
+    }
+
+    .dashboard-heading {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .dashboard-heading-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #e8efff;
+        color: #1d4ed8;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .admin-dashboard .text-muted {
+        color: #64748b !important;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 750;
+        color: #172554;
+    }
+
+    .dashboard-card,
+    .chart-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        height: 100%;
+        overflow: hidden;
+    }
+
+        .dashboard-card .card-body,
+        .chart-card .card-body {
+            padding: 22px;
+        }
+
+        .dashboard-card h3 {
+            color: #172554;
+            font-size: 25px;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .dashboard-card p {
+            font-size: 13px;
+        }
+
+    .stat-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .financial-method {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 0;
+        border-bottom: 1px solid #edf0f5;
+        color: #475569;
+        font-size: 13px;
+    }
+
+        .financial-method strong {
+            color: #172554;
+            font-weight: 700;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .financial-method:last-child {
+            border-bottom: none;
+        }
+
+    .chart-subtitle {
+        font-size: 12px;
+        color: #94a3b8;
+    }
+
+    .chart-container {
+        position: relative;
+        width: 100%;
+        height: 320px;
+    }
+
+    .chart-container-small {
+        position: relative;
+        width: 100%;
+        height: 300px;
+    }
+
+    .admin-dashboard .table-responsive {
+        border: 1px solid #edf0f5;
+        border-radius: 10px;
+    }
+
+    .admin-dashboard .table {
+        margin-bottom: 0;
+    }
+
+        .admin-dashboard .table thead th {
+            background: #172554;
+            color: white;
+            font-size: 12px;
+            font-weight: 650;
+            white-space: nowrap;
+            padding: 15px;
+            border: none;
+        }
+
+        .admin-dashboard .table tbody td {
+            padding: 15px;
+            font-size: 13px;
+            color: #475569;
+            vertical-align: middle;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .admin-dashboard .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .admin-dashboard .table tbody tr:hover td {
+            background: #f8faff;
+        }
+
+        .admin-dashboard .table a.job-number-link,
+        .admin-dashboard .table a.job-number-link:visited {
+            color: #1d4ed8 !important;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+            .admin-dashboard .table a.job-number-link:hover {
+                color: #1e40af !important;
+                text-decoration: underline;
+            }
+
+        .admin-dashboard .table .badge {
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+    .quick-link {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 21px;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        background: white;
+        text-decoration: none;
+        color: #172554;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        transition: .2s ease;
+    }
+
+        .quick-link:hover {
+            transform: translateY(-3px);
+            border-color: #bfdbfe;
+            box-shadow: 0 8px 22px rgba(29, 78, 216, .08);
+            color: #1d4ed8;
+        }
+
+        .quick-link i {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            background: #eff6ff;
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        .quick-link strong {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .quick-link p {
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+    .empty-state {
+        padding: 30px !important;
+        text-align: center;
+        color: #94a3b8 !important;
+        font-size: 13px !important;
+    }
+
+    .admin-dashboard .btn-outline-primary {
+        border-color: #bfdbfe;
+        color: #1d4ed8;
+        border-radius: 7px;
+        font-weight: 600;
+    }
+
+        .admin-dashboard .btn-outline-primary:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+            color: white;
+        }
+
+    .admin-dashboard .alert {
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 768px) {
+        .chart-container {
+            height: 260px;
+        }
+
+        .chart-container-small {
+            height: 260px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .admin-dashboard {
+            padding: 5px 0 25px;
+        }
+
+        .page-title {
+            font-size: 21px;
+        }
+
+        .dashboard-heading {
+            gap: 11px;
+        }
+
+        .dashboard-card .card-body,
+        .chart-card .card-body {
+            padding: 17px;
+        }
+
+        .dashboard-card h3 {
+            font-size: 21px;
+        }
+
+        .quick-link {
+            padding: 16px;
+        }
+    }
+</style>
+
+<div class="admin-dashboard">
+    <div class="container-fluid px-0">
+
+        <!-- PAGE HEADING -->
+
+        <div class="mb-4">
+            <div class="dashboard-heading">
+
+                <div class="dashboard-heading-icon">
+                    <i class="bi bi-speedometer2"></i>
+                </div>
+
+                <div>
+                    <h2 class="page-title mb-1">Admin Dashboard</h2>
+
+                    <p class="text-muted mb-0">
+                        Welcome to @ViewBag.CompanyName.
+                        Here's your business overview.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- FINANCIAL OVERVIEW -->
+
+        <h5 class="section-title mb-3">
+            <i class="bi bi-wallet2 me-2"></i>Financial Overview
+        </h5>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6 col-xl-4">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between gap-3">
+                            <div>
+                                <p class="text-muted mb-1">Total Revenue Collected</p>
+                                <h3 class="fw-bold text-success mb-1">
+                                    ৳@totalRevenue.ToString("N2")
+                                </h3>
+                                <small class="text-muted">
+                                    All recorded customer payments
+                                </small>
+                            </div>
+
+                            <div class="stat-icon bg-success-subtle text-success">
+                                <i class="bi bi-cash-stack"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between gap-3">
+                            <div>
+                                <p class="text-muted mb-1">Total Expenses</p>
+                                <h3 class="fw-bold text-danger mb-1">
+                                    ৳@totalExpenses.ToString("N2")
+                                </h3>
+                                <small class="text-muted">
+                                    All recorded business expenses
+                                </small>
+                            </div>
+
+                            <div class="stat-icon bg-danger-subtle text-danger">
+                                <i class="bi bi-receipt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between gap-3">
+                            <div>
+                                <p class="text-muted mb-1">Net Profit</p>
+                                <h3 class="fw-bold @(netProfit >= 0 ? "text-primary" : "text-danger") mb-1">
+                                    ৳@netProfit.ToString("N2")
+                                </h3>
+                                <small class="text-muted">
+                                    Revenue minus recorded expenses
+                                </small>
+                            </div>
+
+                            <div class="stat-icon bg-primary-subtle text-primary">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PAYMENT BREAKDOWN -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-lg-6">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+
+                        <h5 class="section-title mb-3">
+                            <i class="bi bi-credit-card me-2"></i>Payment Breakdown
+                        </h5>
+
+                        <div class="financial-method">
+                            <span>
+                                <i class="bi bi-cash me-2 text-success"></i>Cash
+                            </span>
+                            <strong>৳@cashRevenue.ToString("N2")</strong>
+                        </div>
+
+                        <div class="financial-method">
+                            <span>
+                                <i class="bi bi-phone me-2 text-primary"></i>bKash
+                            </span>
+                            <strong>৳@bkashRevenue.ToString("N2")</strong>
+                        </div>
+
+                        <div class="financial-method">
+                            <span>
+                                <i class="bi bi-phone me-2 text-danger"></i>Nagad
+                            </span>
+                            <strong>৳@nagadRevenue.ToString("N2")</strong>
+                        </div>
+
+                        <div class="financial-method">
+                            <span>
+                                <i class="bi bi-bank me-2 text-secondary"></i>Bank Transfer
+                            </span>
+                            <strong>৳@bankRevenue.ToString("N2")</strong>
+                        </div>
+
+                        <div class="financial-method">
+                            <span>
+                                <i class="bi bi-credit-card me-2 text-info"></i>Card
+                            </span>
+                            <strong>৳@cardRevenue.ToString("N2")</strong>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+
+                        <h5 class="section-title mb-3">
+                            <i class="bi bi-calculator me-2"></i>Financial Summary
+                        </h5>
+
+                        <div class="financial-method">
+                            <span>Total Revenue</span>
+                            <strong class="text-success">
+                                ৳@totalRevenue.ToString("N2")
+                            </strong>
+                        </div>
+
+                        <div class="financial-method">
+                            <span>Total Expenses</span>
+                            <strong class="text-danger">
+                                ৳@totalExpenses.ToString("N2")
+                            </strong>
+                        </div>
+
+                        <div class="financial-method">
+                            <span>Net Profit</span>
+                            <strong class="@(netProfit >= 0 ? "text-primary" : "text-danger")">
+                                ৳@netProfit.ToString("N2")
+                            </strong>
+                        </div>
+
+                        <div class="mt-3">
+                            <a asp-controller="Expense"
+                               asp-action="Index"
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-receipt me-1"></i>
+                                View Expense History
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BUSINESS ANALYTICS -->
+
+        <h5 class="section-title mb-3">
+            <i class="bi bi-bar-chart-line me-2"></i>Business Analytics
+        </h5>
+
+        <div class="card chart-card mb-4">
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <h5 class="section-title mb-1">
+                        Monthly Revenue vs Expenses
+                    </h5>
+
+                    <p class="chart-subtitle mb-0">
+                        Financial performance over the last 12 months
+                    </p>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="monthlyFinancialChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+
+            <div class="col-lg-6">
+                <div class="card chart-card">
+                    <div class="card-body">
+
+                        <h5 class="section-title mb-1">
+                            Payment Method Distribution
+                        </h5>
+
+                        <p class="chart-subtitle mb-3">
+                            Payment methods used during the last 12 months
+                        </p>
+
+                        <div class="chart-container-small">
+                            <canvas id="paymentMethodChart"></canvas>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card chart-card">
+                    <div class="card-body">
+
+                        <h5 class="section-title mb-1">
+                            Repair Job Status
+                        </h5>
+
+                        <p class="chart-subtitle mb-3">
+                            Current repair job distribution
+                        </p>
+
+                        <div class="chart-container-small">
+                            <canvas id="repairStatusChart"></canvas>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BUSINESS OVERVIEW -->
+
+        <h5 class="section-title mb-3">
+            <i class="bi bi-clipboard-data me-2"></i>Business Overview
+        </h5>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="stat-icon bg-primary-subtle text-primary mb-3">
+                            <i class="bi bi-wrench-adjustable"></i>
+                        </div>
+                        <p class="text-muted mb-1">Total Repair Jobs</p>
+                        <h3 class="mb-0">@ViewBag.TotalRepairJobs</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="stat-icon bg-info-subtle text-info mb-3">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <p class="text-muted mb-1">Total Customers</p>
+                        <h3 class="mb-0">@ViewBag.TotalCustomers</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="stat-icon bg-warning-subtle text-warning mb-3">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <p class="text-muted mb-1">Pending Repairs</p>
+                        <h3 class="mb-0">@ViewBag.PendingRepairs</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="stat-icon bg-primary-subtle text-primary mb-3">
+                            <i class="bi bi-gear"></i>
+                        </div>
+                        <p class="text-muted mb-1">In Progress</p>
+                        <h3 class="mb-0">@ViewBag.InProgressRepairs</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="stat-icon bg-warning-subtle text-warning mb-3">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <p class="text-muted mb-1">Waiting for Parts</p>
+                        <h3 class="mb-0">@ViewBag.WaitingForPartsRepairs</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="stat-icon bg-success-subtle text-success mb-3">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <p class="text-muted mb-1">Completed Repairs</p>
+                        <h3 class="mb-0">@ViewBag.CompletedRepairs</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="stat-icon bg-success-subtle text-success mb-3">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <p class="text-muted mb-1">Delivered Repairs</p>
+                        <h3 class="mb-0">@ViewBag.DeliveredRepairs</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- EMPLOYEE OVERVIEW -->
+
+        <h5 class="section-title mb-3">
+            <i class="bi bi-person-badge me-2"></i>Employee Overview
+        </h5>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="stat-icon bg-primary-subtle text-primary mb-3">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <p class="text-muted mb-1">Total Employees</p>
+                        <h3 class="mb-0">@ViewBag.TotalEmployees</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="stat-icon bg-success-subtle text-success mb-3">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+                        <p class="text-muted mb-1">Active Employees</p>
+                        <h3 class="text-success mb-0">@ViewBag.ActiveEmployees</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <div class="stat-icon bg-danger-subtle text-danger mb-3">
+                            <i class="bi bi-person-x"></i>
+                        </div>
+                        <p class="text-muted mb-1">Inactive Employees</p>
+                        <h3 class="text-danger mb-0">@ViewBag.InactiveEmployees</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RECENT REPAIR JOBS -->
+
+        <div class="card dashboard-card mb-4">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h5 class="section-title mb-1">
+                            <i class="bi bi-tools me-2"></i>Recent Repair Jobs
+                        </h5>
+                        <p class="chart-subtitle mb-0">
+                            Latest repair jobs registered in your shop
+                        </p>
+                    </div>
+
+                    <a asp-controller="RepairJob"
+                       asp-action="Index"
+                       class="btn btn-outline-primary btn-sm">
+                        View All <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Job Number</th>
+                                <th>Customer</th>
+                                <th>Device</th>
+                                <th>Status</th>
+                                <th>Received</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (recentJobs.Any())
+                            {
+                                foreach (var job in recentJobs)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-controller="RepairJob"
+                                               asp-action="Details"
+                                               asp-route-id="@job.RepairJobId"
+                                               class="job-number-link">
+                                                @job.JobNumber
+                                            </a>
+                                        </td>
+
+                                        <td>
+                                            <i class="bi bi-person me-1 text-muted"></i>
+                                            @job.Customer?.FullName
+                                        </td>
+
+                                        <td>
+                                            <i class="bi bi-laptop me-1 text-muted"></i>
+                                            @job.Device?.Brand @job.Device?.Model
+                                        </td>
+
+                                        <td>
+                                            @{
+                                                string statusClass = job.Status switch
+                                                {
+                                                    "Pending" => "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+                                                    "InProgress" => "bg-primary-subtle text-primary border border-primary-subtle",
+                                                    "WaitingForParts" => "bg-info-subtle text-info border border-info-subtle",
+                                                    "Completed" => "bg-success-subtle text-success border border-success-subtle",
+                                                    "Delivered" => "bg-success text-white",
+                                                    "Cancelled" => "bg-danger-subtle text-danger border border-danger-subtle",
+                                                    _ => "bg-secondary-subtle text-secondary border border-secondary-subtle"
+                                                };
+                                            }
+
+                                            <span class="badge @statusClass">
+                                                @job.Status
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            @job.ReceivedAt.ToLocalTime().ToString("dd MMM yyyy")
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="empty-state">
+                                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                        No repair jobs found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RECENT PAYMENTS -->
+
+        <div class="card dashboard-card mb-4">
+            <div class="card-body">
+
+                <!-- RECENT PAYMENTS HEADING WITH VIEW ALL BUTTON -->
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h5 class="section-title mb-1">
+                            <i class="bi bi-cash-coin me-2"></i>Recent Payments
+                        </h5>
+                        <p class="chart-subtitle mb-0">
+                            Latest customer payment transactions
+                        </p>
+                    </div>
+
+                    <a asp-controller="Payment"
+                       asp-action="History"
+                       class="btn btn-outline-primary btn-sm">
+                        View All <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Job Number</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Received By</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (recentPayments.Any())
+                            {
+                                foreach (var payment in recentPayments)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (payment.RepairJob != null)
+                                            {
+                                                <a asp-controller="RepairJob"
+                                                   asp-action="Details"
+                                                   asp-route-id="@payment.RepairJob.RepairJobId"
+                                                   class="job-number-link">
+                                                    @payment.RepairJob.JobNumber
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">N/A</span>
+                                            }
+                                        </td>
+
+                                        <td>
+                                            @payment.RepairJob?.Customer?.FullName
+                                        </td>
+
+                                        <td class="fw-bold text-success">
+                                            ৳@payment.Amount.ToString("N2")
+                                        </td>
+
+                                        <td>
+                                            @payment.PaymentMethod
+                                        </td>
+
+                                        <td>
+                                            @payment.ReceivedByUser?.FullName
+                                        </td>
+
+                                        <td>
+                                            @payment.PaidAt.ToLocalTime().ToString("dd MMM yyyy")
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="empty-state">
+                                        <i class="bi bi-receipt fs-3 d-block mb-2"></i>
+                                        No payment records found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+
+        <h5 class="section-title mb-3">
+            <i class="bi bi-lightning-charge me-2"></i>Quick Actions
+        </h5>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4 col-lg-3">
+                <a asp-controller="Admin"
+                   asp-action="Employees"
+                   class="quick-link">
+
+                    <i class="bi bi-people text-primary"></i>
+
+                    <strong>Manage Employees</strong>
+
+                    <p class="text-muted small mb-0 mt-2">
+                        View and manage shop employees.
+                    </p>
+                </a>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a asp-controller="Admin"
+                   asp-action="CreateEmployee"
+                   class="quick-link">
+
+                    <i class="bi bi-person-plus text-success"></i>
+
+                    <strong>Add Employee</strong>
+
+                    <p class="text-muted small mb-0 mt-2">
+                        Create a new employee account.
+                    </p>
+                </a>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a asp-controller="RepairJob"
+                   asp-action="Index"
+                   class="quick-link">
+
+                    <i class="bi bi-tools text-warning"></i>
+
+                    <strong>Repair Jobs</strong>
+
+                    <p class="text-muted small mb-0 mt-2">
+                        Monitor your shop's repair jobs.
+                    </p>
+                </a>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a asp-controller="Expense"
+                   asp-action="Create"
+                   class="quick-link">
+
+                    <i class="bi bi-plus-circle text-danger"></i>
+
+                    <strong>Add Expense</strong>
+
+                    <p class="text-muted small mb-0 mt-2">
+                        Record a new business expense.
+                    </p>
+                </a>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a asp-controller="Expense"
+                   asp-action="Index"
+                   class="quick-link">
+
+                    <i class="bi bi-receipt text-primary"></i>
+
+                    <strong>Expense History</strong>
+
+                    <p class="text-muted small mb-0 mt-2">
+                        Review all recorded expenses.
+                    </p>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <script>
+        const monthlyData = @Html.Raw(monthlyChartJson);
+        const paymentData = @Html.Raw(paymentChartJson);
+        const repairData = @Html.Raw(repairChartJson);
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js could not be loaded.');
+                return;
+            }
+
+            // MONTHLY REVENUE VS EXPENSES
+
+            const monthlyCanvas = document.getElementById('monthlyFinancialChart');
+
+            if (monthlyCanvas) {
+                new Chart(monthlyCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: monthlyData.labels,
+                        datasets: [
+                            {
+                                label: 'Revenue',
+                                data: monthlyData.revenue,
+                                borderColor: '#198754',
+                                backgroundColor: 'rgba(25,135,84,0.12)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.35
+                            },
+                            {
+                                label: 'Expenses',
+                                data: monthlyData.expenses,
+                                borderColor: '#dc3545',
+                                backgroundColor: 'rgba(220,53,69,0.10)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.35
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return context.dataset.label + ': ৳' +
+                                            Number(context.raw).toLocaleString('en-BD');
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function (value) {
+                                        return '৳' + Number(value).toLocaleString('en-BD');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // PAYMENT METHOD DISTRIBUTION
+
+            const paymentCanvas = document.getElementById('paymentMethodChart');
+
+            if (paymentCanvas) {
+                new Chart(paymentCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: paymentData.labels,
+                        datasets: [{
+                            data: paymentData.amounts,
+                            backgroundColor: [
+                                '#198754',
+                                '#0d6efd',
+                                '#dc3545',
+                                '#ffc107',
+                                '#6f42c1'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return context.label + ': ৳' +
+                                            Number(context.raw).toLocaleString('en-BD');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // REPAIR JOB STATUS
+
+            const repairCanvas = document.getElementById('repairStatusChart');
+
+            if (repairCanvas) {
+                new Chart(repairCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: repairData.labels,
+                        datasets: [{
+                            label: 'Repair Jobs',
+                            data: repairData.counts,
+                            backgroundColor: [
+                                '#ffc107',
+                                '#0d6efd',
+                                '#fd7e14',
+                                '#198754',
+                                '#20c997'
+                            ],
+                            borderRadius: 7,
+                            maxBarThickness: 55
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+        });
+    </script>
+}

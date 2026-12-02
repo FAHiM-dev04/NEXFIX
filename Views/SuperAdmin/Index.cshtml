@@ -1,0 +1,528 @@
+﻿@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "SuperAdmin Dashboard";
+
+    int totalCompanies = ViewBag.TotalCompanies ?? 0;
+    int totalUsers = ViewBag.TotalUsers ?? 0;
+    int activeUsers = ViewBag.ActiveUsers ?? 0;
+}
+
+<style>
+    .superadmin-page {
+        padding: 10px 5px 30px;
+    }
+
+    .page-heading {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .heading-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #e8efff;
+        color: #1d4ed8;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .page-title {
+        font-size: 25px;
+        font-weight: 750;
+        color: #172554;
+    }
+
+    .page-description {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 750;
+        color: #172554;
+    }
+
+    .section-description {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .section-header {
+        margin-bottom: 18px;
+    }
+
+    .system-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        height: 100%;
+        overflow: hidden;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+        .system-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 24px rgba(15, 23, 42, .08);
+        }
+
+        .system-card .card-body {
+            padding: 22px;
+        }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .stat-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .stat-value {
+        color: #172554;
+        font-size: 27px;
+        font-weight: 750;
+        margin-bottom: 0;
+    }
+
+    .stat-description {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 5px;
+        margin-bottom: 0;
+    }
+
+    .management-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        overflow: hidden;
+    }
+
+        .management-card .card-header {
+            background: #fbfcfe;
+            border-bottom: 1px solid #e5eaf2;
+            padding: 19px 22px;
+        }
+
+        .management-card .card-body {
+            padding: 22px;
+        }
+
+    .management-icon {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #e8efff;
+        color: #1d4ed8;
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .management-title {
+        color: #172554;
+        font-size: 16px;
+        font-weight: 750;
+        margin-bottom: 8px;
+    }
+
+    .management-description {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    .primary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 17px;
+        background: #1d4ed8;
+        color: white;
+        text-decoration: none;
+        border: 1px solid #1d4ed8;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+        .primary-btn:hover {
+            background: #1e40af;
+            border-color: #1e40af;
+            color: white;
+        }
+
+    .outline-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 17px;
+        background: white;
+        color: #1d4ed8;
+        text-decoration: none;
+        border: 1px solid #bfdbfe;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+        .outline-btn:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+            color: white;
+        }
+
+    .system-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 17px 20px;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 11px;
+        color: #1e40af;
+    }
+
+        .system-note > i {
+            font-size: 19px;
+            margin-top: 1px;
+        }
+
+        .system-note h6 {
+            font-size: 13px;
+            font-weight: 750;
+            margin-bottom: 4px;
+        }
+
+        .system-note p {
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 0;
+            color: #475569;
+        }
+
+    @@media (max-width: 768px) {
+        .page-title {
+            font-size: 22px;
+        }
+
+        .system-card .card-body,
+        .management-card .card-body {
+            padding: 18px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .superadmin-page {
+            padding: 5px 0 25px;
+        }
+
+        .page-heading {
+            gap: 11px;
+        }
+
+        .page-title {
+            font-size: 21px;
+        }
+
+        .heading-icon {
+            width: 46px;
+            height: 46px;
+            font-size: 21px;
+        }
+
+        .primary-btn,
+        .outline-btn {
+            width: 100%;
+        }
+
+        .stat-value {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<div class="superadmin-page">
+
+    <div class="container-fluid px-0">
+
+        <!-- PAGE HEADING -->
+
+        <div class="page-heading mb-5">
+
+            <div class="heading-icon">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+
+            <div>
+                <h2 class="page-title mb-1">
+                    SuperAdmin Dashboard
+                </h2>
+
+                <p class="page-description mb-0">
+                    Manage the NEXFIX system and registered repair companies.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- SYSTEM STATISTICS -->
+
+        <div class="section-header">
+
+            <h4 class="section-title mb-1">
+                <i class="bi bi-bar-chart-line me-2"></i>
+                System Overview
+            </h4>
+
+            <p class="section-description mb-0">
+                A summary of companies and user accounts across the NEXFIX platform.
+            </p>
+
+        </div>
+
+        <div class="row g-3 mb-5">
+
+            <!-- TOTAL COMPANIES -->
+
+            <div class="col-md-6 col-xl-4">
+
+                <div class="card system-card">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center gap-3">
+
+                            <div>
+                                <p class="stat-label">
+                                    Total Companies
+                                </p>
+
+                                <h3 class="stat-value">
+                                    @totalCompanies
+                                </h3>
+
+                                <p class="stat-description">
+                                    Registered repair companies
+                                </p>
+                            </div>
+
+                            <div class="stat-icon bg-primary-subtle text-primary">
+                                <i class="bi bi-buildings"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- TOTAL USERS -->
+
+            <div class="col-md-6 col-xl-4">
+
+                <div class="card system-card">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center gap-3">
+
+                            <div>
+                                <p class="stat-label">
+                                    Total Users
+                                </p>
+
+                                <h3 class="stat-value">
+                                    @totalUsers
+                                </h3>
+
+                                <p class="stat-description">
+                                    User accounts across the platform
+                                </p>
+                            </div>
+
+                            <div class="stat-icon bg-info-subtle text-info">
+                                <i class="bi bi-people"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ACTIVE USERS -->
+
+            <div class="col-md-6 col-xl-4">
+
+                <div class="card system-card">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center gap-3">
+
+                            <div>
+                                <p class="stat-label">
+                                    Active Users
+                                </p>
+
+                                <h3 class="stat-value text-success">
+                                    @activeUsers
+                                </h3>
+
+                                <p class="stat-description">
+                                    Currently active user accounts
+                                </p>
+                            </div>
+
+                            <div class="stat-icon bg-success-subtle text-success">
+                                <i class="bi bi-person-check"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- COMPANY MANAGEMENT -->
+
+        <div class="section-header">
+
+            <h4 class="section-title mb-1">
+                <i class="bi bi-building-gear me-2"></i>
+                Platform Management
+            </h4>
+
+            <p class="section-description mb-0">
+                Manage repair companies registered on the NEXFIX platform.
+            </p>
+
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-lg-8">
+
+                <div class="card management-card h-100">
+
+                    <div class="card-header">
+
+                        <h5 class="section-title mb-1">
+                            <i class="bi bi-buildings me-2"></i>
+                            Company Management
+                        </h5>
+
+                        <p class="section-description mb-0">
+                            Register new repair shops and manage existing companies.
+                        </p>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-start gap-3 mb-4">
+
+                            <div class="management-icon">
+                                <i class="bi bi-building-gear"></i>
+                            </div>
+
+                            <div>
+                                <h5 class="management-title">
+                                    Manage Registered Companies
+                                </h5>
+
+                                <p class="management-description mb-0">
+                                    Access the complete list of repair companies using NEXFIX.
+                                    Register new businesses and manage their platform access
+                                    from one central location.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+
+                            <a asp-controller="Company"
+                               asp-action="Index"
+                               class="primary-btn">
+
+                                <i class="bi bi-list-ul"></i>
+                                View Companies
+
+                            </a>
+
+                            <a asp-controller="Company"
+                               asp-action="Create"
+                               class="outline-btn">
+
+                                <i class="bi bi-plus-circle"></i>
+                                Register New Company
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SYSTEM INFORMATION -->
+
+        <div class="system-note">
+
+            <i class="bi bi-info-circle-fill"></i>
+
+            <div>
+                <h6>
+                    System Administration
+                </h6>
+
+                <p>
+                    As a SuperAdmin, you oversee the NEXFIX platform and its registered
+                    repair companies. Use Company Management to maintain the platform's
+                    business records and access.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,980 @@
+﻿@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Customer Management";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet" />
+
+<style>
+    .customer-management {
+        padding: 10px 5px 30px;
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+        .page-heading h2 {
+            color: #172554;
+            font-size: 25px;
+            font-weight: 750;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    .heading-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        background: #e8efff;
+        color: #1d4ed8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .heading-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .btn-add-customer {
+        background: #1d4ed8;
+        color: white;
+        border: 1px solid #1d4ed8;
+        border-radius: 8px;
+        padding: 11px 18px;
+        font-size: 14px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+        .btn-add-customer:hover {
+            background: #1e40af;
+            color: white;
+            border-color: #1e40af;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(29, 78, 216, .2);
+        }
+
+    .customer-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 14px;
+        box-shadow: 0 5px 22px rgba(15, 23, 42, .05);
+        overflow: hidden;
+    }
+
+    .card-top {
+        padding: 22px 25px;
+        border-bottom: 1px solid #edf0f5;
+        background: #fbfcfe;
+    }
+
+        .card-top h5 {
+            color: #172554;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 5px;
+        }
+
+        .card-top p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .card-content {
+        padding: 24px 25px;
+    }
+
+    .search-input {
+        min-height: 48px;
+        border: 1px solid #dbe2ea;
+        border-radius: 8px;
+        font-size: 14px;
+        padding: 10px 14px;
+        box-shadow: none;
+    }
+
+        .search-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+        }
+
+    .btn-search {
+        min-height: 48px;
+        background: #172554;
+        color: white;
+        border: 1px solid #172554;
+        border-radius: 8px;
+        padding: 10px 19px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+        .btn-search:hover {
+            background: #243b75;
+            color: white;
+        }
+
+    .btn-clear {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #dbe2ea;
+        color: #475569;
+        background: white;
+        border-radius: 8px;
+        padding: 10px 17px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .btn-clear:hover {
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+    /* Export buttons */
+    .export-btn {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .export-pdf {
+        color: #dc2626;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+    }
+
+        .export-pdf:hover {
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+    .export-excel {
+        color: #15803d;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+    }
+
+        .export-excel:hover {
+            color: #166534;
+            background: #dcfce7;
+        }
+
+    /* Tabulator */
+    .customer-grid-wrapper {
+        border: 1px solid #edf0f5;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    #customersTable {
+        border: none;
+        font-size: 13px;
+    }
+
+        #customersTable .tabulator-header {
+            background: #172554;
+            border-bottom: none;
+        }
+
+            #customersTable .tabulator-header .tabulator-col {
+                background: #172554;
+                color: white;
+                border-right: 1px solid rgba(255,255,255,.08);
+            }
+
+            #customersTable .tabulator-header .tabulator-col-title {
+                font-size: 12px;
+                font-weight: 650;
+            }
+
+            #customersTable .tabulator-header .tabulator-col.tabulator-sortable:hover {
+                background: #243b75;
+            }
+
+            #customersTable .tabulator-header .tabulator-col .tabulator-col-content {
+                padding: 16px 12px;
+            }
+
+        #customersTable .tabulator-tableholder {
+            background: white;
+        }
+
+        #customersTable .tabulator-row {
+            background: white;
+            border-bottom: 1px solid #edf0f5;
+            min-height: 66px;
+            transition: background .2s;
+        }
+
+            #customersTable .tabulator-row:hover {
+                background: #f8faff;
+            }
+
+            #customersTable .tabulator-row .tabulator-cell {
+                padding: 13px 12px;
+                color: #475569;
+                border-right: none;
+                display: inline-flex;
+                align-items: center;
+            }
+
+        #customersTable .tabulator-footer {
+            background: #fbfcfe;
+            border-top: 1px solid #edf0f5;
+        }
+
+            #customersTable .tabulator-footer .tabulator-page {
+                border: 1px solid #dbe2ea;
+                border-radius: 6px;
+                background: white;
+                color: #475569;
+                margin: 0 2px;
+                min-width: 30px;
+            }
+
+                #customersTable .tabulator-footer .tabulator-page.active {
+                    background: #172554;
+                    border-color: #172554;
+                    color: white;
+                }
+
+                #customersTable .tabulator-footer .tabulator-page:disabled {
+                    opacity: .45;
+                }
+
+            #customersTable .tabulator-footer .tabulator-paginator {
+                color: #64748b;
+                font-size: 12px;
+            }
+
+    .customer-number {
+        color: #94a3b8;
+        font-weight: 600;
+        font-size: 12px;
+    }
+
+    .customer-info {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 180px;
+    }
+
+    .customer-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #e8efff;
+        color: #1d4ed8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        font-weight: 700;
+        flex-shrink: 0;
+        text-transform: uppercase;
+    }
+
+    .customer-name {
+        color: #172554;
+        font-size: 13px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .contact-value {
+        color: #475569;
+        white-space: nowrap;
+    }
+
+    .email-value {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .not-provided {
+        color: #94a3b8;
+        font-style: italic;
+        font-size: 12px;
+    }
+
+    .date-value {
+        color: #64748b;
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: nowrap;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border-radius: 7px;
+        padding: 7px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+        cursor: pointer;
+    }
+
+    .btn-view {
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+    }
+
+        .btn-view:hover {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+    .btn-edit {
+        color: #a16207;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+    }
+
+        .btn-edit:hover {
+            background: #fef3c7;
+            color: #854d0e;
+        }
+
+    .btn-deactivate {
+        color: #dc2626;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+    }
+
+        .btn-deactivate:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+    .action-form {
+        display: inline;
+        margin: 0;
+    }
+
+    .total-records {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 18px;
+    }
+
+    .success-alert {
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    .table-error {
+        display: none;
+        padding: 12px 15px;
+        margin-bottom: 15px;
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #b91c1c;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .tabulator-placeholder {
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .tabulator-placeholder-contents {
+        padding: 35px 15px;
+    }
+
+    @@media (max-width: 576px) {
+        .customer-management {
+            padding: 5px 0 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 21px;
+        }
+
+        .heading-content {
+            gap: 11px;
+        }
+
+        .card-content {
+            padding: 17px;
+        }
+
+        .card-top {
+            padding: 18px;
+        }
+
+        .btn-add-customer {
+            width: 100%;
+            text-align: center;
+        }
+
+        .export-btn {
+            flex: 1;
+        }
+    }
+</style>
+
+<div class="customer-management">
+
+    <!-- Page Heading -->
+    <div class="page-heading">
+
+        <div class="heading-content">
+            <div class="heading-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+
+            <div>
+                <h2>Customer Management</h2>
+                <p>Manage and organize your repair shop customers.</p>
+            </div>
+        </div>
+
+        <a asp-controller="Customer"
+           asp-action="Create"
+           class="btn-add-customer">
+            <i class="bi bi-person-plus-fill me-2"></i>
+            Add New Customer
+        </a>
+
+    </div>
+
+    <!-- Success Message -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show success-alert"
+             role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <!-- Customer Management Card -->
+    <div class="customer-card">
+
+        <div class="card-top">
+            <h5>
+                <i class="bi bi-person-vcard me-2"></i>
+                Customer Directory
+            </h5>
+            <p>View, search and manage your registered customers.</p>
+        </div>
+
+        <div class="card-content">
+
+            <!-- Search and Export -->
+            <div class="row g-2 mb-4 align-items-center">
+
+                <div class="col-md-6">
+                    <input type="text"
+                           id="customerSearch"
+                           class="form-control search-input"
+                           placeholder="Search by customer name, phone or email..." />
+                </div>
+
+                <div class="col-auto">
+                    <button type="button"
+                            id="searchButton"
+                            class="btn-search">
+                        <i class="bi bi-search me-1"></i>
+                        Search
+                    </button>
+                </div>
+
+                <div class="col-auto">
+                    <button type="button"
+                            id="clearButton"
+                            class="btn-clear">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Clear
+                    </button>
+                </div>
+
+                <div class="col-auto">
+                    <a href="@Url.Action("Pdf", "CustomerExport")"
+                       id="exportPdfButton"
+                       class="export-btn export-pdf">
+                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                        Export PDF
+                    </a>
+                </div>
+
+                <div class="col-auto">
+                    <a href="@Url.Action("Excel", "CustomerExport")"
+                       id="exportExcelButton"
+                       class="export-btn export-excel">
+                        <i class="bi bi-file-earmark-excel-fill"></i>
+                        Export Excel
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Error Message -->
+            <div id="tableError" class="table-error">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                Unable to load customer records. Please try again.
+            </div>
+
+            <!-- Anti-forgery token -->
+            <div id="customerAntiForgeryToken" style="display:none;">
+                @Html.AntiForgeryToken()
+            </div>
+
+            <!-- Customer Grid -->
+            <div class="customer-grid-wrapper">
+                <div id="customersTable"></div>
+            </div>
+
+            <!-- Record Count -->
+            <div class="total-records">
+                <i class="bi bi-people me-1"></i>
+                Total customers found:
+                <strong id="recordCount">0</strong>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const tableElement = document.getElementById("customersTable");
+            const searchInput = document.getElementById("customerSearch");
+            const searchButton = document.getElementById("searchButton");
+            const clearButton = document.getElementById("clearButton");
+            const tableError = document.getElementById("tableError");
+            const recordCount = document.getElementById("recordCount");
+
+            const exportPdfButton = document.getElementById("exportPdfButton");
+            const exportExcelButton = document.getElementById("exportExcelButton");
+
+            const dataUrl = '@Url.Action("Index", "Customer")';
+            const detailsUrl = '@Url.Action("Details", "Customer")';
+            const editUrl = '@Url.Action("Edit", "Customer")';
+            const deactivateUrl = '@Url.Action("Deactivate", "Customer")';
+
+            const pdfExportUrl = '@Url.Action("Pdf", "CustomerExport")';
+            const excelExportUrl = '@Url.Action("Excel", "CustomerExport")';
+
+            const antiForgeryToken = document.querySelector(
+                '#customerAntiForgeryToken input[name="__RequestVerificationToken"]'
+            ).value;
+
+            let table;
+
+            // Escape HTML values
+            function escapeHtml(value) {
+                if (value === null || value === undefined) {
+                    return "";
+                }
+
+                return String(value).replace(/[&<>"']/g, function (character) {
+                    const entities = {
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;",
+                        "'": "&#039;"
+                    };
+
+                    return entities[character];
+                });
+            }
+
+            // Format registration date
+            function formatDate(value) {
+                if (!value) {
+                    return '<span class="not-provided">Not provided</span>';
+                }
+
+                const date = new Date(value);
+
+                if (isNaN(date.getTime())) {
+                    return '<span class="not-provided">Invalid date</span>';
+                }
+
+                return `
+                            <span class="date-value">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                ${date.toLocaleDateString(undefined, {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric"
+                })}
+                            </span>
+                        `;
+            }
+
+            // Get current search, filters and sorting
+            function getExportUrl(baseUrl) {
+
+                const query = new URLSearchParams();
+
+                query.set("search", searchInput.value.trim());
+
+                const activeFilters = table.getFilters();
+
+                const activeSorters = table.getSorters().map(function (sorter) {
+                    return {
+                        field: sorter.field,
+                        dir: sorter.dir
+                    };
+                });
+
+                query.set("filter", JSON.stringify(activeFilters));
+                query.set("sorters", JSON.stringify(activeSorters));
+
+                return baseUrl + "?" + query.toString();
+            }
+
+            // Keep export links synchronized with table state
+            function updateExportLinks() {
+
+                if (!table) {
+                    return;
+                }
+
+                exportPdfButton.href = getExportUrl(pdfExportUrl);
+                exportExcelButton.href = getExportUrl(excelExportUrl);
+            }
+
+            // Initialize Tabulator
+            table = new Tabulator(tableElement, {
+
+                ajaxURL: dataUrl,
+                ajaxConfig: "GET",
+
+                layout: "fitColumns",
+                responsiveLayout: "hide",
+
+                pagination: true,
+                paginationMode: "remote",
+                paginationSize: 20,
+                paginationSizeSelector: [10, 20, 50, 100],
+                paginationButtonCount: 5,
+
+                sortMode: "remote",
+                filterMode: "remote",
+
+                columnHeaderSortMulti: false,
+                headerSortClickElement: "header",
+
+                placeholder: "No customer records found.",
+
+                initialSort: [
+                    {
+                        column: "createdAt",
+                        dir: "desc"
+                    }
+                ],
+
+                // Generate server request URL
+                ajaxURLGenerator: function (url, config, params) {
+
+                    const query = new URLSearchParams();
+
+                    query.set("page", params.page || 1);
+                    query.set("size", params.size || 20);
+
+                    const activeSorters = table
+                        ? table.getSorters().map(function (sorter) {
+                            return {
+                                field: sorter.field,
+                                dir: sorter.dir
+                            };
+                        })
+                        : (params.sorters || []);
+
+                    query.set(
+                        "sorters",
+                        JSON.stringify(activeSorters)
+                    );
+
+                    query.set(
+                        "filter",
+                        JSON.stringify(params.filter || [])
+                    );
+
+                    query.set(
+                        "search",
+                        searchInput.value.trim()
+                    );
+
+                    return url + "?" + query.toString();
+                },
+
+                // Process server response
+                ajaxResponse: function (url, params, response) {
+
+                    tableError.style.display = "none";
+
+                    recordCount.textContent =
+                        response.totalRecords ?? 0;
+
+                    return response;
+                },
+
+                ajaxError: function () {
+                    tableError.style.display = "block";
+                    recordCount.textContent = "0";
+                },
+
+                columns: [
+
+                    {
+                        title: "#",
+                        field: "customerId",
+                        width: 65,
+                        minWidth: 60,
+                        hozAlign: "center",
+                        headerSort: true,
+
+                        formatter: function (cell) {
+                            return `
+                                        <span class="customer-number">
+                                            ${escapeHtml(cell.getValue())}
+                                        </span>
+                                    `;
+                        }
+                    },
+
+                    {
+                        title: "Customer Name",
+                        field: "fullName",
+                        minWidth: 190,
+                        headerSort: true,
+
+                        formatter: function (cell) {
+
+                            const name = cell.getValue() || "";
+
+                            const initial = name.trim()
+                                ? name.trim().charAt(0).toUpperCase()
+                                : "?";
+
+                            return `
+                                        <div class="customer-info">
+                                            <div class="customer-avatar">
+                                                ${escapeHtml(initial)}
+                                            </div>
+
+                                            <div>
+                                                <div class="customer-name">
+                                                    ${escapeHtml(name)}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                        }
+                    },
+
+                    {
+                        title: "Phone",
+                        field: "phone",
+                        minWidth: 140,
+                        headerSort: true,
+
+                        formatter: function (cell) {
+
+                            const phone = cell.getValue();
+
+                            if (!phone) {
+                                return '<span class="not-provided">Not provided</span>';
+                            }
+
+                            return `
+                                        <span class="contact-value">
+                                            <i class="bi bi-telephone me-1 text-muted"></i>
+                                            ${escapeHtml(phone)}
+                                        </span>
+                                    `;
+                        }
+                    },
+
+                    {
+                        title: "Email Address",
+                        field: "email",
+                        minWidth: 190,
+                        headerSort: true,
+
+                        formatter: function (cell) {
+
+                            const email = cell.getValue();
+
+                            if (!email) {
+                                return '<span class="not-provided">Not provided</span>';
+                            }
+
+                            return `
+                                        <span class="email-value">
+                                            <i class="bi bi-envelope me-1"></i>
+                                            ${escapeHtml(email)}
+                                        </span>
+                                    `;
+                        }
+                    },
+
+                    {
+                        title: "Registration Date",
+                        field: "createdAt",
+                        minWidth: 155,
+                        headerSort: true,
+
+                        formatter: function (cell) {
+                            return formatDate(cell.getValue());
+                        }
+                    },
+
+                    {
+                        title: "Actions",
+                        field: "customerId",
+                        minWidth: 230,
+                        width: 245,
+                        headerSort: false,
+
+                        formatter: function (cell) {
+
+                            const id = encodeURIComponent(cell.getValue());
+
+                            return `
+                                        <div class="action-buttons">
+
+                                            <a href="${detailsUrl}?id=${id}"
+                                               class="action-btn btn-view">
+                                                <i class="bi bi-eye"></i>
+                                                View
+                                            </a>
+
+                                            <a href="${editUrl}?id=${id}"
+                                               class="action-btn btn-edit">
+                                                <i class="bi bi-pencil-square"></i>
+                                                Edit
+                                            </a>
+
+                                            <form action="${deactivateUrl}?id=${id}"
+                                                  method="post"
+                                                  class="action-form"
+                                                  onsubmit="return confirm('Are you sure you want to deactivate this customer?');">
+
+                                                <input type="hidden"
+                                                       name="__RequestVerificationToken"
+                                                       value="${escapeHtml(antiForgeryToken)}" />
+
+                                                <button type="submit"
+                                                        class="action-btn btn-deactivate">
+                                                    <i class="bi bi-person-dash"></i>
+                                                    Deactivate
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    `;
+                        }
+                    }
+
+                ]
+            });
+
+            // Update export links when sorting changes
+            table.on("dataSorted", updateExportLinks);
+
+            // Update export links when column filters change
+            table.on("dataFiltered", updateExportLinks);
+
+            // Search button
+            searchButton.addEventListener("click", function () {
+
+                if (table.getPage() === 1) {
+                    table.setData();
+                } else {
+                    table.setPage(1);
+                }
+
+                updateExportLinks();
+            });
+
+            // Search on Enter
+            searchInput.addEventListener("keydown", function (event) {
+
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    searchButton.click();
+                }
+            });
+
+            // Clear search
+            clearButton.addEventListener("click", function () {
+
+                searchInput.value = "";
+
+                if (table.getPage() === 1) {
+                    table.setData();
+                } else {
+                    table.setPage(1);
+                }
+
+                updateExportLinks();
+            });
+
+            // Initial export links
+            updateExportLinks();
+
+        });
+    </script>
+}

@@ -1,0 +1,883 @@
+﻿@model IEnumerable<NEXFIX.ViewModels.TechnicianRepairJobViewModel>
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Delivery Queue";
+
+    int totalRecords = ViewBag.TotalRecords is int count ? count : 0;
+    string search = ViewBag.Search as string ?? "";
+}
+
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css"
+      rel="stylesheet" />
+
+<style>
+    .delivery-management {
+        padding: 10px 5px 30px;
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .heading-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .heading-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        background: #e8efff;
+        color: #1d4ed8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .page-heading h2 {
+        color: #172554;
+        font-size: 25px;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .page-heading p {
+        color: #64748b;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: white;
+        color: #475569;
+        border: 1px solid #dbe2ea;
+        border-radius: 8px;
+        padding: 11px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+        .btn-back:hover {
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+    .summary-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        height: 100%;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .summary-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #eff6ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+    .summary-label {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 550;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        color: #172554;
+        font-size: 22px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .queue-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 14px;
+        box-shadow: 0 5px 22px rgba(15, 23, 42, .05);
+        overflow: hidden;
+    }
+
+    .card-top {
+        padding: 22px 25px;
+        border-bottom: 1px solid #edf0f5;
+        background: #fbfcfe;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .card-top h5 {
+            color: #172554;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .card-top p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .job-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 11px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #dbeafe;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .card-content {
+        padding: 24px 25px;
+    }
+
+    .delivery-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .delivery-search {
+        position: relative;
+        width: 100%;
+        max-width: 360px;
+    }
+
+        .delivery-search i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .delivery-search input {
+            width: 100%;
+            height: 42px;
+            padding: 9px 13px 9px 38px;
+            border: 1px solid #dbe2ea;
+            border-radius: 8px;
+            outline: none;
+            font-size: 13px;
+            color: #334155;
+            transition: .2s;
+        }
+
+            .delivery-search input:focus {
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
+            }
+
+    .delivery-table-wrapper {
+        border: 1px solid #edf0f5;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    /* TABULATOR CUSTOM DESIGN */
+
+    #deliveryTable {
+        border: none;
+        background: white;
+        font-size: 13px;
+    }
+
+        #deliveryTable .tabulator-header {
+            background: #172554;
+            border-bottom: none;
+        }
+
+            #deliveryTable .tabulator-header .tabulator-col {
+                background: #172554;
+                color: white;
+                border-right: 1px solid rgba(255,255,255,.10);
+            }
+
+            #deliveryTable .tabulator-header .tabulator-col-title {
+                font-size: 12px;
+                font-weight: 650;
+                padding: 5px 0;
+            }
+
+            #deliveryTable .tabulator-header .tabulator-col.tabulator-sortable:hover {
+                background: #1e3a70;
+            }
+
+        #deliveryTable .tabulator-tableholder {
+            background: white;
+        }
+
+        #deliveryTable .tabulator-row {
+            background: white;
+            border-bottom: 1px solid #edf0f5;
+            min-height: 68px;
+        }
+
+            #deliveryTable .tabulator-row:hover {
+                background: #f8faff;
+            }
+
+        #deliveryTable .tabulator-cell {
+            padding: 13px 15px;
+            color: #475569;
+            border-right: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        #deliveryTable .tabulator-footer {
+            background: #fbfcfe;
+            border-top: 1px solid #edf0f5;
+            padding: 10px;
+        }
+
+        #deliveryTable .tabulator-page {
+            border: 1px solid #dbe2ea;
+            border-radius: 6px;
+            margin: 0 2px;
+            color: #475569;
+            background: white;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+            #deliveryTable .tabulator-page.active {
+                background: #1d4ed8;
+                border-color: #1d4ed8;
+                color: white;
+            }
+
+            #deliveryTable .tabulator-page:disabled {
+                opacity: .45;
+            }
+
+        #deliveryTable .tabulator-placeholder {
+            padding: 45px 15px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+    .job-number {
+        color: #1d4ed8;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .customer-info,
+    .device-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 150px;
+    }
+
+    .info-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        background: #eff6ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .customer-name,
+    .device-name {
+        color: #172554;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 3px;
+    }
+
+    .customer-phone,
+    .device-type {
+        color: #94a3b8;
+        font-size: 11px;
+    }
+
+    .priority-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .priority-normal {
+        color: #475569;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+    }
+
+    .priority-high {
+        color: #c2410c;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+    }
+
+    .priority-urgent {
+        color: #dc2626;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+    }
+
+    .estimated-cost {
+        color: #15803d;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .completed-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .btn-deliver {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        color: white;
+        background: #1d4ed8;
+        border: 1px solid #1d4ed8;
+        border-radius: 7px;
+        padding: 9px 12px;
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+        .btn-deliver:hover {
+            background: #1e40af;
+            border-color: #1e40af;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+    .delivery-alert {
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 576px) {
+        .delivery-management {
+            padding: 5px 0 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 21px;
+        }
+
+        .heading-content {
+            gap: 11px;
+        }
+
+        .btn-back {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .card-content {
+            padding: 17px;
+        }
+
+        .card-top {
+            padding: 18px;
+        }
+
+        .delivery-search {
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div class="delivery-management">
+
+    <!-- PAGE HEADER -->
+    <div class="page-heading">
+        <div class="heading-content">
+            <div class="heading-icon">
+                <i class="bi bi-truck"></i>
+            </div>
+
+            <div>
+                <h2>Delivery Queue</h2>
+                <p>
+                    Review completed repair jobs and prepare them for customer delivery.
+                </p>
+            </div>
+        </div>
+
+        <a asp-controller="Manager"
+           asp-action="Index"
+           class="btn-back">
+            <i class="bi bi-arrow-left"></i>
+            Back to Dashboard
+        </a>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+            <div class="summary-card">
+                <div class="summary-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+                <div>
+                    <div class="summary-label">Jobs Awaiting Delivery</div>
+                    <h4 class="summary-value" id="summaryTotal">
+                        @totalRecords
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="summary-card">
+                <div class="summary-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div>
+                    <div class="summary-label">Queue Status</div>
+                    <h4 class="summary-value"
+                        id="queueStatus"
+                        style="font-size: 18px;">
+                        @(totalRecords > 0 ? "Ready for Review" : "Queue Empty")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show delivery-alert"
+             role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show delivery-alert"
+             role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <!-- DELIVERY QUEUE -->
+    <div class="queue-card">
+
+        <div class="card-top">
+            <div>
+                <h5>
+                    <i class="bi bi-clipboard-check me-2"></i>
+                    Completed Repair Jobs
+                </h5>
+
+                <p>
+                    Review completed jobs before handing devices back to customers.
+                </p>
+            </div>
+
+            <span class="job-count">
+                <i class="bi bi-list-check"></i>
+                <span id="jobCount">@totalRecords</span> Jobs
+            </span>
+        </div>
+
+        <div class="card-content">
+
+            <!-- SEARCH -->
+            <div class="delivery-toolbar">
+                <div class="delivery-search">
+                    <i class="bi bi-search"></i>
+
+                    <input type="text"
+                           id="deliverySearch"
+                           value="@search"
+                           placeholder="Search job, customer, device, priority..." />
+                </div>
+            </div>
+
+            <!-- TABULATOR TABLE -->
+            <div class="delivery-table-wrapper">
+                <div id="deliveryTable"></div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const tableElement = document.getElementById("deliveryTable");
+        const searchInput = document.getElementById("deliverySearch");
+
+        const summaryTotal = document.getElementById("summaryTotal");
+        const queueStatus = document.getElementById("queueStatus");
+        const jobCount = document.getElementById("jobCount");
+
+        const deliveryUrl = '@Url.Action("DeliveryQueue", "Manager")';
+        const completeDeliveryUrl = '@Url.Action("CompleteDelivery", "Manager")';
+
+        let searchTimer = null;
+        let deliveryTable;
+
+        // Safely create text-based HTML elements.
+        function createElement(tag, className, text) {
+            const element = document.createElement(tag);
+
+            if (className) {
+                element.className = className;
+            }
+
+            if (text !== undefined && text !== null) {
+                element.textContent = text;
+            }
+
+            return element;
+        }
+
+        // CUSTOMER / DEVICE INFORMATION FORMATTER
+        function createInfoCell(iconClass, primary, secondary, primaryClass, secondaryClass) {
+            const container = createElement("div", "customer-info");
+
+            const iconContainer = createElement("div", "info-icon");
+            const icon = document.createElement("i");
+            icon.className = iconClass;
+
+            iconContainer.appendChild(icon);
+
+            const content = createElement("div");
+
+            content.appendChild(
+                createElement("div", primaryClass, primary || "N/A")
+            );
+
+            content.appendChild(
+                createElement("div", secondaryClass, secondary || "")
+            );
+
+            container.appendChild(iconContainer);
+            container.appendChild(content);
+
+            return container;
+        }
+
+        // PRIORITY FORMATTER
+        function priorityFormatter(cell) {
+            const value = cell.getValue() || "Normal";
+            const normalized = value.toLowerCase();
+
+            let badgeClass = "priority-normal";
+            let iconClass = "bi-dash-circle";
+
+            if (normalized === "urgent") {
+                badgeClass = "priority-urgent";
+                iconClass = "bi-exclamation-triangle-fill";
+            }
+            else if (normalized === "high") {
+                badgeClass = "priority-high";
+                iconClass = "bi-arrow-up-circle-fill";
+            }
+
+            const badge = createElement(
+                "span",
+                "priority-badge " + badgeClass
+            );
+
+            const icon = document.createElement("i");
+            icon.className = "bi " + iconClass;
+
+            badge.appendChild(icon);
+            badge.appendChild(document.createTextNode(" " + value));
+
+            return badge;
+        }
+
+        // STATUS FORMATTER
+        function statusFormatter() {
+            const badge = createElement(
+                "span",
+                "completed-badge"
+            );
+
+            const icon = document.createElement("i");
+            icon.className = "bi bi-check-circle-fill";
+
+            badge.appendChild(icon);
+            badge.appendChild(document.createTextNode(" Completed"));
+
+            return badge;
+        }
+
+        // ACTION BUTTON FORMATTER
+        function actionFormatter(cell) {
+            const row = cell.getRow().getData();
+
+            const link = createElement(
+                "a",
+                "btn-deliver"
+            );
+
+            link.href = completeDeliveryUrl +
+                "?id=" + encodeURIComponent(row.repairJobId);
+
+            const icon = document.createElement("i");
+            icon.className = "bi bi-box-arrow-up-right";
+
+            link.appendChild(icon);
+            link.appendChild(
+                document.createTextNode(" Review & Deliver")
+            );
+
+            return link;
+        }
+
+        // INITIALIZE TABULATOR
+        deliveryTable = new Tabulator(tableElement, {
+
+            ajaxURL: deliveryUrl,
+
+            ajaxURLGenerator: function (url, config, params) {
+
+                const query = new URLSearchParams();
+
+                query.set("page", params.page || 1);
+                query.set("size", params.size || 20);
+
+                const searchValue = searchInput.value.trim();
+
+                if (searchValue) {
+                    query.set("search", searchValue);
+                }
+
+                const activeSorters = deliveryTable
+                    ? deliveryTable.getSorters().map(sorter => ({
+                        field: sorter.field,
+                        dir: sorter.dir
+                    }))
+                    : [];
+
+                query.set("sorters", JSON.stringify(activeSorters));
+
+                return url + "?" + query.toString();
+            },
+
+            ajaxResponse: function (url, params, response) {
+
+                const total = response.totalRecords || 0;
+
+                summaryTotal.textContent = total;
+                jobCount.textContent = total;
+
+                queueStatus.textContent = total > 0
+                    ? "Ready for Review"
+                    : "Queue Empty";
+
+                return response;
+            },
+
+            pagination: true,
+            paginationMode: "remote",
+            paginationSize: 20,
+            paginationSizeSelector: [10, 20, 50, 100],
+
+            sortMode: "remote",
+
+            layout: "fitDataStretch",
+            responsiveLayout: "collapse",
+
+            placeholder: "No completed repair jobs found.",
+
+            columns: [
+
+                {
+                    title: "Job Number",
+                    field: "jobNumber",
+                    sorter: "string",
+                    minWidth: 130,
+                    formatter: function (cell) {
+                        return createElement(
+                            "span",
+                            "job-number",
+                            cell.getValue()
+                        );
+                    }
+                },
+
+                {
+                    title: "Customer",
+                    field: "customerName",
+                    sorter: "string",
+                    minWidth: 210,
+                    formatter: function (cell) {
+                        const row = cell.getRow().getData();
+
+                        return createInfoCell(
+                            "bi bi-person",
+                            row.customerName,
+                            row.customerPhone,
+                            "customer-name",
+                            "customer-phone"
+                        );
+                    }
+                },
+
+                {
+                    title: "Device",
+                    field: "deviceName",
+                    sorter: "string",
+                    minWidth: 200,
+                    formatter: function (cell) {
+                        const row = cell.getRow().getData();
+
+                        return createInfoCell(
+                            "bi bi-laptop",
+                            row.deviceName,
+                            row.deviceType,
+                            "device-name",
+                            "device-type"
+                        );
+                    }
+                },
+
+                {
+                    title: "Priority",
+                    field: "priority",
+                    sorter: "string",
+                    minWidth: 115,
+                    formatter: priorityFormatter
+                },
+
+                {
+                    title: "Estimated Cost",
+                    field: "estimatedCost",
+                    sorter: "number",
+                    minWidth: 135,
+                    hozAlign: "left",
+                    formatter: function (cell) {
+                        const value = Number(cell.getValue() || 0);
+
+                        return createElement(
+                            "span",
+                            "estimated-cost",
+                            "৳" + value.toLocaleString("en-BD", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            })
+                        );
+                    }
+                },
+
+                {
+                    title: "Status",
+                    field: "status",
+                    headerSort: false,
+                    minWidth: 115,
+                    formatter: statusFormatter
+                },
+
+                {
+                    title: "Action",
+                    field: "repairJobId",
+                    headerSort: false,
+                    minWidth: 155,
+                    formatter: actionFormatter
+                }
+
+            ]
+        });
+
+        // GLOBAL SEARCH WITH DEBOUNCE
+        searchInput.addEventListener("input", function () {
+
+            clearTimeout(searchTimer);
+
+            searchTimer = setTimeout(function () {
+                deliveryTable.setPage(1);
+            }, 350);
+
+        });
+
+    });
+</script>

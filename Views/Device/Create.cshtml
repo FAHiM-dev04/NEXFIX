@@ -1,0 +1,511 @@
+﻿@model NEXFIX.Models.Device
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Register Device";
+}
+
+<style>
+    .device-page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 5px 0 30px;
+    }
+
+    .page-heading {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .page-icon {
+        width: 52px;
+        height: 52px;
+        background: #e8efff;
+        color: #1d4ed8;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .page-heading h2 {
+        color: #172554;
+        font-size: 23px;
+        font-weight: 750;
+        margin: 0 0 4px;
+    }
+
+    .page-heading p {
+        color: #64748b;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .form-card {
+        background: #fff;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        padding: 22px 24px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .section-heading h5 {
+            color: #172554;
+            font-size: 16px;
+            font-weight: 750;
+            margin-bottom: 4px;
+        }
+
+        .section-heading p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .section-icon {
+        width: 38px;
+        height: 38px;
+        background: #e8efff;
+        color: #1d4ed8;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .section-divider {
+        border-color: #e5eaf2;
+        margin: 17px 0 20px;
+        opacity: 1;
+    }
+
+    .section-title {
+        color: #172554;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .section-title i {
+            color: #2563eb;
+            font-size: 16px;
+        }
+
+    .form-label {
+        color: #334155;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .required {
+        color: #dc2626;
+    }
+
+    .optional {
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 500;
+        margin-left: 4px;
+    }
+
+    .field-icon {
+        position: relative;
+    }
+
+        .field-icon > i {
+            position: absolute;
+            left: 13px;
+            top: 14px;
+            color: #64748b;
+            font-size: 14px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .field-icon .form-control,
+        .field-icon .form-select {
+            min-height: 43px;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+            padding: 9px 12px 9px 38px;
+            color: #172554;
+            font-size: 13px;
+            box-shadow: none;
+            transition: .2s;
+        }
+
+            .field-icon .form-control:focus,
+            .field-icon .form-select:focus {
+                border-color: #1d4ed8;
+                box-shadow: 0 0 0 3px rgba(29, 78, 216, .10);
+            }
+
+            .field-icon .form-control::placeholder {
+                color: #94a3b8;
+            }
+
+        .field-icon textarea.form-control {
+            min-height: 85px;
+            resize: vertical;
+            padding-top: 11px;
+        }
+
+        .field-icon:has(textarea) > i {
+            top: 12px;
+        }
+
+    .form-text {
+        color: #94a3b8;
+        font-size: 11px;
+        margin-top: 6px;
+        line-height: 1.5;
+    }
+
+    .field-validation-error {
+        display: block;
+        margin-top: 5px;
+        font-size: 12px;
+    }
+
+    .validation-summary-valid {
+        display: none;
+    }
+
+    .validation-summary-errors {
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border-top: 1px solid #e5eaf2;
+        margin-top: 22px;
+        padding-top: 18px;
+    }
+
+    .btn-cancel {
+        border: 1px solid #dbe2ea;
+        color: #475569;
+        background: #fff;
+        border-radius: 8px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+        .btn-cancel:hover {
+            background: #f1f5f9;
+            color: #172554;
+            border-color: #cbd5e1;
+        }
+
+    .btn-register {
+        background: #1d4ed8;
+        color: #fff;
+        border: 1px solid #1d4ed8;
+        border-radius: 8px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+        .btn-register:hover {
+            background: #1e40af;
+            border-color: #1e40af;
+            color: #fff;
+        }
+
+    @@media (max-width: 576px) {
+        .page-heading h2 {
+            font-size: 20px;
+        }
+
+        .form-card {
+            padding: 17px;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .form-actions a,
+            .form-actions button {
+                width: 100%;
+                text-align: center;
+            }
+    }
+</style>
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+
+    <div class="device-page">
+
+        <!-- Page Heading -->
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+
+            <div class="page-heading">
+
+                <div class="page-icon">
+                    <i class="bi bi-laptop-fill"></i>
+                </div>
+
+                <div>
+                    <h2>Register New Device</h2>
+                    <p>Register a customer's computer, laptop, mobile or other device.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Device Form -->
+
+        <div class="form-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h5>
+                        <i class="bi bi-pc-display-horizontal me-2 text-primary"></i>
+                        Device Information
+                    </h5>
+
+                    <p>Enter the customer's device details below.</p>
+                </div>
+
+                <div class="section-icon">
+                    <i class="bi bi-cpu"></i>
+                </div>
+
+            </div>
+
+            <hr class="section-divider" />
+
+            <form asp-controller="Device"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"
+                     role="alert">
+                </div>
+
+                <div class="section-title">
+                    <i class="bi bi-diagram-3-fill"></i>
+                    Device & Ownership Details
+                </div>
+
+                <div class="row g-3">
+
+                    <!-- Customer -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="CustomerId" class="form-label">
+                            Select Customer <span class="required">*</span>
+                        </label>
+
+                        <div class="field-icon">
+                            <i class="bi bi-person"></i>
+
+                            <select asp-for="CustomerId"
+                                    asp-items="ViewBag.CustomerId"
+                                    class="form-select">
+
+                                <option value="">-- Select Customer --</option>
+
+                            </select>
+                        </div>
+
+                        <span asp-validation-for="CustomerId"
+                              class="text-danger field-validation-error">
+                        </span>
+
+                    </div>
+
+                    <!-- Device Type -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="DeviceType" class="form-label">
+                            Device Type <span class="required">*</span>
+                        </label>
+
+                        <div class="field-icon">
+                            <i class="bi bi-grid"></i>
+
+                            <select asp-for="DeviceType" class="form-select">
+                                <option value="">-- Select Device Type --</option>
+                                <option value="Laptop">Laptop</option>
+                                <option value="Desktop">Desktop Computer</option>
+                                <option value="Mobile">Mobile Phone</option>
+                                <option value="Tablet">Tablet</option>
+                                <option value="Printer">Printer</option>
+                                <option value="Monitor">Monitor</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <span asp-validation-for="DeviceType"
+                              class="text-danger field-validation-error">
+                        </span>
+
+                    </div>
+
+                    <!-- Brand -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Brand" class="form-label">
+                            Brand <span class="required">*</span>
+                        </label>
+
+                        <div class="field-icon">
+                            <i class="bi bi-tags"></i>
+
+                            <input asp-for="Brand"
+                                   class="form-control"
+                                   placeholder="e.g. HP, Dell, Apple, Samsung" />
+                        </div>
+
+                        <span asp-validation-for="Brand"
+                              class="text-danger field-validation-error">
+                        </span>
+
+                    </div>
+
+                    <!-- Model -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Model" class="form-label">
+                            Model <span class="required">*</span>
+                        </label>
+
+                        <div class="field-icon">
+                            <i class="bi bi-laptop"></i>
+
+                            <input asp-for="Model"
+                                   class="form-control"
+                                   placeholder="e.g. HP Pavilion 15" />
+                        </div>
+
+                        <span asp-validation-for="Model"
+                              class="text-danger field-validation-error">
+                        </span>
+
+                    </div>
+
+                    <!-- Serial Number -->
+
+                    <div class="col-12">
+
+                        <label asp-for="SerialNumber" class="form-label">
+                            Serial Number
+                            <span class="optional">(Optional)</span>
+                        </label>
+
+                        <div class="field-icon">
+                            <i class="bi bi-upc-scan"></i>
+
+                            <input asp-for="SerialNumber"
+                                   class="form-control"
+                                   placeholder="Enter device serial number" />
+                        </div>
+
+                        <span asp-validation-for="SerialNumber"
+                              class="text-danger field-validation-error">
+                        </span>
+
+                    </div>
+
+                    <!-- Problem Description -->
+
+                    <div class="col-12">
+
+                        <label asp-for="ProblemDescription" class="form-label">
+                            Problem Description
+                            <span class="optional">(Optional)</span>
+                        </label>
+
+                        <div class="field-icon">
+                            <i class="bi bi-chat-left-text"></i>
+
+                            <textarea asp-for="ProblemDescription"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Describe the customer's device problem..."></textarea>
+                        </div>
+
+                        <span asp-validation-for="ProblemDescription"
+                              class="text-danger field-validation-error">
+                        </span>
+
+                        <div class="form-text">
+                            Briefly describe any existing damage, faults or issues reported by the customer.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Form Actions -->
+
+                <div class="form-actions">
+
+                    <a asp-controller="Device"
+                       asp-action="Index"
+                       class="btn-cancel">
+
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Cancel
+
+                    </a>
+
+                    <button type="submit" class="btn-register">
+
+                        <i class="bi bi-device-ssd-fill me-1"></i>
+                        Register Device
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

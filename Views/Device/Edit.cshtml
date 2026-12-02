@@ -1,0 +1,526 @@
+﻿@model NEXFIX.Models.Device
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Edit Device";
+}
+
+<style>
+    .device-page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 5px 0 30px;
+    }
+
+    .page-icon {
+        width: 52px;
+        height: 52px;
+        background: #e8efff;
+        color: #1d4ed8;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .page-heading {
+        color: #172554;
+        font-size: 23px;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+        color: #64748b;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .device-summary-card,
+    .form-card {
+        background: #fff;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        padding: 21px 24px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+    }
+
+    .device-avatar {
+        width: 53px;
+        height: 53px;
+        background: #e8efff;
+        color: #1d4ed8;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        flex-shrink: 0;
+    }
+
+    .device-name {
+        color: #172554;
+        font-size: 17px;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .device-meta {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .section-heading h5 {
+            color: #172554;
+            font-size: 16px;
+            font-weight: 750;
+            margin-bottom: 4px;
+        }
+
+        .section-heading p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .section-icon {
+        width: 38px;
+        height: 38px;
+        background: #e8efff;
+        color: #1d4ed8;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .section-divider {
+        border-color: #e5eaf2;
+        margin: 17px 0 20px;
+        opacity: 1;
+    }
+
+    .form-label {
+        color: #334155;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 6px;
+    }
+
+    .required-star {
+        color: #dc2626;
+    }
+
+    .custom-input-group .input-group-text {
+        background: #f8fafc;
+        border-color: #dbe3ef;
+        color: #64748b;
+        min-width: 42px;
+        justify-content: center;
+        font-size: 14px;
+    }
+
+    .custom-input-group .form-control,
+    .custom-input-group .form-select {
+        border-color: #dbe3ef;
+        padding: 9px 11px;
+        color: #172554;
+        font-size: 13px;
+        min-width: 0;
+        min-height: 42px;
+    }
+
+        .custom-input-group .form-control:focus,
+        .custom-input-group .form-select:focus {
+            border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, .10);
+        }
+
+        .custom-input-group .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+    .address-group {
+        align-items: stretch;
+    }
+
+        .address-group .input-group-text {
+            align-items: flex-start;
+            padding-top: 11px;
+        }
+
+        .address-group textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+    .validation-summary:empty {
+        display: none;
+    }
+
+    .text-danger {
+        font-size: 12px;
+    }
+
+    .btn-primary {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px 17px;
+    }
+
+        .btn-primary:hover {
+            background: #1e40af;
+            border-color: #1e40af;
+        }
+
+    .btn-outline-secondary {
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px 15px;
+    }
+
+    @@media (max-width: 576px) {
+        .device-summary-card,
+        .form-card {
+            padding: 17px;
+        }
+
+        .page-heading {
+            font-size: 20px;
+        }
+
+        .header-back-button {
+            width: 100%;
+            text-align: center;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch !important;
+        }
+
+            .form-actions a,
+            .form-actions button {
+                width: 100%;
+            }
+    }
+</style>
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+
+    <div class="device-page">
+
+        <!-- Page Header -->
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="page-icon">
+                    <i class="bi bi-laptop"></i>
+                </div>
+
+                <div>
+                    <h2 class="page-heading">Edit Device</h2>
+                    <p class="page-subtitle">
+                        Update the device information and customer assignment.
+                    </p>
+                </div>
+
+            </div>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary header-back-button">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Devices
+
+            </a>
+
+        </div>
+
+        <!-- Device Summary -->
+
+        <div class="device-summary-card mb-3">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="device-avatar">
+                    <i class="bi bi-pc-display"></i>
+                </div>
+
+                <div>
+                    <h5 class="device-name">
+                        @Model.Brand @Model.Model
+                    </h5>
+
+                    <div class="device-meta">
+                        Editing Device #@Model.DeviceId
+                        <span class="mx-1">•</span>
+                        @Model.DeviceType
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Edit Form -->
+
+        <div class="form-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h5>Device Information</h5>
+                    <p>Make changes to the device details below.</p>
+                </div>
+
+                <div class="section-icon">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+
+            </div>
+
+            <hr class="section-divider" />
+
+            <form asp-action="Edit"
+                  asp-route-id="@Model.DeviceId"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="DeviceId" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger validation-summary">
+                </div>
+
+                <div class="row g-3">
+
+                    <!-- Customer -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="CustomerId" class="form-label">
+                            Customer <span class="required-star">*</span>
+                        </label>
+
+                        <div class="input-group custom-input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-person"></i>
+                            </span>
+
+                            <select asp-for="CustomerId"
+                                    class="form-select"
+                                    asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(
+                                        ViewBag.Customers,
+                                        "CustomerId",
+                                        "FullName",
+                                        Model.CustomerId))">
+
+                                <option value="">-- Select Customer --</option>
+
+                            </select>
+
+                        </div>
+
+                        <span asp-validation-for="CustomerId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Device Type -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="DeviceType" class="form-label">
+                            Device Type <span class="required-star">*</span>
+                        </label>
+
+                        <div class="input-group custom-input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-pc-display"></i>
+                            </span>
+
+                            <select asp-for="DeviceType" class="form-select">
+
+                                <option value="">-- Select Device Type --</option>
+                                <option value="Laptop">Laptop</option>
+                                <option value="Desktop">Desktop</option>
+                                <option value="Mobile">Mobile</option>
+                                <option value="Tablet">Tablet</option>
+                                <option value="Printer">Printer</option>
+                                <option value="Monitor">Monitor</option>
+                                <option value="Other">Other</option>
+
+                            </select>
+
+                        </div>
+
+                        <span asp-validation-for="DeviceType"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Brand -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Brand" class="form-label">
+                            Brand
+                        </label>
+
+                        <div class="input-group custom-input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-tag"></i>
+                            </span>
+
+                            <input asp-for="Brand"
+                                   class="form-control"
+                                   placeholder="e.g. HP, Dell, Samsung"
+                                   maxlength="100" />
+
+                        </div>
+
+                        <span asp-validation-for="Brand"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Model -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Model" class="form-label">
+                            Model
+                        </label>
+
+                        <div class="input-group custom-input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-cpu"></i>
+                            </span>
+
+                            <input asp-for="Model"
+                                   class="form-control"
+                                   placeholder="Enter device model" />
+
+                        </div>
+
+                        <span asp-validation-for="Model"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Serial Number -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="SerialNumber" class="form-label">
+                            Serial Number
+                        </label>
+
+                        <div class="input-group custom-input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-upc-scan"></i>
+                            </span>
+
+                            <input asp-for="SerialNumber"
+                                   class="form-control"
+                                   placeholder="Enter serial number (optional)" />
+
+                        </div>
+
+                        <span asp-validation-for="SerialNumber"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Problem Description -->
+
+                    <div class="col-12">
+
+                        <label asp-for="ProblemDescription" class="form-label">
+                            Problem Description
+                        </label>
+
+                        <div class="input-group custom-input-group address-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-clipboard-text"></i>
+                            </span>
+
+                            <textarea asp-for="ProblemDescription"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Describe the reported problem"></textarea>
+
+                        </div>
+
+                        <span asp-validation-for="ProblemDescription"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <hr class="section-divider mt-3 mb-3" />
+
+                <!-- Form Actions -->
+
+                <div class="form-actions d-flex justify-content-between align-items-center gap-3">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Changes
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

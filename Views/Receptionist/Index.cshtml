@@ -1,0 +1,636 @@
+﻿@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Receptionist Dashboard";
+}
+
+<style>
+    .receptionist-page {
+        padding: 10px 5px 30px;
+    }
+
+    .page-heading {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .heading-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #e8efff;
+        color: #1d4ed8;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .page-title {
+        font-size: 25px;
+        font-weight: 750;
+        color: #172554;
+    }
+
+    .page-description {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 750;
+        color: #172554;
+    }
+
+    .section-description {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .section-header {
+        margin-bottom: 18px;
+    }
+
+    .company-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #dbeafe;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 650;
+        margin-top: 7px;
+    }
+
+    .reception-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        height: 100%;
+        overflow: hidden;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+        .reception-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 24px rgba(15, 23, 42, .08);
+        }
+
+        .reception-card .card-body {
+            padding: 22px;
+        }
+
+    .action-card {
+        display: flex;
+        flex-direction: column;
+        min-height: 225px;
+    }
+
+    .action-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        font-size: 21px;
+        margin-bottom: 17px;
+    }
+
+    .action-title {
+        color: #172554;
+        font-size: 16px;
+        font-weight: 750;
+        margin-bottom: 9px;
+    }
+
+    .action-description {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+        flex-grow: 1;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        width: fit-content;
+        padding: 9px 15px;
+        border-radius: 8px;
+        background: #1d4ed8;
+        border: 1px solid #1d4ed8;
+        color: white;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+        .action-btn:hover {
+            background: #1e40af;
+            border-color: #1e40af;
+            color: white;
+        }
+
+    .action-btn-outline {
+        background: white;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+    }
+
+        .action-btn-outline:hover {
+            background: #1d4ed8;
+            color: white;
+            border-color: #1d4ed8;
+        }
+
+    .action-btn-success {
+        background: #16a34a;
+        border-color: #16a34a;
+    }
+
+        .action-btn-success:hover {
+            background: #15803d;
+            border-color: #15803d;
+        }
+
+    .action-btn-success-outline {
+        background: white;
+        color: #15803d;
+        border-color: #bbf7d0;
+    }
+
+        .action-btn-success-outline:hover {
+            background: #15803d;
+            color: white;
+            border-color: #15803d;
+        }
+
+    .workflow-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        overflow: hidden;
+    }
+
+        .workflow-card .card-header {
+            background: #fbfcfe;
+            border-bottom: 1px solid #e5eaf2;
+            padding: 19px 22px;
+        }
+
+        .workflow-card .card-body {
+            padding: 22px;
+        }
+
+    .workflow-steps {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .workflow-step {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 13px;
+        border: 1px solid #dbeafe;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .workflow-arrow {
+        color: #94a3b8;
+        font-size: 16px;
+    }
+
+    .workflow-note {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 17px;
+        margin-bottom: 0;
+    }
+
+    @@media (max-width: 768px) {
+        .page-title {
+            font-size: 22px;
+        }
+
+        .reception-card .card-body {
+            padding: 18px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .receptionist-page {
+            padding: 5px 0 25px;
+        }
+
+        .page-heading {
+            gap: 11px;
+        }
+
+        .page-title {
+            font-size: 21px;
+        }
+
+        .heading-icon {
+            width: 46px;
+            height: 46px;
+            font-size: 21px;
+        }
+
+        .action-btn {
+            width: 100%;
+        }
+
+        .workflow-arrow {
+            display: none;
+        }
+
+        .workflow-steps {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .workflow-step {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="receptionist-page">
+
+    <div class="container-fluid px-0">
+
+        <!-- PAGE HEADING -->
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-5">
+
+            <div class="page-heading">
+
+                <div class="heading-icon">
+                    <i class="bi bi-person-workspace"></i>
+                </div>
+
+                <div>
+                    <h2 class="page-title mb-1">
+                        Welcome, @(ViewBag.ReceptionistName ?? "Receptionist")!
+                    </h2>
+
+                    <p class="page-description mb-0">
+                        Manage customer reception and repair requests.
+                    </p>
+
+                    <span class="company-badge">
+                        <i class="bi bi-building"></i>
+                        Company: @(ViewBag.CompanyName ?? "NEXFIX")
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CUSTOMER MANAGEMENT -->
+
+        <div class="section-header">
+
+            <h4 class="section-title mb-1">
+                <i class="bi bi-people me-2"></i>
+                Customer Management
+            </h4>
+
+            <p class="section-description mb-0">
+                Register new customers and manage existing customer information.
+            </p>
+
+        </div>
+
+        <div class="row g-3 mb-5">
+
+            <!-- REGISTER CUSTOMER -->
+
+            <div class="col-md-6 col-xl-4">
+
+                <div class="card reception-card">
+
+                    <div class="card-body action-card">
+
+                        <div class="action-icon bg-primary-subtle text-primary">
+                            <i class="bi bi-person-plus"></i>
+                        </div>
+
+                        <h5 class="action-title">
+                            Register New Customer
+                        </h5>
+
+                        <p class="action-description">
+                            Add a new customer with their name, phone number, email, and address.
+                        </p>
+
+                        <a asp-controller="Customer"
+                           asp-action="Create"
+                           class="action-btn">
+
+                            <i class="bi bi-plus-circle"></i>
+                            Add Customer
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CUSTOMER LIST -->
+
+            <div class="col-md-6 col-xl-4">
+
+                <div class="card reception-card">
+
+                    <div class="card-body action-card">
+
+                        <div class="action-icon bg-info-subtle text-info">
+                            <i class="bi bi-person-lines-fill"></i>
+                        </div>
+
+                        <h5 class="action-title">
+                            Customer Management
+                        </h5>
+
+                        <p class="action-description">
+                            View existing customers and manage their information.
+                        </p>
+
+                        <a asp-controller="Customer"
+                           asp-action="Index"
+                           class="action-btn action-btn-outline">
+
+                            <i class="bi bi-arrow-right-circle"></i>
+                            View Customers
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- DEVICE MANAGEMENT -->
+
+        <div class="section-header">
+
+            <h4 class="section-title mb-1">
+                <i class="bi bi-laptop me-2"></i>
+                Device Management
+            </h4>
+
+            <p class="section-description mb-0">
+                Register customer devices and access existing device records.
+            </p>
+
+        </div>
+
+        <div class="row g-3 mb-5">
+
+            <!-- REGISTER DEVICE -->
+
+            <div class="col-md-6 col-xl-4">
+
+                <div class="card reception-card">
+
+                    <div class="card-body action-card">
+
+                        <div class="action-icon bg-success-subtle text-success">
+                            <i class="bi bi-device-ssd"></i>
+                        </div>
+
+                        <h5 class="action-title">
+                            Register New Device
+                        </h5>
+
+                        <p class="action-description">
+                            Register a customer's computer, laptop, mobile, or other device.
+                        </p>
+
+                        <a asp-controller="Device"
+                           asp-action="Create"
+                           class="action-btn action-btn-success">
+
+                            <i class="bi bi-plus-circle"></i>
+                            Add Device
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- DEVICE LIST -->
+
+            <div class="col-md-6 col-xl-4">
+
+                <div class="card reception-card">
+
+                    <div class="card-body action-card">
+
+                        <div class="action-icon bg-primary-subtle text-primary">
+                            <i class="bi bi-pc-display"></i>
+                        </div>
+
+                        <h5 class="action-title">
+                            Device Management
+                        </h5>
+
+                        <p class="action-description">
+                            View registered devices and their associated customers.
+                        </p>
+
+                        <a asp-controller="Device"
+                           asp-action="Index"
+                           class="action-btn action-btn-outline">
+
+                            <i class="bi bi-arrow-right-circle"></i>
+                            View Devices
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- REPAIR RECEPTION -->
+
+        <div class="section-header">
+
+            <h4 class="section-title mb-1">
+                <i class="bi bi-tools me-2"></i>
+                Repair Reception
+            </h4>
+
+            <p class="section-description mb-0">
+                Create repair requests and track the repair jobs registered by your company.
+            </p>
+
+        </div>
+
+        <div class="row g-3 mb-5">
+
+            <!-- CREATE REPAIR JOB -->
+
+            <div class="col-md-6 col-xl-4">
+
+                <div class="card reception-card">
+
+                    <div class="card-body action-card">
+
+                        <div class="action-icon bg-success-subtle text-success">
+                            <i class="bi bi-clipboard-plus"></i>
+                        </div>
+
+                        <h5 class="action-title">
+                            Create Repair Job
+                        </h5>
+
+                        <p class="action-description">
+                            Register a repair request for an existing customer and device.
+                        </p>
+
+                        <a asp-controller="RepairJob"
+                           asp-action="Create"
+                           class="action-btn action-btn-success">
+
+                            <i class="bi bi-plus-circle"></i>
+                            Create Repair Job
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- REPAIR JOB LIST -->
+
+            <div class="col-md-6 col-xl-4">
+
+                <div class="card reception-card">
+
+                    <div class="card-body action-card">
+
+                        <div class="action-icon bg-info-subtle text-info">
+                            <i class="bi bi-clipboard-data"></i>
+                        </div>
+
+                        <h5 class="action-title">
+                            Repair Jobs
+                        </h5>
+
+                        <p class="action-description">
+                            View repair requests registered by your company.
+                        </p>
+
+                        <a asp-controller="RepairJob"
+                           asp-action="Index"
+                           class="action-btn action-btn-success-outline">
+
+                            <i class="bi bi-arrow-right-circle"></i>
+                            View Repair Jobs
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RECEPTION WORKFLOW -->
+
+        <div class="workflow-card">
+
+            <div class="card-header">
+
+                <h5 class="section-title mb-1">
+                    <i class="bi bi-diagram-3 me-2"></i>
+                    Reception Workflow
+                </h5>
+
+                <p class="section-description mb-0">
+                    Follow these steps when receiving a device for repair.
+                </p>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="workflow-steps">
+
+                    <div class="workflow-step">
+                        <i class="bi bi-person-plus"></i>
+                        Register Customer
+                    </div>
+
+                    <i class="bi bi-arrow-right workflow-arrow"></i>
+
+                    <div class="workflow-step">
+                        <i class="bi bi-laptop"></i>
+                        Register Device
+                    </div>
+
+                    <i class="bi bi-arrow-right workflow-arrow"></i>
+
+                    <div class="workflow-step">
+                        <i class="bi bi-clipboard-plus"></i>
+                        Create Repair Job
+                    </div>
+
+                    <i class="bi bi-arrow-right workflow-arrow"></i>
+
+                    <div class="workflow-step">
+                        <i class="bi bi-person-gear"></i>
+                        Manager Assigns Technician
+                    </div>
+
+                </div>
+
+                <p class="workflow-note">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Make sure the customer and device are registered before creating a repair job.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

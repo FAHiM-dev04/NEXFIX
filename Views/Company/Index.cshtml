@@ -1,0 +1,1075 @@
+﻿@model IEnumerable<NEXFIX.Models.Company>
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Registered Companies";
+
+    int totalCompanies = ViewBag.TotalCompanies ?? 0;
+    int activeCompanies = ViewBag.ActiveCompanies ?? 0;
+    int inactiveCompanies = ViewBag.InactiveCompanies ?? 0;
+}
+
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet" />
+
+<style>
+    .companies-page {
+        padding: 10px 5px 30px;
+    }
+
+    .page-heading {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .heading-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #e8efff;
+        color: #1d4ed8;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .page-title {
+        font-size: 25px;
+        font-weight: 750;
+        color: #172554;
+    }
+
+    .page-description {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .primary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 18px;
+        background: #1d4ed8;
+        color: white;
+        text-decoration: none;
+        border: 1px solid #1d4ed8;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+        .primary-btn:hover {
+            background: #1e40af;
+            border-color: #1e40af;
+            color: white;
+        }
+
+    .summary-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        height: 100%;
+    }
+
+        .summary-card .card-body {
+            padding: 21px;
+        }
+
+    .summary-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+    .summary-label {
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        color: #172554;
+        font-size: 25px;
+        font-weight: 750;
+        margin-bottom: 0;
+    }
+
+    .companies-card {
+        background: white;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+        overflow: hidden;
+    }
+
+    .companies-card-header {
+        background: #fbfcfe;
+        border-bottom: 1px solid #e5eaf2;
+        padding: 20px 22px;
+    }
+
+    .companies-card-title {
+        color: #172554;
+        font-size: 17px;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .companies-card-subtitle {
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 0;
+    }
+
+    .companies-card-body {
+        padding: 22px;
+    }
+
+    .company-search {
+        width: 100%;
+        max-width: 350px;
+        padding: 10px 13px;
+        border: 1px solid #dbe2ea;
+        border-radius: 8px;
+        font-size: 13px;
+        outline: none;
+        transition: .2s;
+    }
+
+        .company-search:focus {
+            border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, .10);
+        }
+
+    /* EXPORT BUTTONS */
+
+    .export-buttons {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 20px;
+    }
+
+    .export-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 15px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .export-pdf {
+        background: #fff1f2;
+        color: #be123c;
+        border: 1px solid #fecdd3;
+    }
+
+        .export-pdf:hover {
+            background: #be123c;
+            color: white;
+        }
+
+    .export-excel {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+    }
+
+        .export-excel:hover {
+            background: #15803d;
+            color: white;
+        }
+
+    .company-id {
+        color: #64748b;
+        font-weight: 650;
+        font-size: 12px;
+    }
+
+    .company-name {
+        color: #172554;
+        font-weight: 700;
+    }
+
+    .company-icon {
+        width: 35px;
+        height: 35px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: #e8efff;
+        color: #1d4ed8;
+        margin-right: 9px;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-active {
+        color: #15803d;
+        background: #dcfce7;
+        border: 1px solid #bbf7d0;
+    }
+
+    .status-inactive {
+        color: #b91c1c;
+        background: #fee2e2;
+        border: 1px solid #fecaca;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 11px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+        transition: .2s;
+        cursor: pointer;
+    }
+
+    .deactivate-btn {
+        background: #fff7ed;
+        color: #c2410c;
+        border: 1px solid #fed7aa;
+    }
+
+        .deactivate-btn:hover {
+            background: #ea580c;
+            color: white;
+            border-color: #ea580c;
+        }
+
+    .activate-btn {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+    }
+
+        .activate-btn:hover {
+            background: #15803d;
+            color: white;
+            border-color: #15803d;
+        }
+
+    /* TABULATOR STYLING */
+
+    #companies-table {
+        border: 1px solid #edf0f5;
+        border-radius: 10px;
+        overflow: hidden;
+        font-size: 13px;
+    }
+
+        #companies-table .tabulator-header {
+            background: #172554;
+            border-bottom: none;
+        }
+
+            #companies-table .tabulator-header .tabulator-col {
+                background: #172554;
+                color: white;
+                border-right: 1px solid rgba(255,255,255,.10);
+            }
+
+            #companies-table .tabulator-header .tabulator-col-title {
+                font-size: 12px;
+                font-weight: 650;
+            }
+
+            #companies-table .tabulator-header .tabulator-col.tabulator-sortable:hover {
+                background: #1e3a8a;
+            }
+
+        #companies-table .tabulator-row {
+            background: white;
+            border-bottom: 1px solid #edf0f5;
+            min-height: 62px;
+        }
+
+            #companies-table .tabulator-row:hover {
+                background: #f8faff;
+            }
+
+        #companies-table .tabulator-cell {
+            padding: 13px 12px;
+            color: #475569;
+            border-right: none;
+        }
+
+        #companies-table .tabulator-footer {
+            background: #fbfcfe;
+            border-top: 1px solid #e5eaf2;
+        }
+
+        #companies-table .tabulator-page {
+            border: 1px solid #dbe2ea;
+            border-radius: 6px;
+            margin: 2px;
+            padding: 5px 10px;
+            color: #475569;
+            background: white;
+        }
+
+            #companies-table .tabulator-page.active {
+                background: #1d4ed8;
+                border-color: #1d4ed8;
+                color: white;
+            }
+
+        #companies-table .tabulator-placeholder {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+    .empty-table-content {
+        padding: 35px 15px;
+        text-align: center;
+    }
+
+        .empty-table-content i {
+            display: block;
+            color: #1d4ed8;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .empty-table-content strong {
+            display: block;
+            color: #172554;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .empty-table-content span {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #1d4ed8;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+        .back-link:hover {
+            color: #1e40af;
+            gap: 10px;
+        }
+
+    .alert {
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 768px) {
+        .page-title {
+            font-size: 22px;
+        }
+
+        .companies-card-body {
+            padding: 16px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .companies-page {
+            padding: 5px 0 25px;
+        }
+
+        .page-heading {
+            gap: 11px;
+        }
+
+        .page-title {
+            font-size: 21px;
+        }
+
+        .heading-icon {
+            width: 46px;
+            height: 46px;
+            font-size: 21px;
+        }
+
+        .primary-btn {
+            width: 100%;
+        }
+
+        .summary-card .card-body {
+            padding: 17px;
+        }
+
+        .company-search {
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div class="companies-page">
+
+    <div class="container-fluid px-0">
+
+        <!-- PAGE HEADING -->
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div class="page-heading">
+
+                <div class="heading-icon">
+                    <i class="bi bi-buildings"></i>
+                </div>
+
+                <div>
+                    <h2 class="page-title mb-1">
+                        Registered Companies
+                    </h2>
+
+                    <p class="page-description mb-0">
+                        Manage all repair shops registered in NEXFIX.
+                    </p>
+                </div>
+
+            </div>
+
+            <a asp-controller="Company"
+               asp-action="Create"
+               class="primary-btn">
+
+                <i class="bi bi-plus-circle"></i>
+                Register Company
+
+            </a>
+
+        </div>
+
+        <!-- SUCCESS MESSAGE -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+
+                <i class="bi bi-check-circle-fill me-2"></i>
+                @TempData["SuccessMessage"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        }
+
+        <!-- ERROR MESSAGE -->
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                @TempData["ErrorMessage"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        }
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+
+                <div class="card summary-card">
+
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-center justify-content-between gap-3">
+
+                            <div>
+                                <p class="summary-label">
+                                    Total Companies
+                                </p>
+
+                                <h3 class="summary-value">
+                                    @totalCompanies
+                                </h3>
+                            </div>
+
+                            <div class="summary-icon bg-primary-subtle text-primary">
+                                <i class="bi bi-buildings"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="card summary-card">
+
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-center justify-content-between gap-3">
+
+                            <div>
+                                <p class="summary-label">
+                                    Active Companies
+                                </p>
+
+                                <h3 class="summary-value text-success">
+                                    @activeCompanies
+                                </h3>
+                            </div>
+
+                            <div class="summary-icon bg-success-subtle text-success">
+                                <i class="bi bi-building-check"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="card summary-card">
+
+                    <div class="card-body">
+
+                        <div class="d-flex align-items-center justify-content-between gap-3">
+
+                            <div>
+                                <p class="summary-label">
+                                    Inactive Companies
+                                </p>
+
+                                <h3 class="summary-value text-danger">
+                                    @inactiveCompanies
+                                </h3>
+                            </div>
+
+                            <div class="summary-icon bg-danger-subtle text-danger">
+                                <i class="bi bi-building-x"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- COMPANIES TABLE -->
+
+        <div class="companies-card">
+
+            <div class="companies-card-header">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                    <div>
+                        <h5 class="companies-card-title">
+                            <i class="bi bi-list-ul me-2"></i>
+                            Company Directory
+                        </h5>
+
+                        <p class="companies-card-subtitle">
+                            Manage registered businesses and their platform access.
+                        </p>
+                    </div>
+
+                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">
+                        @totalCompanies Companies
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="companies-card-body">
+
+                <!-- SEARCH -->
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+
+                    <input type="search"
+                           id="companySearch"
+                           class="company-search"
+                           placeholder="Search companies..." />
+
+                    <small class="text-muted">
+                        Search by company, phone, email, address or status
+                    </small>
+
+                </div>
+
+                <!-- PDF AND EXCEL EXPORT BUTTONS -->
+
+                <div class="export-buttons">
+
+                    <a id="exportPdf"
+                       href="@Url.Action("Pdf", "CompanyExport")"
+                       class="export-btn export-pdf">
+
+                        <i class="bi bi-file-earmark-pdf"></i>
+                        Export PDF
+
+                    </a>
+
+                    <a id="exportExcel"
+                       href="@Url.Action("Excel", "CompanyExport")"
+                       class="export-btn export-excel">
+
+                        <i class="bi bi-file-earmark-excel"></i>
+                        Export Excel
+
+                    </a>
+
+                </div>
+
+                @Html.AntiForgeryToken()
+
+                <div id="companies-table"></div>
+
+            </div>
+
+        </div>
+
+        <!-- BACK TO DASHBOARD -->
+
+        <div class="mt-4">
+
+            <a asp-controller="SuperAdmin"
+               asp-action="Index"
+               class="back-link">
+
+                <i class="bi bi-arrow-left"></i>
+                Back to SuperAdmin Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const tableElement = document.getElementById("companies-table");
+        const searchInput = document.getElementById("companySearch");
+
+        const exportPdf = document.getElementById("exportPdf");
+        const exportExcel = document.getElementById("exportExcel");
+
+        const pdfUrl = '@Url.Action("Pdf", "CompanyExport")';
+        const excelUrl = '@Url.Action("Excel", "CompanyExport")';
+
+        const antiForgeryToken =
+            document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        const companiesUrl = '@Url.Action("Index", "Company")';
+        const toggleUrl = '@Url.Action("ToggleStatus", "Company")';
+
+        let currentSearch = "";
+        let searchTimer = null;
+        let table;
+
+        // ------------------------------------
+        // UPDATE EXPORT LINKS
+        // ------------------------------------
+
+        function updateExportLinks() {
+
+            const query = new URLSearchParams();
+
+            if (currentSearch) {
+                query.set("search", currentSearch);
+            }
+
+            const queryString = query.toString();
+
+            exportPdf.href = pdfUrl +
+                (queryString ? "?" + queryString : "");
+
+            exportExcel.href = excelUrl +
+                (queryString ? "?" + queryString : "");
+        }
+
+        // ------------------------------------
+        // COMPANY NAME FORMATTER
+        // ------------------------------------
+
+        function companyNameFormatter(cell) {
+
+            const row = cell.getRow().getData();
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "d-flex align-items-center";
+
+            const icon = document.createElement("span");
+            icon.className = "company-icon";
+
+            const iconElement = document.createElement("i");
+            iconElement.className = "bi bi-building";
+
+            icon.appendChild(iconElement);
+
+            const name = document.createElement("span");
+            name.className = "company-name";
+            name.textContent = row.companyName || "N/A";
+
+            wrapper.appendChild(icon);
+            wrapper.appendChild(name);
+
+            return wrapper;
+        }
+
+        // ------------------------------------
+        // COMPANY ID FORMATTER
+        // ------------------------------------
+
+        function companyIdFormatter(cell) {
+
+            const span = document.createElement("span");
+            span.className = "company-id";
+            span.textContent = "#" + cell.getValue();
+
+            return span;
+        }
+
+        // ------------------------------------
+        // STATUS FORMATTER
+        // ------------------------------------
+
+        function statusFormatter(cell) {
+
+            const isActive = cell.getValue();
+
+            const badge = document.createElement("span");
+            badge.className = isActive
+                ? "status-badge status-active"
+                : "status-badge status-inactive";
+
+            const icon = document.createElement("i");
+            icon.className = isActive
+                ? "bi bi-check-circle-fill"
+                : "bi bi-x-circle-fill";
+
+            const text = document.createTextNode(
+                isActive ? " Active" : " Inactive"
+            );
+
+            badge.appendChild(icon);
+            badge.appendChild(text);
+
+            return badge;
+        }
+
+        // ------------------------------------
+        // DATE FORMATTER
+        // ------------------------------------
+
+        function dateFormatter(cell) {
+
+            const value = cell.getValue();
+
+            if (!value) {
+                return "N/A";
+            }
+
+            const date = new Date(value);
+
+            if (isNaN(date.getTime())) {
+                return "N/A";
+            }
+
+            const span = document.createElement("span");
+            span.className = "text-nowrap";
+
+            const icon = document.createElement("i");
+            icon.className = "bi bi-calendar3 me-1 text-muted";
+
+            const text = document.createTextNode(
+                date.toLocaleDateString(undefined, {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric"
+                })
+            );
+
+            span.appendChild(icon);
+            span.appendChild(text);
+
+            return span;
+        }
+
+        // ------------------------------------
+        // ACTION FORMATTER
+        // ------------------------------------
+
+        function actionFormatter(cell) {
+
+            const row = cell.getRow().getData();
+
+            const form = document.createElement("form");
+            form.method = "post";
+            form.action = toggleUrl + "?id=" + encodeURIComponent(row.companyId);
+
+            const hiddenToken = document.createElement("input");
+            hiddenToken.type = "hidden";
+            hiddenToken.name = "__RequestVerificationToken";
+            hiddenToken.value = antiForgeryToken;
+
+            const button = document.createElement("button");
+            button.type = "submit";
+
+            button.className = row.isActive
+                ? "action-btn deactivate-btn"
+                : "action-btn activate-btn";
+
+            const icon = document.createElement("i");
+            icon.className = row.isActive
+                ? "bi bi-pause-circle"
+                : "bi bi-play-circle";
+
+            const buttonText = document.createTextNode(
+                row.isActive ? " Deactivate" : " Activate"
+            );
+
+            button.appendChild(icon);
+            button.appendChild(buttonText);
+
+            form.addEventListener("submit", function (event) {
+
+                const action = row.isActive
+                    ? "deactivate"
+                    : "activate";
+
+                const confirmed = confirm(
+                    "Are you sure you want to " +
+                    action +
+                    " " +
+                    (row.companyName || "this company") +
+                    "?"
+                );
+
+                if (!confirmed) {
+                    event.preventDefault();
+                }
+            });
+
+            form.appendChild(hiddenToken);
+            form.appendChild(button);
+
+            return form;
+        }
+
+        // ------------------------------------
+        // TABULATOR INITIALIZATION
+        // ------------------------------------
+
+        table = new Tabulator(tableElement, {
+
+            ajaxURL: companiesUrl,
+
+            ajaxConfig: "GET",
+
+            ajaxURLGenerator: function (url, config, params) {
+
+                const query = new URLSearchParams();
+
+                query.set("data", "true");
+                query.set("page", params.page || 1);
+                query.set("size", params.size || 20);
+                query.set("search", currentSearch);
+
+                const activeSorters = table
+                    ? table.getSorters().map(sorter => ({
+                        field: sorter.field,
+                        dir: sorter.dir
+                    }))
+                    : [];
+
+                query.set("sorters", JSON.stringify(activeSorters));
+
+                return url + "?" + query.toString();
+            },
+
+            pagination: true,
+            paginationMode: "remote",
+            paginationSize: 20,
+            paginationSizeSelector: [10, 20, 50, 100],
+
+            sortMode: "remote",
+
+            layout: "fitColumns",
+            responsiveLayout: "collapse",
+
+            placeholder: `
+                    <div class="empty-table-content">
+                        <i class="bi bi-buildings"></i>
+                        <strong>No Companies Found</strong>
+                        <span>There are no companies matching your search.</span>
+                    </div>
+                `,
+
+            columns: [
+
+                {
+                    title: "ID",
+                    field: "companyId",
+                    sorter: "number",
+                    headerSort: true,
+                    width: 85,
+                    formatter: companyIdFormatter
+                },
+
+                {
+                    title: "Company Name",
+                    field: "companyName",
+                    sorter: "string",
+                    headerSort: true,
+                    minWidth: 190,
+                    formatter: companyNameFormatter
+                },
+
+                {
+                    title: "Phone",
+                    field: "phone",
+                    sorter: "string",
+                    headerSort: true,
+                    minWidth: 130,
+                    formatter: function (cell) {
+                        return cell.getValue() || "N/A";
+                    }
+                },
+
+                {
+                    title: "Email",
+                    field: "email",
+                    sorter: "string",
+                    headerSort: true,
+                    minWidth: 180,
+                    formatter: function (cell) {
+                        return cell.getValue() || "N/A";
+                    }
+                },
+
+                {
+                    title: "Address",
+                    field: "address",
+                    sorter: "string",
+                    headerSort: true,
+                    minWidth: 180,
+                    formatter: function (cell) {
+                        return cell.getValue() || "N/A";
+                    }
+                },
+
+                {
+                    title: "Status",
+                    field: "isActive",
+                    sorter: "boolean",
+                    headerSort: true,
+                    width: 120,
+                    formatter: statusFormatter
+                },
+
+                {
+                    title: "Registered",
+                    field: "createdAt",
+                    sorter: "datetime",
+                    headerSort: true,
+                    width: 145,
+                    formatter: dateFormatter
+                },
+
+                {
+                    title: "Action",
+                    field: "companyId",
+                    headerSort: false,
+                    width: 135,
+                    formatter: actionFormatter
+                }
+
+            ]
+
+        });
+
+        // ------------------------------------
+        // GLOBAL SEARCH
+        // ------------------------------------
+
+        searchInput.addEventListener("input", function () {
+
+            clearTimeout(searchTimer);
+
+            searchTimer = setTimeout(function () {
+
+                currentSearch = searchInput.value.trim();
+
+                updateExportLinks();
+
+                table.setPage(1);
+
+            }, 400);
+
+        });
+
+        // Initialize export links
+        updateExportLinks();
+
+    });
+</script>

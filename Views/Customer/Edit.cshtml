@@ -1,0 +1,459 @@
+﻿@model NEXFIX.Models.Customer
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Edit Customer";
+}
+
+<style>
+    .customer-page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 5px 0 30px;
+    }
+
+    .page-heading {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .page-icon {
+        width: 52px;
+        height: 52px;
+        background: #e8efff;
+        color: #1d4ed8;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .page-heading h2 {
+        color: #172554;
+        font-size: 23px;
+        font-weight: 750;
+        margin: 0 0 4px;
+    }
+
+    .page-heading p {
+        color: #64748b;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .customer-summary-card,
+    .form-card {
+        background: #fff;
+        border: 1px solid #e5eaf2;
+        border-radius: 13px;
+        padding: 21px 24px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+    }
+
+    .customer-avatar {
+        width: 52px;
+        height: 52px;
+        background: #e8efff;
+        color: #1d4ed8;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        flex-shrink: 0;
+    }
+
+    .customer-name {
+        color: #172554;
+        font-size: 16px;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .customer-summary-text {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .section-heading h5 {
+            color: #172554;
+            font-size: 16px;
+            font-weight: 750;
+            margin-bottom: 4px;
+        }
+
+        .section-heading p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .section-icon {
+        width: 38px;
+        height: 38px;
+        background: #e8efff;
+        color: #1d4ed8;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .section-divider {
+        border-color: #e5eaf2;
+        margin: 17px 0 20px;
+        opacity: 1;
+    }
+
+    .form-label {
+        color: #334155;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .required-star {
+        color: #dc2626;
+    }
+
+    .custom-input-group .input-group-text {
+        background: #f8fafc;
+        border-color: #dbe3ef;
+        color: #64748b;
+        min-width: 42px;
+        justify-content: center;
+        font-size: 14px;
+    }
+
+    .custom-input-group .form-control {
+        min-height: 43px;
+        border-color: #dbe3ef;
+        padding: 9px 12px;
+        color: #172554;
+        font-size: 13px;
+        box-shadow: none;
+    }
+
+        .custom-input-group .form-control:focus {
+            border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, .10);
+        }
+
+        .custom-input-group .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+    .address-group .input-group-text {
+        align-items: flex-start;
+        padding-top: 11px;
+    }
+
+    .address-group textarea.form-control {
+        min-height: 85px;
+        resize: vertical;
+    }
+
+    .validation-summary:empty,
+    .validation-summary-valid {
+        display: none;
+    }
+
+    .text-danger {
+        font-size: 12px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border-top: 1px solid #e5eaf2;
+        margin-top: 22px;
+        padding-top: 18px;
+    }
+
+    .btn-primary {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px 17px;
+    }
+
+        .btn-primary:hover {
+            background: #1e40af;
+            border-color: #1e40af;
+        }
+
+    .btn-outline-secondary {
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px 16px;
+    }
+
+    @@media (max-width: 576px) {
+        .customer-summary-card,
+        .form-card {
+            padding: 17px;
+        }
+
+        .page-heading h2 {
+            font-size: 20px;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+            .form-actions a,
+            .form-actions button {
+                width: 100%;
+                text-align: center;
+            }
+    }
+</style>
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+
+    <div class="customer-page">
+
+        <!-- Page Header -->
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+
+            <div class="page-heading">
+
+                <div class="page-icon">
+                    <i class="bi bi-person-gear"></i>
+                </div>
+
+                <div>
+                    <h2>Edit Customer</h2>
+                    <p>Update the customer's personal and contact information.</p>
+                </div>
+
+            </div>
+
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Customers
+            </a>
+
+        </div>
+
+        <!-- Customer Summary -->
+
+        <div class="customer-summary-card mb-3">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="customer-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div>
+                    <h5 class="customer-name">@Model.FullName</h5>
+
+                    <div class="customer-summary-text">
+                        <i class="bi bi-person-badge me-1"></i>
+                        Editing Customer #@Model.CustomerId
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Edit Form -->
+
+        <div class="form-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h5>
+                        <i class="bi bi-pencil-square me-2 text-primary"></i>
+                        Customer Information
+                    </h5>
+
+                    <p>Make changes to the customer's details below.</p>
+                </div>
+
+                <div class="section-icon">
+                    <i class="bi bi-person-vcard"></i>
+                </div>
+
+            </div>
+
+            <hr class="section-divider" />
+
+            <form asp-action="Edit"
+                  asp-route-id="@Model.CustomerId"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="CustomerId" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger validation-summary">
+                </div>
+
+                <div class="row g-3">
+
+                    <!-- Full Name -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="FullName" class="form-label">
+                            Full Name <span class="required-star">*</span>
+                        </label>
+
+                        <div class="input-group custom-input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-person"></i>
+                            </span>
+
+                            <input asp-for="FullName"
+                                   class="form-control"
+                                   placeholder="Enter customer's full name"
+                                   maxlength="150" />
+
+                        </div>
+
+                        <span asp-validation-for="FullName"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Phone -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Phone" class="form-label">
+                            Phone Number <span class="required-star">*</span>
+                        </label>
+
+                        <div class="input-group custom-input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-telephone"></i>
+                            </span>
+
+                            <input asp-for="Phone"
+                                   class="form-control"
+                                   placeholder="Enter phone number"
+                                   maxlength="20"
+                                   type="tel" />
+
+                        </div>
+
+                        <span asp-validation-for="Phone"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Email -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Email" class="form-label">
+                            Email Address
+                        </label>
+
+                        <div class="input-group custom-input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-envelope"></i>
+                            </span>
+
+                            <input asp-for="Email"
+                                   class="form-control"
+                                   placeholder="Enter email address"
+                                   maxlength="150"
+                                   type="email" />
+
+                        </div>
+
+                        <span asp-validation-for="Email"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Address -->
+
+                    <div class="col-12">
+
+                        <label asp-for="Address" class="form-label">
+                            Address
+                        </label>
+
+                        <div class="input-group custom-input-group address-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-geo-alt"></i>
+                            </span>
+
+                            <textarea asp-for="Address"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="500"
+                                      placeholder="Enter customer's full address"></textarea>
+
+                        </div>
+
+                        <span asp-validation-for="Address"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- Form Actions -->
+
+                <div class="form-actions">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Changes
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

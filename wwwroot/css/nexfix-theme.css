@@ -1,0 +1,256 @@
+﻿
+/* ========================================
+   NEXFIX - GLOBAL DESIGN SYSTEM
+======================================== */
+
+:root {
+    --nexfix-primary: #2563EB;
+    --nexfix-primary-hover: #1D4ED8;
+    --nexfix-dark: #0B1220;
+    --nexfix-dark-secondary: #17243A;
+    --nexfix-background: #F8FAFC;
+    --nexfix-surface: #FFFFFF;
+    --nexfix-text: #1E293B;
+    --nexfix-muted: #64748B;
+    --nexfix-border: #E2E8F0;
+    --nexfix-success: #16A34A;
+    --nexfix-warning: #D97706;
+    --nexfix-danger: #DC2626;
+    --nexfix-info: #0284C7;
+    --nexfix-radius: 10px;
+    --nexfix-radius-lg: 14px;
+    --nexfix-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --nexfix-shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* ========================================
+   GLOBAL
+======================================== */
+
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--nexfix-background);
+    color: var(--nexfix-text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+a {
+    color: var(--nexfix-primary);
+    text-decoration: none;
+}
+
+    a:hover {
+        color: var(--nexfix-primary-hover);
+    }
+
+/* ========================================
+   PAGE HEADINGS
+======================================== */
+
+.nexfix-page-title {
+    color: var(--nexfix-dark);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 5px;
+}
+
+.nexfix-page-subtitle {
+    color: var(--nexfix-muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+/* ========================================
+   CARDS
+======================================== */
+
+.nexfix-card {
+    background: var(--nexfix-surface);
+    border: 1px solid var(--nexfix-border);
+    border-radius: var(--nexfix-radius-lg);
+    box-shadow: var(--nexfix-shadow);
+    padding: 22px;
+}
+
+    .nexfix-card:hover {
+        box-shadow: var(--nexfix-shadow-lg);
+    }
+
+.nexfix-stat-card {
+    background: var(--nexfix-surface);
+    border: 1px solid var(--nexfix-border);
+    border-radius: var(--nexfix-radius-lg);
+    padding: 20px;
+    height: 100%;
+}
+
+.nexfix-stat-label {
+    color: var(--nexfix-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.nexfix-stat-value {
+    color: var(--nexfix-dark);
+    font-size: 26px;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+/* ========================================
+   BUTTONS
+======================================== */
+
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: var(--nexfix-primary);
+    border-color: var(--nexfix-primary);
+}
+
+    .btn-primary:hover {
+        background: var(--nexfix-primary-hover);
+        border-color: var(--nexfix-primary-hover);
+    }
+
+.btn-outline-primary {
+    color: var(--nexfix-primary);
+    border-color: var(--nexfix-primary);
+}
+
+    .btn-outline-primary:hover {
+        background: var(--nexfix-primary);
+        border-color: var(--nexfix-primary);
+    }
+
+/* ========================================
+   FORMS
+======================================== */
+
+.form-control,
+.form-select {
+    border: 1px solid var(--nexfix-border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--nexfix-primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+.form-label {
+    color: var(--nexfix-text);
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+/* ========================================
+   TABLES
+======================================== */
+
+.nexfix-table-wrapper {
+    background: var(--nexfix-surface);
+    border: 1px solid var(--nexfix-border);
+    border-radius: var(--nexfix-radius-lg);
+    overflow-x: auto;
+}
+
+.nexfix-table {
+    margin-bottom: 0;
+    width: 100%;
+}
+
+    .nexfix-table thead th {
+        background: #F1F5F9;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 14px 16px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .nexfix-table tbody td {
+        color: var(--nexfix-text);
+        padding: 14px 16px;
+        vertical-align: middle;
+        border-color: var(--nexfix-border);
+    }
+
+/* ========================================
+   STATUS LABELS
+======================================== */
+
+.nexfix-status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nexfix-status-success {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.nexfix-status-warning {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.nexfix-status-danger {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.nexfix-status-info {
+    background: #E0F2FE;
+    color: #075985;
+}
+
+.nexfix-status-neutral {
+    background: #F1F5F9;
+    color: #475569;
+}
+
+/* ========================================
+   ALERTS
+======================================== */
+
+.alert {
+    border-radius: var(--nexfix-radius);
+    border-width: 1px;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 768px) {
+    .nexfix-page-title {
+        font-size: 22px;
+    }
+
+    .nexfix-card {
+        padding: 16px;
+    }
+
+    .nexfix-stat-value {
+        font-size: 22px;
+    }
+}

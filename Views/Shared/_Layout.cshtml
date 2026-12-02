@@ -1,0 +1,151 @@
+﻿@using System.Security.Claims
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - NEXFIX</title>
+
+    <script type="importmap"></script>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nexfix-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/NEXFIX.styles.css" asp-append-version="true" />
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+            <div class="container-fluid px-4">
+
+                <a class="navbar-brand fw-bold fs-4"
+                   asp-controller="Home"
+                   asp-action="Index">
+                    NEXFIX<span class="text-primary">.</span>
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var userRole = User.FindFirstValue(ClaimTypes.Role);
+
+                            string? dashboardController = userRole switch
+                            {
+                                "SuperAdmin" => "SuperAdmin",
+                                "Admin" => "Admin",
+                                "Manager" => "Manager",
+                                "Technician" => "Technician",
+                                "Receptionist" => "Receptionist",
+                                _ => null
+                            };
+
+                            if (dashboardController != null)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link fw-semibold"
+                                       asp-controller="@dashboardController"
+                                       asp-action="Index">
+                                        My Dashboard
+                                    </a>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                    Home
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Privacy">
+                                    Privacy
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <span class="text-muted small">
+                                Hello, @User.Identity.Name
+                            </span>
+
+                            <form asp-controller="Account"
+                                  asp-action="Logout"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                                    Logout
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account"
+                               asp-action="Login"
+                               class="btn btn-primary btn-sm px-4">
+                                Login
+                            </a>
+                        }
+
+                    </div>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="py-4">
+        @RenderBody()
+    </main>
+
+    <footer class="border-top bg-white mt-auto">
+        <div class="container-fluid px-4 py-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <span class="text-muted small">
+                    © 2026 NEXFIX. All rights reserved.
+                </span>
+
+                <a asp-controller="Home"
+                   asp-action="Privacy"
+                   class="text-muted small">
+                    Privacy Policy
+                </a>
+
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
