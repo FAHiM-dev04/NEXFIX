@@ -69,5 +69,7 @@ namespace NEXFIX.Models
         public User? AssignedTechnician { get; set; }
 
         public User? CreatedByUser { get; set; }
+
+        public ICollection<RepairJobPart> RepairJobParts { get; set; } = new List<RepairJobPart>();
     }
 }

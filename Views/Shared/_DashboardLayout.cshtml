@@ -114,6 +114,14 @@
                         <i class="bi bi-receipt"></i>
                         <span>Expenses</span>
                     </a>
+                    <a class="nf-nav-item @IsActive("Inventory")" asp-controller="Inventory" asp-action="Index" title="Inventory & Parts">
+                        <i class="bi bi-boxes"></i>
+                        <span>Inventory</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Purchase") @IsActive("Supplier")" asp-controller="Purchase" asp-action="Index" title="Purchases & Suppliers">
+                        <i class="bi bi-cart-check"></i>
+                        <span>Purchases</span>
+                    </a>
                     <a class="nf-nav-item @(string.Equals(currentController, "Admin", StringComparison.OrdinalIgnoreCase) && !string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
                        asp-controller="Admin" asp-action="Employees" title="Team & Employees">
                         <i class="bi bi-people"></i>
@@ -146,6 +154,14 @@
                     <a class="nf-nav-item @IsActive("Payment")" asp-controller="Payment" asp-action="History" title="Payments">
                         <i class="bi bi-credit-card-2-front"></i>
                         <span>Payments</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Inventory")" asp-controller="Inventory" asp-action="Index" title="Inventory & Parts">
+                        <i class="bi bi-boxes"></i>
+                        <span>Inventory</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Purchase") @IsActive("Supplier")" asp-controller="Purchase" asp-action="Index" title="Purchases & Suppliers">
+                        <i class="bi bi-cart-check"></i>
+                        <span>Purchases</span>
                     </a>
                 }
 
@@ -378,6 +394,30 @@
                         </a>
                         <a class="nf-cmd-item" asp-controller="Payment" asp-action="History" data-search="payments transactions invoices">
                             <span class="nf-cmd-item-left"><i class="bi bi-credit-card-2-front"></i><span>Payment History</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                    }
+
+                    @if (isAdmin || isManager)
+                    {
+                        <a class="nf-cmd-item" asp-controller="Inventory" asp-action="Index" data-search="inventory stock spare parts catalog">
+                            <span class="nf-cmd-item-left"><i class="bi bi-boxes"></i><span>Inventory &amp; Parts</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Inventory" asp-action="Transactions" data-search="stock ledger transactions history audit">
+                            <span class="nf-cmd-item-left"><i class="bi bi-arrow-left-right"></i><span>Stock Transactions Ledger</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Supplier" asp-action="Index" data-search="suppliers vendors procurement">
+                            <span class="nf-cmd-item-left"><i class="bi bi-building"></i><span>Suppliers Directory</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Purchase" asp-action="Index" data-search="purchase orders po stock in">
+                            <span class="nf-cmd-item-left"><i class="bi bi-cart-check"></i><span>Purchase Orders</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Purchase" asp-action="Returns" data-search="supplier returns defective">
+                            <span class="nf-cmd-item-left"><i class="bi bi-arrow-return-left"></i><span>Supplier Returns</span></span>
                             <span class="nf-kbd">Go</span>
                         </a>
                     }

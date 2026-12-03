@@ -1,0 +1,85 @@
+@model NEXFIX.ViewModels.StockAdjustmentFormViewModel
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "New Stock Adjustment";
+}
+
+<div class="nf-entry-wrap">
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Record Stock Adjustment</h1>
+            <p class="nf-page-sub">Manually reconcile stock quantity on hand and automatically log a Stock Transaction.</p>
+        </div>
+
+        <a asp-controller="Inventory" asp-action="Adjustments" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Adjustments Log
+        </a>
+    </div>
+
+    <div class="nf-entry-card">
+        <div class="nf-entry-header">
+            <div>
+                <h5>Adjustment Details</h5>
+                <p>Select item, increase/decrease direction, quantity, and audit reason.</p>
+            </div>
+            <div class="nf-entry-icon"><i class="bi bi-sliders"></i></div>
+        </div>
+
+        <form asp-controller="Inventory" asp-action="CreateAdjustment" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="nf-entry-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="InventoryItemId" class="form-label">Inventory Item <span class="text-danger">*</span></label>
+                        <select asp-for="InventoryItemId" asp-items="Model.Items" class="form-select">
+                            <option value="">Select inventory item...</option>
+                        </select>
+                        <span asp-validation-for="InventoryItemId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="AdjustmentType" class="form-label">Adjustment Type <span class="text-danger">*</span></label>
+                        <select asp-for="AdjustmentType" class="form-select">
+                            <option value="Increase">Increase Stock (+)</option>
+                            <option value="Decrease">Decrease Stock (-)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Quantity" class="form-label">Quantity <span class="text-danger">*</span></label>
+                        <input asp-for="Quantity" type="number" step="0.01" min="0.01" class="form-control nf-mono" />
+                        <span asp-validation-for="Quantity" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Reason" class="form-label">Reason <span class="text-danger">*</span></label>
+                        <input asp-for="Reason" class="form-control" maxlength="150" placeholder="e.g. Physical Count Correction, Damaged in Handling" />
+                        <span asp-validation-for="Reason" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label">Notes (Optional)</label>
+                        <textarea asp-for="Notes" class="form-control" rows="3" maxlength="500"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nf-entry-footer">
+                <a asp-controller="Inventory" asp-action="Adjustments" class="btn btn-clear">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </a>
+                <button type="submit" class="nf-cta-btn">
+                    <i class="bi bi-check-circle"></i> Apply Adjustment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

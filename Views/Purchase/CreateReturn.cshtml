@@ -1,0 +1,185 @@
+@model NEXFIX.ViewModels.SupplierReturnCreateViewModel
+@using System.Text.Json
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "New Supplier Return";
+    var costMapJson = JsonSerializer.Serialize(ViewBag.ItemCostMap ?? new Dictionary<int, decimal>());
+}
+
+<div class="nf-entry-wrap" style="max-width: 1020px;">
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Create Supplier Return</h1>
+            <p class="nf-page-sub">Return defective or unused items to a supplier and deduct stock atomically.</p>
+        </div>
+
+        <a asp-controller="Purchase" asp-action="Returns" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Returns List
+        </a>
+    </div>
+
+    <div class="nf-entry-card">
+        <div class="nf-entry-header">
+            <div>
+                <h5>Return Header &amp; Line Items</h5>
+                <p>Select supplier, optional reference PO, return reason, and items being returned.</p>
+            </div>
+            <div class="nf-entry-icon"><i class="bi bi-arrow-return-left"></i></div>
+        </div>
+
+        <form asp-controller="Purchase" asp-action="CreateReturn" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="nf-entry-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-5">
+                        <label asp-for="SupplierId" class="form-label">Supplier <span class="text-danger">*</span></label>
+                        <select asp-for="SupplierId" asp-items="Model.Suppliers" class="form-select">
+                            <option value="">Select supplier...</option>
+                        </select>
+                        <span asp-validation-for="SupplierId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PurchaseId" class="form-label">Reference PO (Optional)</label>
+                        <select asp-for="PurchaseId" asp-items="Model.Purchases" class="form-select">
+                            <option value="">Direct / No PO linked</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="ReturnDate" class="form-label">Return Date</label>
+                        <input asp-for="ReturnDate" type="date" class="form-control nf-mono" />
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Reason" class="form-label">Return Reason <span class="text-danger">*</span></label>
+                        <input asp-for="Reason" class="form-control" maxlength="300" placeholder="e.g. DOA display panels / wrong specification" />
+                        <span asp-validation-for="Reason" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="nf-entry-section-title mb-0"><i class="bi bi-box-arrow-left"></i> Return Items</div>
+                    <button type="button" class="btn btn-clear btn-sm" id="addReturnLineBtn">
+                        <i class="bi bi-plus-lg me-1"></i> Add Item Row
+                    </button>
+                </div>
+
+                <div class="table-responsive mb-3">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:40%;">Inventory Item</th>
+                                <th style="width:14%;">Qty</th>
+                                <th style="width:16%;">Unit Cost (৳)</th>
+                                <th style="width:24%;">Line Reason</th>
+                                <th style="width:6%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="retLinesBody">
+                            <tr>
+                                <td>
+                                    <select name="Items[0].InventoryItemId" class="form-select ret-item-select" required>
+                                        <option value="">Select item...</option>
+                                        @foreach (var it in Model.InventoryItems)
+                                        {
+                                            <option value="@it.Value">@it.Text</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td><input name="Items[0].Quantity" type="number" step="0.01" min="0.01" value="1" class="form-control nf-mono ret-qty" required /></td>
+                                <td><input name="Items[0].UnitCost" type="number" step="0.01" min="0" value="0" class="form-control nf-mono ret-cost" required /></td>
+                                <td><input name="Items[0].Reason" class="form-control ret-reason" maxlength="200" placeholder="Optional item note" /></td>
+                                <td class="text-end"><button type="button" class="action-btn btn-clear ret-remove-row"><i class="bi bi-trash"></i></button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-end mb-3">
+                    <div class="p-2 px-3 rounded-3 d-flex align-items-center gap-3" style="background: var(--nf-surface-2); border: 1px solid var(--nf-border);">
+                        <span class="small fw-semibold" style="color: var(--nf-muted);">RETURN TOTAL</span>
+                        <span class="nf-mono fw-bold fs-5 nf-val-amber" id="retGrandTotal">৳0.00</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label asp-for="Notes" class="form-label">Notes (Optional)</label>
+                    <textarea asp-for="Notes" class="form-control" rows="2" maxlength="500"></textarea>
+                </div>
+            </div>
+
+            <div class="nf-entry-footer">
+                <a asp-controller="Purchase" asp-action="Returns" class="btn btn-clear">Cancel</a>
+                <button type="submit" class="nf-cta-btn"><i class="bi bi-check-circle"></i> Submit Return</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const costMap = @Html.Raw(costMapJson);
+        const body = document.getElementById("retLinesBody");
+        const addBtn = document.getElementById("addReturnLineBtn");
+        const grandEl = document.getElementById("retGrandTotal");
+        const templateOptions = body.querySelector(".ret-item-select").innerHTML;
+
+        function recalc() {
+            let grand = 0;
+            body.querySelectorAll("tr").forEach((tr, idx) => {
+                tr.querySelector(".ret-item-select").name = `Items[${idx}].InventoryItemId`;
+                const qty = tr.querySelector(".ret-qty");
+                const cost = tr.querySelector(".ret-cost");
+                const reason = tr.querySelector(".ret-reason");
+                qty.name = `Items[${idx}].Quantity`;
+                cost.name = `Items[${idx}].UnitCost`;
+                reason.name = `Items[${idx}].Reason`;
+                grand += (Number(qty.value) || 0) * (Number(cost.value) || 0);
+            });
+            grandEl.textContent = "৳" + grand.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        body.addEventListener("change", e => {
+            if (e.target.classList.contains("ret-item-select")) {
+                const tr = e.target.closest("tr");
+                const id = e.target.value;
+                if (id && costMap[id] !== undefined) tr.querySelector(".ret-cost").value = Number(costMap[id]).toFixed(2);
+                recalc();
+            }
+        });
+
+        body.addEventListener("input", e => {
+            if (e.target.classList.contains("ret-qty") || e.target.classList.contains("ret-cost")) recalc();
+        });
+
+        body.addEventListener("click", e => {
+            const btn = e.target.closest(".ret-remove-row");
+            if (!btn || body.querySelectorAll("tr").length <= 1) return;
+            btn.closest("tr").remove();
+            recalc();
+        });
+
+        addBtn.addEventListener("click", () => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><select class="form-select ret-item-select" required>${templateOptions}</select></td>
+                <td><input type="number" step="0.01" min="0.01" value="1" class="form-control nf-mono ret-qty" required /></td>
+                <td><input type="number" step="0.01" min="0" value="0" class="form-control nf-mono ret-cost" required /></td>
+                <td><input class="form-control ret-reason" maxlength="200" placeholder="Optional item note" /></td>
+                <td class="text-end"><button type="button" class="action-btn btn-clear ret-remove-row"><i class="bi bi-trash"></i></button></td>`;
+            body.appendChild(tr);
+            recalc();
+        });
+
+        recalc();
+    });
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

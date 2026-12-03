@@ -37,6 +37,7 @@ builder.Services.AddMemoryCache();
 // ========================================
 
 builder.Services.AddScoped<ExportService>();
+builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.Configure<SslCommerzOptions>(
     builder.Configuration.GetSection("SSLCommerz"));
 builder.Services.AddHttpClient<ISslCommerzService, SslCommerzService>();
@@ -155,6 +156,8 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider
         .GetRequiredService<ApplicationDbContext>();
+
+    await db.Database.MigrateAsync();
 
     var configuration = scope.ServiceProvider
         .GetRequiredService<IConfiguration>();

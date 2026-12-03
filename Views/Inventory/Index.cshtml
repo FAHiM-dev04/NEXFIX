@@ -1,0 +1,334 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Inventory";
+    var categories = ViewBag.Categories as List<SelectListItem> ?? new List<SelectListItem>();
+}
+
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet" />
+
+<div class="container-fluid px-0">
+
+    <!-- UNIFIED PAGE HEADER -->
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Inventory &amp; Parts</h1>
+            <p class="nf-page-sub">Track spare parts stock, low-stock thresholds, valuations, and warehouse movements.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a asp-controller="Inventory" asp-action="Setup" class="btn btn-clear">
+                <i class="bi bi-tags me-1"></i> Categories &amp; Units
+            </a>
+            <a asp-controller="Inventory" asp-action="Adjustments" class="btn btn-clear">
+                <i class="bi bi-sliders me-1"></i> Adjustments
+            </a>
+            <a asp-controller="Inventory" asp-action="Transactions" class="btn btn-clear">
+                <i class="bi bi-arrow-left-right me-1"></i> Stock Ledger
+            </a>
+            <a asp-controller="Supplier" asp-action="Index" class="btn btn-clear">
+                <i class="bi bi-building me-1"></i> Suppliers
+            </a>
+            <a asp-controller="Inventory" asp-action="CreateItem" class="nf-cta-btn">
+                <i class="bi bi-plus-lg"></i> Add Item
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- KPI STRIP -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-3 col-sm-6">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #6366F1;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Total SKUs</span>
+                    <span class="nf-kpi-badge indigo">Catalog</span>
+                </div>
+                <div class="nf-kpi-value nf-mono" id="kpiTotalItems">0</div>
+                <div class="nf-kpi-sub">Registered spare parts</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #F59E0B;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Low Stock</span>
+                    <span class="nf-kpi-badge amber">Reorder</span>
+                </div>
+                <div class="nf-kpi-value nf-mono nf-val-amber" id="kpiLowStock">0</div>
+                <div class="nf-kpi-sub">At or below reorder level</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #EF4444;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Out of Stock</span>
+                    <span class="nf-kpi-badge rose">Empty</span>
+                </div>
+                <div class="nf-kpi-value nf-mono" style="color: #F87171;" id="kpiOutStock">0</div>
+                <div class="nf-kpi-sub">Needs procurement</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #10B981;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Stock Valuation</span>
+                    <span class="nf-kpi-badge emerald">Cost</span>
+                </div>
+                <div class="nf-kpi-value nf-mono nf-val-emerald" id="kpiValuation">৳0.00</div>
+                <div class="nf-kpi-sub">Total on-hand cost value</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTER CHIPS -->
+    <div class="nf-filter-chips" id="stockFilterChips">
+        <button type="button" class="nf-chip active" data-filter="">All Items</button>
+        <button type="button" class="nf-chip" data-filter="in">Healthy Stock</button>
+        <button type="button" class="nf-chip" data-filter="low">Low Stock</button>
+        <button type="button" class="nf-chip" data-filter="out">Out of Stock</button>
+    </div>
+
+    <!-- WORKSPACE CARD -->
+    <div class="nf-workspace-card">
+        <div class="nf-workspace-toolbar">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-5 col-lg-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="itemSearch" class="form-control search-input" placeholder="Search SKU, name, brand, model..." />
+                    </div>
+                </div>
+                <div class="col-md-3 col-lg-3">
+                    <select id="categoryFilter" class="form-select">
+                        <option value="">All Categories</option>
+                        @foreach (var cat in categories)
+                        {
+                            <option value="@cat.Value">@cat.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-search" id="searchButton">Search</button>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-clear" id="clearButton">Reset</button>
+                </div>
+                <div class="col ms-auto text-md-end">
+                    <span class="small" id="recordCount" style="color: var(--nf-muted);">Loading items...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nf-workspace-body">
+            <div class="alert alert-danger mb-3" id="tableError" style="display:none;">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                Unable to load inventory items. Please refresh and try again.
+            </div>
+            <div class="table-responsive">
+                <div id="inventoryTable"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const dataUrl = '@Url.Action("Index", "Inventory")';
+        const detailsUrl = '@Url.Action("ItemDetails", "Inventory")';
+        const editUrl = '@Url.Action("EditItem", "Inventory")';
+        const adjustUrl = '@Url.Action("CreateAdjustment", "Inventory")';
+
+        const searchInput = document.getElementById("itemSearch");
+        const categorySelect = document.getElementById("categoryFilter");
+        const searchButton = document.getElementById("searchButton");
+        const clearButton = document.getElementById("clearButton");
+        const chips = document.getElementById("stockFilterChips");
+        const tableError = document.getElementById("tableError");
+        const recordCount = document.getElementById("recordCount");
+
+        let currentSearch = "";
+        let activeFilter = "";
+        let timer = null;
+        let table = null;
+
+        function escapeHtml(val) {
+            return String(val ?? "").replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+
+        function money(val) {
+            return "৳" + Number(val || 0).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        table = new Tabulator("#inventoryTable", {
+            ajaxURL: dataUrl,
+            ajaxConfig: "GET",
+            sortMode: "remote",
+            columnHeaderSortMulti: false,
+            headerSortClickElement: "header",
+            pagination: true,
+            paginationMode: "remote",
+            paginationSize: 20,
+            paginationSizeSelector: [10, 20, 50, 100],
+            layout: "fitColumns",
+            responsiveLayout: "collapse",
+            placeholder: `<div class="empty-state"><div class="empty-icon mx-auto mb-2 d-flex align-items-center justify-content-center"><i class="bi bi-boxes"></i></div><h5>No Inventory Items</h5><p>Add spare parts or record a purchase order to begin tracking stock.</p></div>`,
+            ajaxURLGenerator: function (url, config, params) {
+                const q = new URLSearchParams();
+                q.set("data", "true");
+                q.set("page", params.page ?? 1);
+                q.set("size", params.size ?? 20);
+                if (currentSearch) q.set("search", currentSearch);
+                if (activeFilter) q.set("stockFilter", activeFilter);
+                if (categorySelect.value) q.set("categoryId", categorySelect.value);
+                const sorters = table ? table.getSorters().map(s => ({ field: s.field, dir: s.dir })) : [];
+                q.set("sorters", JSON.stringify(sorters));
+                return `${url}?${q.toString()}`;
+            },
+            ajaxResponse: function (url, params, res) {
+                tableError.style.display = "none";
+                const total = Number(res.totalRecords ?? 0);
+                recordCount.innerHTML = `<i class="bi bi-box me-1"></i><strong>${total.toLocaleString()}</strong> items`;
+                if (res.summary) {
+                    document.getElementById("kpiTotalItems").textContent = Number(res.summary.totalItems || 0).toLocaleString();
+                    document.getElementById("kpiLowStock").textContent = Number(res.summary.lowStockCount || 0).toLocaleString();
+                    document.getElementById("kpiOutStock").textContent = Number(res.summary.outOfStockCount || 0).toLocaleString();
+                    document.getElementById("kpiValuation").textContent = money(res.summary.stockValuation || 0);
+                }
+                return res;
+            },
+            ajaxError: function () {
+                tableError.style.display = "block";
+                recordCount.textContent = "Unable to load inventory.";
+            },
+            columns: [
+                {
+                    title: "SKU",
+                    field: "sku",
+                    minWidth: 115,
+                    sorter: "string",
+                    formatter: cell => {
+                        const row = cell.getRow().getData();
+                        return `<a href="${detailsUrl}/${row.inventoryItemId}" class="job-number-link">${escapeHtml(cell.getValue())}</a>`;
+                    }
+                },
+                {
+                    title: "Item Name",
+                    field: "itemName",
+                    minWidth: 185,
+                    sorter: "string",
+                    formatter: cell => {
+                        const row = cell.getRow().getData();
+                        const brand = row.brand ? `<div class="small" style="color:var(--nf-muted);font-size:11px;">${escapeHtml(row.brand)}</div>` : "";
+                        return `<div><div class="fw-semibold" style="color:var(--nf-text);">${escapeHtml(row.itemName)}</div>${brand}</div>`;
+                    }
+                },
+                {
+                    title: "Category",
+                    field: "categoryName",
+                    minWidth: 130,
+                    headerSort: false,
+                    formatter: cell => `<span class="nf-pill nf-pill-neutral">${escapeHtml(cell.getValue())}</span>`
+                },
+                {
+                    title: "Cost / Sell",
+                    field: "costPrice",
+                    minWidth: 135,
+                    sorter: "number",
+                    formatter: cell => {
+                        const row = cell.getRow().getData();
+                        return `<div><div class="nf-mono fw-semibold" style="color:var(--nf-text);">${money(row.sellingPrice)}</div><div class="small nf-mono" style="color:var(--nf-muted);font-size:11px;">Cost: ${money(row.costPrice)}</div></div>`;
+                    }
+                },
+                {
+                    title: "Stock On Hand",
+                    field: "quantityOnHand",
+                    minWidth: 145,
+                    sorter: "number",
+                    formatter: cell => {
+                        const row = cell.getRow().getData();
+                        const qty = Number(row.quantityOnHand || 0);
+                        const reorder = Number(row.reorderLevel || 0);
+                        let pill = "nf-pill-completed";
+                        if (qty <= 0) pill = "nf-pill-cancelled";
+                        else if (qty <= reorder) pill = "nf-pill-pending";
+                        return `<span class="nf-pill ${pill}"><span class="nf-pill-dot"></span><span class="nf-mono">${qty} ${escapeHtml(row.unitAbbr)}</span></span>`;
+                    }
+                },
+                {
+                    title: "Location",
+                    field: "location",
+                    minWidth: 100,
+                    headerSort: false,
+                    formatter: cell => cell.getValue()
+                        ? `<span class="nf-mono small">${escapeHtml(cell.getValue())}</span>`
+                        : `<span class="not-provided">—</span>`
+                },
+                {
+                    title: "Actions",
+                    field: "inventoryItemId",
+                    minWidth: 150,
+                    hozAlign: "center",
+                    headerHozAlign: "center",
+                    headerSort: false,
+                    formatter: cell => {
+                        const id = encodeURIComponent(cell.getValue());
+                        return `
+                            <div class="d-flex align-items-center justify-content-center gap-1">
+                                <a href="${detailsUrl}/${id}" class="action-btn btn-view" title="Details"><i class="bi bi-eye"></i></a>
+                                <a href="${editUrl}/${id}" class="action-btn btn-clear" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a href="${adjustUrl}?itemId=${id}" class="action-btn btn-assign" title="Adjust Stock"><i class="bi bi-sliders"></i></a>
+                            </div>`;
+                    }
+                }
+            ]
+        });
+
+        function applySearch() {
+            currentSearch = searchInput.value.trim();
+            table.setPage(1);
+        }
+
+        searchButton.addEventListener("click", applySearch);
+        categorySelect.addEventListener("change", () => table.setPage(1));
+        searchInput.addEventListener("input", () => {
+            clearTimeout(timer);
+            timer = setTimeout(applySearch, 350);
+        });
+        clearButton.addEventListener("click", () => {
+            searchInput.value = "";
+            categorySelect.value = "";
+            currentSearch = "";
+            activeFilter = "";
+            chips.querySelectorAll(".nf-chip").forEach(c => c.classList.remove("active"));
+            chips.querySelector('[data-filter=""]').classList.add("active");
+            table.clearSort();
+            table.setPage(1);
+        });
+        chips.addEventListener("click", e => {
+            const chip = e.target.closest(".nf-chip");
+            if (!chip) return;
+            chips.querySelectorAll(".nf-chip").forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
+            activeFilter = chip.dataset.filter ?? "";
+            table.setPage(1);
+        });
+    });
+</script>

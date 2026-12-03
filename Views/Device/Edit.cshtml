@@ -44,12 +44,8 @@
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-person"></i></span>
                             <select asp-for="CustomerId"
-                                    class="form-select"
-                                    asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(
-                                        ViewBag.Customers,
-                                        "CustomerId",
-                                        "FullName",
-                                        Model.CustomerId))">
+                                    asp-items="ViewBag.CustomerId"
+                                    class="form-select">
                                 <option value="">-- Select Customer --</option>
                             </select>
                         </div>

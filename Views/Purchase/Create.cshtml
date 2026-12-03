@@ -1,0 +1,189 @@
+@model NEXFIX.ViewModels.PurchaseCreateViewModel
+@using System.Text.Json
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "New Purchase Order";
+    var costMapJson = JsonSerializer.Serialize(ViewBag.ItemCostMap ?? new Dictionary<int, decimal>());
+}
+
+<div class="nf-entry-wrap" style="max-width: 1020px;">
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Create Purchase Order</h1>
+            <p class="nf-page-sub">Receive spare parts from a supplier, update item stock, and log purchase ledger entries.</p>
+        </div>
+
+        <a asp-controller="Purchase" asp-action="Index" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Purchases
+        </a>
+    </div>
+
+    <div class="nf-entry-card">
+        <div class="nf-entry-header">
+            <div>
+                <h5>Purchase Header &amp; Line Items</h5>
+                <p>Select supplier and add each purchased inventory item below.</p>
+            </div>
+            <div class="nf-entry-icon"><i class="bi bi-cart-plus"></i></div>
+        </div>
+
+        <form asp-controller="Purchase" asp-action="Create" method="post" id="purchaseForm">
+            @Html.AntiForgeryToken()
+
+            <div class="nf-entry-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-5">
+                        <label asp-for="SupplierId" class="form-label">Supplier <span class="text-danger">*</span></label>
+                        <select asp-for="SupplierId" asp-items="Model.Suppliers" class="form-select">
+                            <option value="">Select active supplier...</option>
+                        </select>
+                        <span asp-validation-for="SupplierId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="InvoiceNumber" class="form-label">Supplier Invoice #</label>
+                        <input asp-for="InvoiceNumber" class="form-control nf-mono" maxlength="80" placeholder="Optional bill ref" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="PurchaseDate" class="form-label">Date</label>
+                        <input asp-for="PurchaseDate" type="date" class="form-control nf-mono" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="PaymentStatus" class="form-label">Payment</label>
+                        <select asp-for="PaymentStatus" class="form-select">
+                            <option value="Paid">Paid</option>
+                            <option value="Partial">Partial</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="nf-entry-section-title mb-0"><i class="bi bi-list-ul"></i> Purchase Items</div>
+                    <button type="button" class="btn btn-clear btn-sm" id="addPoLineBtn">
+                        <i class="bi bi-plus-lg me-1"></i> Add Item Row
+                    </button>
+                </div>
+
+                <div class="table-responsive mb-3">
+                    <table class="table mb-0" id="poLinesTable">
+                        <thead>
+                            <tr>
+                                <th style="width:44%;">Inventory Item</th>
+                                <th style="width:16%;">Qty</th>
+                                <th style="width:18%;">Unit Cost (৳)</th>
+                                <th style="width:16%;">Line Total</th>
+                                <th style="width:6%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="poLinesBody">
+                            <tr>
+                                <td>
+                                    <select name="Items[0].InventoryItemId" class="form-select po-item-select" required>
+                                        <option value="">Select item...</option>
+                                        @foreach (var it in Model.InventoryItems)
+                                        {
+                                            <option value="@it.Value">@it.Text</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td><input name="Items[0].Quantity" type="number" step="0.01" min="0.01" value="1" class="form-control nf-mono po-qty" required /></td>
+                                <td><input name="Items[0].UnitCost" type="number" step="0.01" min="0" value="0" class="form-control nf-mono po-cost" required /></td>
+                                <td class="nf-mono fw-semibold po-line-total">৳0.00</td>
+                                <td class="text-end"><button type="button" class="action-btn btn-clear po-remove-row" title="Remove row"><i class="bi bi-trash"></i></button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-end mb-3">
+                    <div class="p-2 px-3 rounded-3 d-flex align-items-center gap-3" style="background: var(--nf-surface-2); border: 1px solid var(--nf-border);">
+                        <span class="small fw-semibold" style="color: var(--nf-muted);">PURCHASE TOTAL</span>
+                        <span class="nf-mono fw-bold fs-5 nf-val-emerald" id="poGrandTotal">৳0.00</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label asp-for="Notes" class="form-label">Notes (Optional)</label>
+                    <textarea asp-for="Notes" class="form-control" rows="2" maxlength="500"></textarea>
+                </div>
+            </div>
+
+            <div class="nf-entry-footer">
+                <a asp-controller="Purchase" asp-action="Index" class="btn btn-clear">Cancel</a>
+                <button type="submit" class="nf-cta-btn"><i class="bi bi-check-circle"></i> Record Purchase &amp; Add Stock</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const costMap = @Html.Raw(costMapJson);
+        const body = document.getElementById("poLinesBody");
+        const addBtn = document.getElementById("addPoLineBtn");
+        const grandTotalEl = document.getElementById("poGrandTotal");
+        const templateOptions = body.querySelector(".po-item-select").innerHTML;
+
+        function recalc() {
+            let grand = 0;
+            body.querySelectorAll("tr").forEach((tr, idx) => {
+                tr.querySelector(".po-item-select").name = `Items[${idx}].InventoryItemId`;
+                const qtyInput = tr.querySelector(".po-qty");
+                const costInput = tr.querySelector(".po-cost");
+                qtyInput.name = `Items[${idx}].Quantity`;
+                costInput.name = `Items[${idx}].UnitCost`;
+
+                const lineTotal = (Number(qtyInput.value) || 0) * (Number(costInput.value) || 0);
+                grand += lineTotal;
+                tr.querySelector(".po-line-total").textContent = "৳" + lineTotal.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            });
+            grandTotalEl.textContent = "৳" + grand.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        body.addEventListener("change", e => {
+            if (e.target.classList.contains("po-item-select")) {
+                const tr = e.target.closest("tr");
+                const id = e.target.value;
+                if (id && costMap[id] !== undefined) {
+                    tr.querySelector(".po-cost").value = Number(costMap[id]).toFixed(2);
+                }
+                recalc();
+            }
+        });
+
+        body.addEventListener("input", e => {
+            if (e.target.classList.contains("po-qty") || e.target.classList.contains("po-cost")) recalc();
+        });
+
+        body.addEventListener("click", e => {
+            const btn = e.target.closest(".po-remove-row");
+            if (!btn || body.querySelectorAll("tr").length <= 1) return;
+            btn.closest("tr").remove();
+            recalc();
+        });
+
+        addBtn.addEventListener("click", () => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><select class="form-select po-item-select" required>${templateOptions}</select></td>
+                <td><input type="number" step="0.01" min="0.01" value="1" class="form-control nf-mono po-qty" required /></td>
+                <td><input type="number" step="0.01" min="0" value="0" class="form-control nf-mono po-cost" required /></td>
+                <td class="nf-mono fw-semibold po-line-total">৳0.00</td>
+                <td class="text-end"><button type="button" class="action-btn btn-clear po-remove-row"><i class="bi bi-trash"></i></button></td>`;
+            body.appendChild(tr);
+            recalc();
+        });
+
+        recalc();
+    });
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

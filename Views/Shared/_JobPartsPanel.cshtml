@@ -1,0 +1,112 @@
+@model NEXFIX.ViewModels.JobPartsPanelViewModel
+
+@{
+    var partsList = Model.Parts.ToList();
+    decimal partsSubtotal = partsList.Sum(p => p.LineTotal);
+}
+
+<div class="nf-detail-card mb-3">
+    <div class="nf-detail-card-head">
+        <h6><i class="bi bi-cpu"></i> Spare Parts Used</h6>
+        <span class="nf-mono fw-semibold" style="color: var(--nf-text);">
+            @partsList.Count part(s) · Total ৳@partsSubtotal.ToString("N2")
+        </span>
+    </div>
+    <div class="nf-detail-card-body">
+        @if (Model.CanModifyParts)
+        {
+            @if (Model.AvailableParts.Count > 0)
+            {
+                <form asp-controller="@Model.ControllerName" asp-action="AddPart" method="post" class="row g-2 align-items-end mb-3 pb-3" style="border-bottom: 1px solid var(--nf-divider);">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="repairJobId" value="@Model.RepairJobId" />
+
+                    <div class="col-md-5">
+                        <label class="form-label mb-1">Issue Spare Part from Inventory</label>
+                        <select name="inventoryItemId" asp-items="Model.AvailableParts" class="form-select" required>
+                            <option value="">Select in-stock part...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-sm-4">
+                        <label class="form-label mb-1">Qty</label>
+                        <input name="quantityUsed" type="number" step="0.01" min="0.01" value="1" class="form-control nf-mono" required />
+                    </div>
+                    <div class="col-md-3 col-sm-8">
+                        <label class="form-label mb-1">Notes</label>
+                        <input name="notes" class="form-control" maxlength="300" placeholder="Optional note" />
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="nf-cta-btn justify-content-center">
+                            <i class="bi bi-plus-lg"></i> Issue Part
+                        </button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="nf-callout mb-3">
+                    <i class="bi bi-info-circle"></i>
+                    <div>No in-stock inventory items available to issue. Add items or record a Purchase Order first.</div>
+                </div>
+            }
+        }
+
+        @if (partsList.Count == 0)
+        {
+            <div class="text-center py-3 small" style="color: var(--nf-muted);">
+                No spare parts have been issued to this repair job yet.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Part</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th>Line Total</th>
+                            @if (Model.CanModifyParts)
+                            {
+                                <th class="text-end">Action</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var part in partsList)
+                        {
+                            <tr>
+                                <td class="nf-mono">@(part.InventoryItem?.SKU ?? "—")</td>
+                                <td>
+                                    <div class="fw-semibold" style="color: var(--nf-text);">@(part.InventoryItem?.ItemName ?? "Unknown Part")</div>
+                                    @if (!string.IsNullOrWhiteSpace(part.Notes))
+                                    {
+                                        <div class="small" style="color: var(--nf-muted); font-size: 11px;">@part.Notes</div>
+                                    }
+                                </td>
+                                <td class="nf-mono">@part.QuantityUsed.ToString("N2") @(part.InventoryItem?.Unit?.Abbreviation ?? "")</td>
+                                <td class="nf-mono">৳@part.UnitSellingPrice.ToString("N2")</td>
+                                <td class="nf-mono fw-semibold">৳@part.LineTotal.ToString("N2")</td>
+                                @if (Model.CanModifyParts)
+                                {
+                                    <td class="text-end">
+                                        <form asp-controller="@Model.ControllerName" asp-action="RemovePart" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="repairJobPartId" value="@part.RepairJobPartId" />
+                                            <input type="hidden" name="repairJobId" value="@Model.RepairJobId" />
+                                            <button type="submit" class="action-btn btn-clear" title="Return part to stock">
+                                                <i class="bi bi-arrow-counterclockwise me-1"></i>Return
+                                            </button>
+                                        </form>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,117 @@
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Stock Adjustments";
+}
+
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet" />
+
+<div class="container-fluid px-0">
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Stock Adjustments</h1>
+            <p class="nf-page-sub">Audit corrections, damaged items, shrinkage, and manual inventory reconciliations.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a asp-controller="Inventory" asp-action="Index" class="btn btn-clear">
+                <i class="bi bi-arrow-left me-1"></i> Inventory
+            </a>
+            <a asp-controller="Inventory" asp-action="CreateAdjustment" class="nf-cta-btn">
+                <i class="bi bi-plus-lg"></i> New Adjustment
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="nf-workspace-card">
+        <div class="nf-workspace-toolbar">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="adjSearch" class="form-control search-input" placeholder="Search SKU, item, reason..." />
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-search" id="searchButton">Search</button>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-clear" id="clearButton">Reset</button>
+                </div>
+                <div class="col ms-auto text-md-end">
+                    <span class="small" id="recordCount" style="color: var(--nf-muted);">Loading adjustments...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nf-workspace-body">
+            <div class="table-responsive">
+                <div id="adjustmentsTable"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const dataUrl = '@Url.Action("Adjustments", "Inventory")';
+        const itemDetailsUrl = '@Url.Action("ItemDetails", "Inventory")';
+        const searchInput = document.getElementById("adjSearch");
+        const recordCount = document.getElementById("recordCount");
+        let currentSearch = "";
+        let timer = null;
+
+        function escapeHtml(val) {
+            return String(val ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        const table = new Tabulator("#adjustmentsTable", {
+            ajaxURL: dataUrl,
+            ajaxConfig: "GET",
+            pagination: true,
+            paginationMode: "remote",
+            paginationSize: 20,
+            layout: "fitColumns",
+            responsiveLayout: "collapse",
+            placeholder: `<div class="empty-state"><h5>No Adjustments Recorded</h5><p>Use New Adjustment to reconcile stock levels.</p></div>`,
+            ajaxURLGenerator: (url, config, params) => {
+                const q = new URLSearchParams({ data: "true", page: params.page ?? 1, size: params.size ?? 20 });
+                if (currentSearch) q.set("search", currentSearch);
+                return `${url}?${q.toString()}`;
+            },
+            ajaxResponse: (url, params, res) => {
+                recordCount.innerHTML = `<strong>${Number(res.totalRecords ?? 0).toLocaleString()}</strong> records`;
+                return res;
+            },
+            columns: [
+                { title: "SKU", field: "sku", minWidth: 110, formatter: c => `<a href="${itemDetailsUrl}/${c.getRow().getData().inventoryItemId}" class="job-number-link">${escapeHtml(c.getValue())}</a>` },
+                { title: "Item", field: "itemName", minWidth: 180, formatter: c => `<span class="fw-semibold" style="color:var(--nf-text);">${escapeHtml(c.getValue())}</span>` },
+                {
+                    title: "Adjustment",
+                    field: "adjustmentType",
+                    minWidth: 135,
+                    formatter: c => {
+                        const row = c.getRow().getData();
+                        const inc = row.adjustmentType === "Increase";
+                        return `<span class="nf-pill ${inc ? "nf-pill-completed" : "nf-pill-cancelled"}">${inc ? "+" : "-"}${Number(row.quantity || 0).toFixed(2)} (${escapeHtml(row.adjustmentType)})</span>`;
+                    }
+                },
+                { title: "Reason", field: "reason", minWidth: 170 },
+                { title: "By", field: "adjustedBy", minWidth: 130 },
+                { title: "Date", field: "adjustedAt", minWidth: 150, formatter: c => new Date(c.getValue()).toLocaleString() }
+            ]
+        });
+
+        document.getElementById("searchButton").addEventListener("click", () => { currentSearch = searchInput.value.trim(); table.setPage(1); });
+        searchInput.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { currentSearch = searchInput.value.trim(); table.setPage(1); }, 350); });
+        document.getElementById("clearButton").addEventListener("click", () => { searchInput.value = ""; currentSearch = ""; table.setPage(1); });
+    });
+</script>

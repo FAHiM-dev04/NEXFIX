@@ -1,0 +1,132 @@
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Stock Transactions Ledger";
+}
+
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet" />
+
+<div class="container-fluid px-0">
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Stock Transactions Ledger</h1>
+            <p class="nf-page-sub">Complete immutable audit trail of every stock movement across purchases, repairs, adjustments, and returns.</p>
+        </div>
+
+        <a asp-controller="Inventory" asp-action="Index" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Inventory
+        </a>
+    </div>
+
+    <div class="nf-filter-chips" id="txnFilterChips">
+        <button type="button" class="nf-chip active" data-type="">All Movements</button>
+        <button type="button" class="nf-chip" data-type="Purchase">Purchases</button>
+        <button type="button" class="nf-chip" data-type="RepairUsage">Repair Usage</button>
+        <button type="button" class="nf-chip" data-type="RepairReversal">Repair Reversal</button>
+        <button type="button" class="nf-chip" data-type="Adjustment">Adjustments</button>
+        <button type="button" class="nf-chip" data-type="SupplierReturn">Supplier Returns</button>
+    </div>
+
+    <div class="nf-workspace-card">
+        <div class="nf-workspace-toolbar">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="txnSearch" class="form-control search-input" placeholder="Search SKU, item, PO/Job reference, notes..." />
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-search" id="searchButton">Search</button>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-clear" id="clearButton">Reset</button>
+                </div>
+                <div class="col ms-auto text-md-end">
+                    <span class="small" id="recordCount" style="color: var(--nf-muted);">Loading transactions...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nf-workspace-body">
+            <div class="table-responsive">
+                <div id="transactionsTable"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const dataUrl = '@Url.Action("Transactions", "Inventory")';
+        const itemDetailsUrl = '@Url.Action("ItemDetails", "Inventory")';
+        const searchInput = document.getElementById("txnSearch");
+        const chips = document.getElementById("txnFilterChips");
+        const recordCount = document.getElementById("recordCount");
+        let currentSearch = "";
+        let activeType = "";
+        let timer = null;
+
+        function escapeHtml(val) {
+            return String(val ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        const table = new Tabulator("#transactionsTable", {
+            ajaxURL: dataUrl,
+            ajaxConfig: "GET",
+            pagination: true,
+            paginationMode: "remote",
+            paginationSize: 25,
+            layout: "fitColumns",
+            responsiveLayout: "collapse",
+            placeholder: `<div class="empty-state"><h5>No Stock Movements Yet</h5><p>All inventory receipts and usages appear here automatically.</p></div>`,
+            ajaxURLGenerator: (url, config, params) => {
+                const q = new URLSearchParams({ data: "true", page: params.page ?? 1, size: params.size ?? 25 });
+                if (currentSearch) q.set("search", currentSearch);
+                if (activeType) q.set("typeFilter", activeType);
+                return `${url}?${q.toString()}`;
+            },
+            ajaxResponse: (url, params, res) => {
+                recordCount.innerHTML = `<strong>${Number(res.totalRecords ?? 0).toLocaleString()}</strong> movements`;
+                return res;
+            },
+            columns: [
+                { title: "SKU", field: "sku", minWidth: 110, formatter: c => `<a href="${itemDetailsUrl}/${c.getRow().getData().inventoryItemId}" class="job-number-link">${escapeHtml(c.getValue())}</a>` },
+                { title: "Item", field: "itemName", minWidth: 170, formatter: c => `<span class="fw-semibold" style="color:var(--nf-text);">${escapeHtml(c.getValue())}</span>` },
+                { title: "Type", field: "transactionType", minWidth: 125, formatter: c => `<span class="nf-pill nf-pill-neutral">${escapeHtml(c.getValue())}</span>` },
+                {
+                    title: "Delta",
+                    field: "quantityChange",
+                    minWidth: 100,
+                    formatter: c => {
+                        const v = Number(c.getValue() || 0);
+                        return `<span class="nf-mono fw-semibold ${v >= 0 ? "nf-val-emerald" : ""}" style="${v < 0 ? "color:#F87171;" : ""}">${v >= 0 ? "+" : ""}${v.toFixed(2)}</span>`;
+                    }
+                },
+                { title: "Balance", field: "balanceAfter", minWidth: 95, formatter: c => `<span class="nf-mono">${Number(c.getValue() || 0).toFixed(2)}</span>` },
+                { title: "Reference", field: "referenceNumber", minWidth: 130, formatter: c => `<span class="nf-mono small">${escapeHtml(c.getValue() || "—")}</span>` },
+                { title: "By", field: "performedBy", minWidth: 120 },
+                { title: "Date", field: "transactionDate", minWidth: 150, formatter: c => new Date(c.getValue()).toLocaleString() }
+            ]
+        });
+
+        document.getElementById("searchButton").addEventListener("click", () => { currentSearch = searchInput.value.trim(); table.setPage(1); });
+        searchInput.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { currentSearch = searchInput.value.trim(); table.setPage(1); }, 350); });
+        document.getElementById("clearButton").addEventListener("click", () => {
+            searchInput.value = "";
+            currentSearch = "";
+            activeType = "";
+            chips.querySelectorAll(".nf-chip").forEach(c => c.classList.remove("active"));
+            chips.querySelector('[data-type=""]').classList.add("active");
+            table.setPage(1);
+        });
+        chips.addEventListener("click", e => {
+            const chip = e.target.closest(".nf-chip");
+            if (!chip) return;
+            chips.querySelectorAll(".nf-chip").forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
+            activeType = chip.dataset.type ?? "";
+            table.setPage(1);
+        });
+    });
+</script>

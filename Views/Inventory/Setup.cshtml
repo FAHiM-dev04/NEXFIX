@@ -1,0 +1,173 @@
+@model NEXFIX.ViewModels.InventorySetupViewModel
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Categories & Units";
+}
+
+<div class="container-fluid px-0">
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Categories &amp; Units</h1>
+            <p class="nf-page-sub">Manage inventory part categories and measurement units.</p>
+        </div>
+
+        <a asp-controller="Inventory" asp-action="Index" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Back to Inventory
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-3">
+        <!-- CATEGORIES -->
+        <div class="col-lg-6">
+            <div class="nf-entry-card h-100">
+                <div class="nf-entry-header">
+                    <div>
+                        <h5>Inventory Categories</h5>
+                        <p>Group spare parts cleanly (e.g., Screens, Batteries, ICs).</p>
+                    </div>
+                    <div class="nf-entry-icon"><i class="bi bi-tags"></i></div>
+                </div>
+
+                <div class="nf-entry-body">
+                    <form asp-controller="Inventory" asp-action="CreateCategory" method="post" class="row g-2 mb-3">
+                        @Html.AntiForgeryToken()
+                        <div class="col-sm-5">
+                            <input name="name" class="form-control" maxlength="100" placeholder="Category name" required />
+                        </div>
+                        <div class="col-sm-5">
+                            <input name="description" class="form-control" maxlength="300" placeholder="Short description (optional)" />
+                        </div>
+                        <div class="col-sm-2 d-grid">
+                            <button type="submit" class="nf-cta-btn justify-content-center">Add</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Items</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold" style="color: var(--nf-text);">@cat.Name</div>
+                                            @if (!string.IsNullOrWhiteSpace(cat.Description))
+                                            {
+                                                <div class="small" style="color: var(--nf-muted); font-size: 11px;">@cat.Description</div>
+                                            }
+                                        </td>
+                                        <td class="nf-mono">@cat.Items.Count</td>
+                                        <td>
+                                            <span class="nf-pill @(cat.IsActive ? "nf-pill-completed" : "nf-pill-neutral")">
+                                                @(cat.IsActive ? "Active" : "Inactive")
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <form asp-controller="Inventory" asp-action="ToggleCategory" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@cat.InventoryCategoryId" />
+                                                <button type="submit" class="action-btn btn-clear">
+                                                    @(cat.IsActive ? "Disable" : "Enable")
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- UNITS -->
+        <div class="col-lg-6">
+            <div class="nf-entry-card h-100">
+                <div class="nf-entry-header">
+                    <div>
+                        <h5>Inventory Units</h5>
+                        <p>Standard quantity units for stock counts and billing.</p>
+                    </div>
+                    <div class="nf-entry-icon"><i class="bi bi-rulers"></i></div>
+                </div>
+
+                <div class="nf-entry-body">
+                    <form asp-controller="Inventory" asp-action="CreateUnit" method="post" class="row g-2 mb-3">
+                        @Html.AntiForgeryToken()
+                        <div class="col-sm-5">
+                            <input name="name" class="form-control" maxlength="50" placeholder="Unit name (e.g. Piece)" required />
+                        </div>
+                        <div class="col-sm-5">
+                            <input name="abbreviation" class="form-control nf-mono" maxlength="15" placeholder="Short (e.g. pcs)" required />
+                        </div>
+                        <div class="col-sm-2 d-grid">
+                            <button type="submit" class="nf-cta-btn justify-content-center">Add</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Unit</th>
+                                    <th>Abbr</th>
+                                    <th>Items</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var unit in Model.Units)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold" style="color: var(--nf-text);">@unit.Name</td>
+                                        <td class="nf-mono">@unit.Abbreviation</td>
+                                        <td class="nf-mono">@unit.Items.Count</td>
+                                        <td>
+                                            <span class="nf-pill @(unit.IsActive ? "nf-pill-completed" : "nf-pill-neutral")">
+                                                @(unit.IsActive ? "Active" : "Inactive")
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <form asp-controller="Inventory" asp-action="ToggleUnit" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@unit.InventoryUnitId" />
+                                                <button type="submit" class="action-btn btn-clear">
+                                                    @(unit.IsActive ? "Disable" : "Enable")
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

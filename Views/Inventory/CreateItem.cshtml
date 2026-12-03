@@ -1,0 +1,127 @@
+@model NEXFIX.ViewModels.InventoryItemFormViewModel
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Add Inventory Item";
+}
+
+<div class="nf-entry-wrap">
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Add Inventory Item</h1>
+            <p class="nf-page-sub">Register a new spare part, consumable, or hardware component in inventory.</p>
+        </div>
+
+        <a asp-controller="Inventory" asp-action="Index" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Inventory List
+        </a>
+    </div>
+
+    <div class="nf-entry-card">
+        <div class="nf-entry-header">
+            <div>
+                <h5>Part Specifications &amp; Pricing</h5>
+                <p>Enter SKU, category, measurement unit, cost/selling rates, and optional opening stock.</p>
+            </div>
+            <div class="nf-entry-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+        </div>
+
+        <form asp-controller="Inventory" asp-action="CreateItem" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="nf-entry-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="SKU" class="form-label">SKU Code <span class="text-danger">*</span></label>
+                        <input asp-for="SKU" class="form-control nf-mono text-uppercase" maxlength="60" placeholder="e.g. LCD-IP13P-ORG" />
+                        <span asp-validation-for="SKU" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label asp-for="ItemName" class="form-label">Item Name <span class="text-danger">*</span></label>
+                        <input asp-for="ItemName" class="form-control" maxlength="150" placeholder="e.g. iPhone 13 Pro OLED Display Assembly" />
+                        <span asp-validation-for="ItemName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="InventoryCategoryId" class="form-label">Category <span class="text-danger">*</span></label>
+                        <select asp-for="InventoryCategoryId" asp-items="Model.Categories" class="form-select">
+                            <option value="">Select category...</option>
+                        </select>
+                        <span asp-validation-for="InventoryCategoryId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="InventoryUnitId" class="form-label">Unit of Measure <span class="text-danger">*</span></label>
+                        <select asp-for="InventoryUnitId" asp-items="Model.Units" class="form-select">
+                            <option value="">Select unit...</option>
+                        </select>
+                        <span asp-validation-for="InventoryUnitId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Brand" class="form-label">Brand / Manufacturer</label>
+                        <input asp-for="Brand" class="form-control" maxlength="100" placeholder="e.g. Apple OEM / Samsung" />
+                    </div>
+
+                    <div class="col-md-5">
+                        <label asp-for="ModelCompatibility" class="form-label">Model Compatibility</label>
+                        <input asp-for="ModelCompatibility" class="form-control" maxlength="200" placeholder="e.g. A2483, A2638" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="Location" class="form-label">Shelf / Bin</label>
+                        <input asp-for="Location" class="form-control nf-mono" maxlength="100" placeholder="e.g. RACK-B2" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="CostPrice" class="form-label">Cost Price (BDT)</label>
+                        <div class="input-group">
+                            <span class="input-group-text fw-bold">৳</span>
+                            <input asp-for="CostPrice" type="number" step="0.01" min="0" class="form-control nf-mono" />
+                        </div>
+                        <span asp-validation-for="CostPrice" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="SellingPrice" class="form-label">Selling Price (BDT)</label>
+                        <div class="input-group">
+                            <span class="input-group-text fw-bold">৳</span>
+                            <input asp-for="SellingPrice" type="number" step="0.01" min="0" class="form-control nf-mono" />
+                        </div>
+                        <span asp-validation-for="SellingPrice" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="InitialStock" class="form-label">Opening Stock</label>
+                        <input asp-for="InitialStock" type="number" step="0.01" min="0" class="form-control nf-mono" />
+                        <span asp-validation-for="InitialStock" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="ReorderLevel" class="form-label">Reorder Alert Level</label>
+                        <input asp-for="ReorderLevel" type="number" step="0.01" min="0" class="form-control nf-mono" />
+                        <span asp-validation-for="ReorderLevel" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nf-entry-footer">
+                <a asp-controller="Inventory" asp-action="Index" class="btn btn-clear">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </a>
+                <button type="submit" class="nf-cta-btn">
+                    <i class="bi bi-check-circle"></i> Save Item
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,9 +1,11 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NEXFIX.Data;
 using NEXFIX.Models;
+using NEXFIX.Services;
 using NEXFIX.ViewModels;
 using System.Security.Claims;
 using System.Text.Json;
@@ -14,12 +16,16 @@ namespace NEXFIX.Controllers
     public class TechnicianController : Controller
     {
         private readonly ApplicationDbContext _db;
+        private readonly IInventoryService _inventory;
 
         private static readonly int[] AllowedPageSizes = { 10, 20, 50, 100 };
 
-        public TechnicianController(ApplicationDbContext db)
+        public TechnicianController(
+            ApplicationDbContext db,
+            IInventoryService inventory)
         {
             _db = db;
+            _inventory = inventory;
         }
 
         // =========================================================
@@ -316,7 +322,73 @@ namespace NEXFIX.Controllers
             if (job == null)
                 return NotFound();
 
+            ViewBag.JobParts = await _db.RepairJobParts
+                .AsNoTracking()
+                .Where(p => p.RepairJobId == job.RepairJobId && p.CompanyId == companyId)
+                .Include(p => p.InventoryItem)
+                    .ThenInclude(i => i!.Unit)
+                .OrderByDescending(p => p.AddedAt)
+                .ToListAsync();
+
+            ViewBag.AvailableParts = await _db.InventoryItems
+                .AsNoTracking()
+                .Where(i => i.CompanyId == companyId && i.IsActive && i.QuantityOnHand > 0)
+                .OrderBy(i => i.ItemName)
+                .Select(i => new SelectListItem
+                {
+                    Value = i.InventoryItemId.ToString(),
+                    Text = $"{i.ItemName} ({i.SKU}) · Stock: {i.QuantityOnHand:N2}"
+                })
+                .ToListAsync();
+
             return View(job);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddPart(
+            int repairJobId,
+            int inventoryItemId,
+            decimal quantityUsed,
+            string? notes)
+        {
+            if (!TryGetCurrentUser(out int companyId, out int technicianId))
+                return Forbid();
+
+            var result = await _inventory.AddRepairJobPartAsync(
+                companyId,
+                technicianId,
+                isTechnicianOnly: true,
+                repairJobId,
+                inventoryItemId,
+                quantityUsed,
+                notes);
+
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                ? "Spare part added to job and stock updated."
+                : result.ErrorMessage;
+
+            return RedirectToAction(nameof(Details), new { id = repairJobId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemovePart(int repairJobPartId, int repairJobId)
+        {
+            if (!TryGetCurrentUser(out int companyId, out int technicianId))
+                return Forbid();
+
+            var result = await _inventory.RemoveRepairJobPartAsync(
+                companyId,
+                technicianId,
+                isTechnicianOnly: true,
+                repairJobPartId);
+
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                ? "Part returned to stock."
+                : result.ErrorMessage;
+
+            return RedirectToAction(nameof(Details), new { id = repairJobId });
         }
 
         // =========================================================

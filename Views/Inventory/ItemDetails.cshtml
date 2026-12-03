@@ -1,0 +1,163 @@
+@model NEXFIX.Models.InventoryItem
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = $"Item · {Model.SKU}";
+    var txns = ViewBag.RecentTransactions as List<NEXFIX.Models.StockTransaction> ?? new List<NEXFIX.Models.StockTransaction>();
+    var unitAbbr = Model.Unit?.Abbreviation ?? "pcs";
+    var stockPill = Model.QuantityOnHand <= 0 ? "nf-pill-cancelled" : (Model.QuantityOnHand <= Model.ReorderLevel ? "nf-pill-pending" : "nf-pill-completed");
+    var stockStatusText = Model.QuantityOnHand <= 0 ? "Out of Stock" : (Model.QuantityOnHand <= Model.ReorderLevel ? "Low Stock" : "In Stock");
+}
+
+<div class="nf-detail-wrap">
+
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Spare Part Details</h1>
+            <p class="nf-page-sub">Stock balance, reorder threshold, pricing, and latest warehouse ledger.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a asp-controller="Inventory" asp-action="CreateAdjustment" asp-route-itemId="@Model.InventoryItemId" class="btn btn-clear">
+                <i class="bi bi-sliders me-1"></i> Adjust Stock
+            </a>
+            <a asp-controller="Inventory" asp-action="EditItem" asp-route-id="@Model.InventoryItemId" class="nf-cta-btn">
+                <i class="bi bi-pencil"></i> Edit Item
+            </a>
+        </div>
+    </div>
+
+    <!-- HERO BANNER -->
+    <div class="nf-hero-banner">
+        <div class="d-flex align-items-center gap-3">
+            <div class="nf-hero-avatar">
+                <i class="bi bi-cpu"></i>
+            </div>
+            <div>
+                <div class="nf-hero-eyebrow nf-mono">SKU · @Model.SKU</div>
+                <h2 class="nf-hero-title">@Model.ItemName</h2>
+                <div class="nf-hero-sub">
+                    <span>@(Model.Category?.Name ?? "Uncategorized")</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.Brand))
+                    {
+                        <span> · @Model.Brand</span>
+                    }
+                    <span> · Unit: @unitAbbr</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="nf-pill @stockPill"><span class="nf-pill-dot"></span>@stockStatusText</span>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-3 col-sm-6">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #6366F1;">
+                <div class="nf-kpi-header"><span class="nf-kpi-label">On Hand</span><span class="nf-kpi-badge indigo">Stock</span></div>
+                <div class="nf-kpi-value nf-mono">@Model.QuantityOnHand.ToString("N2") <span class="fs-6 fw-normal">@unitAbbr</span></div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #F59E0B;">
+                <div class="nf-kpi-header"><span class="nf-kpi-label">Reorder Level</span><span class="nf-kpi-badge amber">Alert</span></div>
+                <div class="nf-kpi-value nf-mono nf-val-amber">@Model.ReorderLevel.ToString("N2") <span class="fs-6 fw-normal">@unitAbbr</span></div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #06B6D4;">
+                <div class="nf-kpi-header"><span class="nf-kpi-label">Cost Price</span><span class="nf-kpi-badge indigo">Unit</span></div>
+                <div class="nf-kpi-value nf-mono">৳@Model.CostPrice.ToString("N2")</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #10B981;">
+                <div class="nf-kpi-header"><span class="nf-kpi-label">Selling Price</span><span class="nf-kpi-badge emerald">Retail</span></div>
+                <div class="nf-kpi-value nf-mono nf-val-emerald">৳@Model.SellingPrice.ToString("N2")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-5">
+            <div class="nf-detail-card h-100">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-info-circle"></i> Specification Summary</h6>
+                </div>
+                <div class="nf-detail-card-body">
+                    <div class="nf-kv-grid">
+                        <div class="nf-kv-item"><div class="nf-kv-label">SKU</div><div class="nf-kv-value nf-mono">@Model.SKU</div></div>
+                        <div class="nf-kv-item"><div class="nf-kv-label">Status</div><div class="nf-kv-value">@(Model.IsActive ? "Active" : "Inactive")</div></div>
+                        <div class="nf-kv-item"><div class="nf-kv-label">Brand</div><div class="nf-kv-value">@(Model.Brand ?? "—")</div></div>
+                        <div class="nf-kv-item"><div class="nf-kv-label">Shelf / Bin</div><div class="nf-kv-value nf-mono">@(Model.Location ?? "—")</div></div>
+                        <div class="nf-kv-item" style="grid-column: 1 / -1;"><div class="nf-kv-label">Compatible Models</div><div class="nf-kv-value">@(Model.ModelCompatibility ?? "—")</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="nf-detail-card h-100">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-clock-history"></i> Recent Stock Transactions</h6>
+                    <a asp-controller="Inventory" asp-action="Transactions" class="small text-decoration-none">View Full Ledger</a>
+                </div>
+                <div class="nf-detail-card-body">
+                    @if (txns.Count == 0)
+                    {
+                        <div class="py-3 text-center small" style="color: var(--nf-muted);">No stock movements recorded yet.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Change</th>
+                                        <th>Balance</th>
+                                        <th>Reference</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var t in txns)
+                                    {
+                                        bool positive = t.QuantityChange >= 0;
+                                        <tr>
+                                            <td><span class="nf-pill nf-pill-neutral">@t.TransactionType</span></td>
+                                            <td class="nf-mono fw-semibold @(positive ? "nf-val-emerald" : "")" style="@(positive ? "" : "color:#F87171;")">
+                                                @(positive ? "+" : "")@t.QuantityChange.ToString("N2")
+                                            </td>
+                                            <td class="nf-mono">@t.BalanceAfter.ToString("N2")</td>
+                                            <td class="nf-mono small">@(t.ReferenceNumber ?? "—")</td>
+                                            <td class="small">@t.TransactionDate.ToLocalTime().ToString("dd MMM, hh:mm tt")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="nf-action-bar">
+        <a asp-controller="Inventory" asp-action="Index" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Back to Inventory
+        </a>
+        <a asp-controller="Purchase" asp-action="Create" class="nf-cta-btn">
+            <i class="bi bi-cart-plus"></i> Restock via Purchase
+        </a>
+    </div>
+</div>

@@ -1,0 +1,110 @@
+@model NEXFIX.Models.SupplierReturn
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = $"Return · {Model.ReturnNumber}";
+}
+
+<div class="nf-detail-wrap">
+
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Supplier Return Details</h1>
+            <p class="nf-page-sub">Dispatched return items, linked purchase order, and stock deduction value.</p>
+        </div>
+
+        <a asp-controller="Purchase" asp-action="Returns" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> All Returns
+        </a>
+    </div>
+
+    <!-- HERO BANNER -->
+    <div class="nf-hero-banner">
+        <div class="d-flex align-items-center gap-3">
+            <div class="nf-hero-avatar">
+                <i class="bi bi-arrow-return-left"></i>
+            </div>
+            <div>
+                <div class="nf-hero-eyebrow nf-mono">Supplier Return · @Model.ReturnNumber</div>
+                <h2 class="nf-hero-title">@(Model.Supplier?.SupplierName ?? "Supplier")</h2>
+                <div class="nf-hero-sub">
+                    <i class="bi bi-calendar3 me-1"></i> @Model.ReturnDate.ToLocalTime().ToString("dd MMM yyyy")
+                    @if (Model.Purchase != null)
+                    {
+                        <span> · PO: <span class="nf-mono">@Model.Purchase.PurchaseNumber</span></span>
+                    }
+                    <span> · Created by @(Model.CreatedByUser?.FullName ?? "System")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="nf-pill nf-pill-pending">
+                <span class="nf-pill-dot"></span>Supplier Return
+            </span>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="nf-callout warning mb-3">
+        <i class="bi bi-info-circle-fill"></i>
+        <div><strong>Reason:</strong> @Model.Reason</div>
+    </div>
+
+    <div class="nf-detail-card mb-3">
+        <div class="nf-detail-card-head">
+            <h6><i class="bi bi-list-ul"></i> Returned Items</h6>
+            <span class="nf-mono fw-bold fs-6 nf-val-amber">Return Value: ৳@Model.TotalAmount.ToString("N2")</span>
+        </div>
+        <div class="nf-detail-card-body">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Unit Cost</th>
+                            <th>Reason</th>
+                            <th class="text-end">Line Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="nf-mono"><a asp-controller="Inventory" asp-action="ItemDetails" asp-route-id="@item.InventoryItemId" class="job-number-link">@(item.InventoryItem?.SKU ?? "—")</a></td>
+                                <td class="fw-semibold" style="color: var(--nf-text);">@(item.InventoryItem?.ItemName ?? "Unknown")</td>
+                                <td class="nf-mono">@item.Quantity.ToString("N2") @(item.InventoryItem?.Unit?.Abbreviation ?? "")</td>
+                                <td class="nf-mono">৳@item.UnitCost.ToString("N2")</td>
+                                <td>@(item.Reason ?? "—")</td>
+                                <td class="text-end nf-mono fw-semibold">৳@item.LineTotal.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+    {
+        <div class="nf-callout mb-3"><i class="bi bi-chat-left-text"></i><div>@Model.Notes</div></div>
+    }
+
+    <div class="nf-action-bar">
+        <a asp-controller="Purchase" asp-action="Returns" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Back to Returns
+        </a>
+        <a asp-controller="Purchase" asp-action="CreateReturn" class="btn btn-clear">
+            <i class="bi bi-plus-lg me-1"></i> New Return
+        </a>
+    </div>
+</div>

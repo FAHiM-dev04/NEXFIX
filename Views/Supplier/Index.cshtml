@@ -1,0 +1,116 @@
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Suppliers";
+}
+
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet" />
+
+<div class="container-fluid px-0">
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Suppliers</h1>
+            <p class="nf-page-sub">Manage parts vendors, wholesale distributors, and procurement history.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a asp-controller="Purchase" asp-action="Index" class="btn btn-clear">
+                <i class="bi bi-cart-check me-1"></i> Purchases
+            </a>
+            <a asp-controller="Supplier" asp-action="Create" class="nf-cta-btn">
+                <i class="bi bi-plus-lg"></i> New Supplier
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="nf-workspace-card">
+        <div class="nf-workspace-toolbar">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="supplierSearch" class="form-control search-input" placeholder="Search supplier name, contact person, phone, email..." />
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-search" id="searchButton">Search</button>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-clear" id="clearButton">Reset</button>
+                </div>
+                <div class="col ms-auto text-md-end">
+                    <span class="small" id="recordCount" style="color: var(--nf-muted);">Loading suppliers...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nf-workspace-body">
+            <div class="table-responsive">
+                <div id="suppliersTable"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const dataUrl = '@Url.Action("Index", "Supplier")';
+        const detailsUrl = '@Url.Action("Details", "Supplier")';
+        const editUrl = '@Url.Action("Edit", "Supplier")';
+        const searchInput = document.getElementById("supplierSearch");
+        const recordCount = document.getElementById("recordCount");
+        let currentSearch = "";
+        let timer = null;
+
+        function escapeHtml(val) {
+            return String(val ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        const table = new Tabulator("#suppliersTable", {
+            ajaxURL: dataUrl,
+            ajaxConfig: "GET",
+            pagination: true,
+            paginationMode: "remote",
+            paginationSize: 20,
+            layout: "fitColumns",
+            responsiveLayout: "collapse",
+            placeholder: `<div class="empty-state"><h5>No Suppliers Found</h5><p>Add your parts suppliers to create purchase orders and supplier returns.</p></div>`,
+            ajaxURLGenerator: (url, config, params) => {
+                const q = new URLSearchParams({ data: "true", page: params.page ?? 1, size: params.size ?? 20 });
+                if (currentSearch) q.set("search", currentSearch);
+                return `${url}?${q.toString()}`;
+            },
+            ajaxResponse: (url, params, res) => {
+                recordCount.innerHTML = `<strong>${Number(res.totalRecords ?? 0).toLocaleString()}</strong> suppliers`;
+                return res;
+            },
+            columns: [
+                { title: "Supplier", field: "supplierName", minWidth: 185, formatter: c => `<a href="${detailsUrl}/${c.getRow().getData().supplierId}" class="fw-semibold text-decoration-none" style="color:var(--nf-text);">${escapeHtml(c.getValue())}</a>` },
+                { title: "Contact", field: "contactPerson", minWidth: 145, formatter: c => c.getValue() ? escapeHtml(c.getValue()) : `<span class="not-provided">—</span>` },
+                { title: "Phone", field: "phone", minWidth: 130, formatter: c => `<span class="nf-mono">${escapeHtml(c.getValue())}</span>` },
+                { title: "POs", field: "purchaseCount", minWidth: 80, formatter: c => `<span class="nf-mono">${c.getValue()}</span>` },
+                { title: "Total Purchased", field: "totalPurchased", minWidth: 135, formatter: c => `<span class="nf-mono payment-amount">৳${Number(c.getValue() || 0).toLocaleString("en-BD", { minimumFractionDigits: 2 })}</span>` },
+                { title: "Status", field: "isActive", minWidth: 100, formatter: c => `<span class="nf-pill ${c.getValue() ? "nf-pill-completed" : "nf-pill-neutral"}">${c.getValue() ? "Active" : "Inactive"}</span>` },
+                {
+                    title: "Actions", field: "supplierId", minWidth: 120, hozAlign: "center", headerHozAlign: "center", headerSort: false,
+                    formatter: c => {
+                        const id = encodeURIComponent(c.getValue());
+                        return `<div class="d-flex justify-content-center gap-1"><a href="${detailsUrl}/${id}" class="action-btn btn-view"><i class="bi bi-eye"></i></a><a href="${editUrl}/${id}" class="action-btn btn-clear"><i class="bi bi-pencil"></i></a></div>`;
+                    }
+                }
+            ]
+        });
+
+        document.getElementById("searchButton").addEventListener("click", () => { currentSearch = searchInput.value.trim(); table.setPage(1); });
+        searchInput.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { currentSearch = searchInput.value.trim(); table.setPage(1); }, 350); });
+        document.getElementById("clearButton").addEventListener("click", () => { searchInput.value = ""; currentSearch = ""; table.setPage(1); });
+    });
+</script>

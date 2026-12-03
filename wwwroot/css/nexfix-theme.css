@@ -1372,7 +1372,7 @@ body.nf-sidebar-expanded .nf-main-wrap {
     color: var(--nf-primary);
 }
 
-.nf-detail-card-head span {
+.nf-detail-card-head > span:not(.nf-pill):not(.fs-6):not(.fs-5) {
     font-size: 11.5px;
     color: var(--nf-muted);
 }

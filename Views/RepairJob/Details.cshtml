@@ -261,6 +261,16 @@
         </div>
     </div>
 
+    <!-- SPARE PARTS USED -->
+    <partial name="_JobPartsPanel" model='new NEXFIX.ViewModels.JobPartsPanelViewModel
+    {
+        RepairJobId = Model.RepairJobId,
+        ControllerName = "RepairJob",
+        CanModifyParts = Model.Status != "Delivered" && Model.Status != "Cancelled",
+        Parts = Model.RepairJobParts,
+        AvailableParts = ViewBag.AvailableParts as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new()
+    }' />
+
     <!-- JOB ACTIONS BAR -->
     <div class="nf-action-bar">
         <div>

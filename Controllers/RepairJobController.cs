@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NEXFIX.Data;
 using NEXFIX.Models;
+using NEXFIX.Services;
 using NEXFIX.ViewModels;
 using System.Linq.Expressions;
 using System.Security.Claims;
@@ -16,10 +17,14 @@ namespace NEXFIX.Controllers
     public class RepairJobController : Controller
     {
         private readonly ApplicationDbContext _db;
+        private readonly IInventoryService _inventory;
 
-        public RepairJobController(ApplicationDbContext db)
+        public RepairJobController(
+            ApplicationDbContext db,
+            IInventoryService inventory)
         {
             _db = db;
+            _inventory = inventory;
         }
 
         // =========================================================
@@ -587,6 +592,11 @@ namespace NEXFIX.Controllers
                 .Include(r => r.Device)
                 .Include(r => r.AssignedTechnician)
                 .Include(r => r.CreatedByUser)
+                .Include(r => r.RepairJobParts)
+                    .ThenInclude(rp => rp.InventoryItem)
+                        .ThenInclude(ii => ii!.Unit)
+                .Include(r => r.RepairJobParts)
+                    .ThenInclude(rp => rp.AddedByUser)
                 .FirstOrDefaultAsync(r =>
                     r.RepairJobId == id &&
                     r.CompanyId == companyId.Value);
@@ -599,7 +609,71 @@ namespace NEXFIX.Controllers
                 .Where(p => p.RepairJobId == repairJob.RepairJobId && p.CompanyId == companyId.Value)
                 .SumAsync(p => (decimal?)p.Amount) ?? 0m;
 
+            ViewBag.AvailableParts = await _db.InventoryItems
+                .AsNoTracking()
+                .Where(i => i.CompanyId == companyId.Value && i.IsActive && i.QuantityOnHand > 0)
+                .OrderBy(i => i.ItemName)
+                .Select(i => new SelectListItem
+                {
+                    Value = i.InventoryItemId.ToString(),
+                    Text = $"{i.ItemName} ({i.SKU}) · ৳{i.SellingPrice:N2} · Stock: {i.QuantityOnHand:N2}"
+                })
+                .ToListAsync();
+
             return View(repairJob);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddPart(
+            int repairJobId,
+            int inventoryItemId,
+            decimal quantityUsed,
+            string? notes)
+        {
+            var (companyId, userId) = await _inventory.GetAuthorizedContextAsync(
+                User, "Admin", "Manager", "Receptionist");
+
+            if (companyId == null || userId == null)
+                return Forbid();
+
+            var result = await _inventory.AddRepairJobPartAsync(
+                companyId.Value,
+                userId.Value,
+                isTechnicianOnly: false,
+                repairJobId,
+                inventoryItemId,
+                quantityUsed,
+                notes);
+
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                ? "Spare part issued to repair job and deducted from inventory."
+                : result.ErrorMessage;
+
+            return RedirectToAction(nameof(Details), new { id = repairJobId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemovePart(int repairJobPartId, int repairJobId)
+        {
+            var (companyId, userId) = await _inventory.GetAuthorizedContextAsync(
+                User, "Admin", "Manager", "Receptionist");
+
+            if (companyId == null || userId == null)
+                return Forbid();
+
+            var result = await _inventory.RemoveRepairJobPartAsync(
+                companyId.Value,
+                userId.Value,
+                isTechnicianOnly: false,
+                repairJobPartId);
+
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+                ? "Part returned to inventory and transaction reversed."
+                : result.ErrorMessage;
+
+            return RedirectToAction(nameof(Details), new { id = repairJobId });
         }
 
         // =========================================================

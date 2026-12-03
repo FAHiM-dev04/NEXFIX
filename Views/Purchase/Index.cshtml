@@ -1,0 +1,152 @@
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Purchases";
+}
+
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet" />
+
+<div class="container-fluid px-0">
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Purchase Orders</h1>
+            <p class="nf-page-sub">Receive inventory stock from suppliers and manage supplier returns.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a asp-controller="Supplier" asp-action="Index" class="btn btn-clear">
+                <i class="bi bi-building me-1"></i> Suppliers
+            </a>
+            <a asp-controller="Purchase" asp-action="Returns" class="btn btn-clear">
+                <i class="bi bi-arrow-return-left me-1"></i> Supplier Returns
+            </a>
+            <a asp-controller="Purchase" asp-action="Create" class="nf-cta-btn">
+                <i class="bi bi-plus-lg"></i> New Purchase
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #6366F1;">
+                <div class="nf-kpi-header"><span class="nf-kpi-label">Purchase Orders</span><span class="nf-kpi-badge indigo">POs</span></div>
+                <div class="nf-kpi-value nf-mono" id="kpiTotalPo">0</div>
+                <div class="nf-kpi-sub">Total stock-in orders</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #10B981;">
+                <div class="nf-kpi-header"><span class="nf-kpi-label">Total Procurement</span><span class="nf-kpi-badge emerald">Spend</span></div>
+                <div class="nf-kpi-value nf-mono nf-val-emerald" id="kpiTotalSpend">৳0.00</div>
+                <div class="nf-kpi-sub">Cumulative inventory purchases</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #F59E0B;">
+                <div class="nf-kpi-header"><span class="nf-kpi-label">Supplier Returns</span><span class="nf-kpi-badge amber">Returns</span></div>
+                <div class="nf-kpi-value nf-mono nf-val-amber" id="kpiTotalReturns">0</div>
+                <div class="nf-kpi-sub">Dispatched vendor returns</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="nf-workspace-card">
+        <div class="nf-workspace-toolbar">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="purchaseSearch" class="form-control search-input" placeholder="Search PO #, invoice #, supplier..." />
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-search" id="searchButton">Search</button>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-clear" id="clearButton">Reset</button>
+                </div>
+                <div class="col ms-auto text-md-end">
+                    <span class="small" id="recordCount" style="color: var(--nf-muted);">Loading purchases...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nf-workspace-body">
+            <div class="table-responsive">
+                <div id="purchasesTable"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const dataUrl = '@Url.Action("Index", "Purchase")';
+        const detailsUrl = '@Url.Action("Details", "Purchase")';
+        const searchInput = document.getElementById("purchaseSearch");
+        const recordCount = document.getElementById("recordCount");
+        let currentSearch = "";
+        let timer = null;
+
+        function escapeHtml(val) {
+            return String(val ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        const table = new Tabulator("#purchasesTable", {
+            ajaxURL: dataUrl,
+            ajaxConfig: "GET",
+            pagination: true,
+            paginationMode: "remote",
+            paginationSize: 20,
+            layout: "fitColumns",
+            responsiveLayout: "collapse",
+            placeholder: `<div class="empty-state"><h5>No Purchases Recorded</h5><p>Create a purchase order to receive parts into inventory.</p></div>`,
+            ajaxURLGenerator: (url, config, params) => {
+                const q = new URLSearchParams({ data: "true", page: params.page ?? 1, size: params.size ?? 20 });
+                if (currentSearch) q.set("search", currentSearch);
+                return `${url}?${q.toString()}`;
+            },
+            ajaxResponse: (url, params, res) => {
+                recordCount.innerHTML = `<strong>${Number(res.totalRecords ?? 0).toLocaleString()}</strong> orders`;
+                if (res.summary) {
+                    document.getElementById("kpiTotalPo").textContent = Number(res.summary.totalPurchases || 0).toLocaleString();
+                    document.getElementById("kpiTotalSpend").textContent = "৳" + Number(res.summary.totalSpend || 0).toLocaleString("en-BD", { minimumFractionDigits: 2 });
+                    document.getElementById("kpiTotalReturns").textContent = Number(res.summary.totalReturns || 0).toLocaleString();
+                }
+                return res;
+            },
+            columns: [
+                { title: "PO #", field: "purchaseNumber", minWidth: 145, formatter: c => `<a href="${detailsUrl}/${c.getRow().getData().purchaseId}" class="job-number-link">${escapeHtml(c.getValue())}</a>` },
+                { title: "Supplier", field: "supplierName", minWidth: 175, formatter: c => `<span class="fw-semibold" style="color:var(--nf-text);">${escapeHtml(c.getValue())}</span>` },
+                { title: "Invoice #", field: "invoiceNumber", minWidth: 120, formatter: c => c.getValue() ? `<span class="nf-mono small">${escapeHtml(c.getValue())}</span>` : `<span class="not-provided">—</span>` },
+                { title: "Items", field: "itemCount", minWidth: 80, formatter: c => `<span class="nf-mono">${c.getValue()}</span>` },
+                { title: "Total", field: "totalAmount", minWidth: 130, formatter: c => `<span class="nf-mono payment-amount">৳${Number(c.getValue() || 0).toLocaleString("en-BD", { minimumFractionDigits: 2 })}</span>` },
+                {
+                    title: "Payment", field: "paymentStatus", minWidth: 110,
+                    formatter: c => {
+                        const v = c.getValue();
+                        const pill = v === "Paid" ? "nf-pill-completed" : (v === "Partial" ? "nf-pill-pending" : "nf-pill-neutral");
+                        return `<span class="nf-pill ${pill}">${escapeHtml(v)}</span>`;
+                    }
+                },
+                { title: "Date", field: "purchaseDate", minWidth: 130, formatter: c => new Date(c.getValue()).toLocaleDateString() },
+                {
+                    title: "Actions", field: "purchaseId", minWidth: 95, hozAlign: "center", headerHozAlign: "center", headerSort: false,
+                    formatter: c => `<a href="${detailsUrl}/${encodeURIComponent(c.getValue())}" class="action-btn btn-view"><i class="bi bi-eye me-1"></i>View</a>`
+                }
+            ]
+        });
+
+        document.getElementById("searchButton").addEventListener("click", () => { currentSearch = searchInput.value.trim(); table.setPage(1); });
+        searchInput.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { currentSearch = searchInput.value.trim(); table.setPage(1); }, 350); });
+        document.getElementById("clearButton").addEventListener("click", () => { searchInput.value = ""; currentSearch = ""; table.setPage(1); });
+    });
+</script>

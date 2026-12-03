@@ -1,0 +1,88 @@
+@model NEXFIX.ViewModels.SupplierFormViewModel
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Edit Supplier";
+}
+
+<div class="nf-entry-wrap">
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Edit Supplier</h1>
+            <p class="nf-page-sub">Update contact details and active status for <strong>@Model.SupplierName</strong>.</p>
+        </div>
+
+        <a asp-controller="Supplier" asp-action="Details" asp-route-id="@Model.SupplierId" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Back to Supplier
+        </a>
+    </div>
+
+    <div class="nf-entry-card">
+        <div class="nf-entry-header">
+            <div>
+                <h5>Supplier Profile</h5>
+                <p>Keep vendor phone, address, and status up to date.</p>
+            </div>
+            <div class="nf-entry-icon"><i class="bi bi-pencil-square"></i></div>
+        </div>
+
+        <form asp-controller="Supplier" asp-action="Edit" asp-route-id="@Model.SupplierId" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="SupplierId" />
+
+            <div class="nf-entry-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="SupplierName" class="form-label">Supplier Name <span class="text-danger">*</span></label>
+                        <input asp-for="SupplierName" class="form-control" maxlength="150" />
+                        <span asp-validation-for="SupplierName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ContactPerson" class="form-label">Contact Person</label>
+                        <input asp-for="ContactPerson" class="form-control" maxlength="150" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                        <input asp-for="Phone" class="form-control nf-mono" maxlength="25" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <input asp-for="Email" type="email" class="form-control" maxlength="150" />
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Address" class="form-label">Address</label>
+                        <input asp-for="Address" class="form-control" maxlength="500" />
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label">Notes</label>
+                        <textarea asp-for="Notes" class="form-control" rows="3" maxlength="500"></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label">Supplier is active</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nf-entry-footer">
+                <a asp-controller="Supplier" asp-action="Details" asp-route-id="@Model.SupplierId" class="btn btn-clear">Cancel</a>
+                <button type="submit" class="nf-cta-btn"><i class="bi bi-check-circle"></i> Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

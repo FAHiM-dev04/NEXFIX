@@ -454,6 +454,221 @@ namespace NEXFIX.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NEXFIX.Models.Supplier", b =>
+                {
+                    b.Property<int>("SupplierId").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("SupplierId"));
+                    b.Property<string>("Address").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<int>("CompanyId").HasColumnType("integer");
+                    b.Property<string>("ContactPerson").HasMaxLength(150).HasColumnType("character varying(150)");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Email").HasMaxLength(150).HasColumnType("character varying(150)");
+                    b.Property<bool>("IsActive").HasColumnType("boolean");
+                    b.Property<string>("Notes").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("Phone").IsRequired().HasMaxLength(25).HasColumnType("character varying(25)");
+                    b.Property<string>("SupplierName").IsRequired().HasMaxLength(150).HasColumnType("character varying(150)");
+                    b.HasKey("SupplierId");
+                    b.HasIndex("CompanyId", "Phone");
+                    b.HasIndex("CompanyId", "SupplierName");
+                    b.ToTable("suppliers", (string)null);
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.InventoryCategory", b =>
+                {
+                    b.Property<int>("InventoryCategoryId").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("InventoryCategoryId"));
+                    b.Property<int>("CompanyId").HasColumnType("integer");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Description").HasMaxLength(300).HasColumnType("character varying(300)");
+                    b.Property<bool>("IsActive").HasColumnType("boolean");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.HasKey("InventoryCategoryId");
+                    b.HasIndex("CompanyId", "Name").IsUnique();
+                    b.ToTable("inventory_categories", (string)null);
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.InventoryUnit", b =>
+                {
+                    b.Property<int>("InventoryUnitId").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("InventoryUnitId"));
+                    b.Property<string>("Abbreviation").IsRequired().HasMaxLength(15).HasColumnType("character varying(15)");
+                    b.Property<int>("CompanyId").HasColumnType("integer");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<bool>("IsActive").HasColumnType("boolean");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.HasKey("InventoryUnitId");
+                    b.HasIndex("CompanyId", "Name").IsUnique();
+                    b.ToTable("inventory_units", (string)null);
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.InventoryItem", b =>
+                {
+                    b.Property<int>("InventoryItemId").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("InventoryItemId"));
+                    b.Property<string>("Brand").HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<int>("CompanyId").HasColumnType("integer");
+                    b.Property<decimal>("CostPrice").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<int>("InventoryCategoryId").HasColumnType("integer");
+                    b.Property<int>("InventoryUnitId").HasColumnType("integer");
+                    b.Property<bool>("IsActive").HasColumnType("boolean");
+                    b.Property<string>("ItemName").IsRequired().HasMaxLength(150).HasColumnType("character varying(150)");
+                    b.Property<string>("Location").HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("ModelCompatibility").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<decimal>("QuantityOnHand").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<decimal>("ReorderLevel").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<string>("SKU").IsRequired().HasMaxLength(60).HasColumnType("character varying(60)");
+                    b.Property<decimal>("SellingPrice").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.HasKey("InventoryItemId");
+                    b.HasIndex("InventoryCategoryId");
+                    b.HasIndex("InventoryUnitId");
+                    b.HasIndex("CompanyId", "ItemName");
+                    b.HasIndex("CompanyId", "SKU").IsUnique();
+                    b.ToTable("inventory_items", (string)null);
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.Purchase", b =>
+                {
+                    b.Property<int>("PurchaseId").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("PurchaseId"));
+                    b.Property<int>("CompanyId").HasColumnType("integer");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("InvoiceNumber").HasMaxLength(80).HasColumnType("character varying(80)");
+                    b.Property<string>("Notes").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("PaymentStatus").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
+                    b.Property<DateTimeOffset>("PurchaseDate").HasColumnType("timestamp with time zone");
+                    b.Property<string>("PurchaseNumber").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
+                    b.Property<int>("RecordedByUserId").HasColumnType("integer");
+                    b.Property<int>("SupplierId").HasColumnType("integer");
+                    b.Property<decimal>("TotalAmount").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.HasKey("PurchaseId");
+                    b.HasIndex("PurchaseDate");
+                    b.HasIndex("RecordedByUserId");
+                    b.HasIndex("SupplierId");
+                    b.HasIndex("CompanyId", "PurchaseNumber").IsUnique();
+                    b.ToTable("purchases", (string)null);
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.PurchaseItem", b =>
+                {
+                    b.Property<int>("PurchaseItemId").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("PurchaseItemId"));
+                    b.Property<int>("InventoryItemId").HasColumnType("integer");
+                    b.Property<decimal>("LineTotal").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<int>("PurchaseId").HasColumnType("integer");
+                    b.Property<decimal>("Quantity").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<decimal>("UnitCost").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.HasKey("PurchaseItemId");
+                    b.HasIndex("InventoryItemId");
+                    b.HasIndex("PurchaseId");
+                    b.ToTable("purchase_items", (string)null);
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.StockTransaction", b =>
+                {
+                    b.Property<int>("StockTransactionId").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("StockTransactionId"));
+                    b.Property<decimal>("BalanceAfter").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<int>("CompanyId").HasColumnType("integer");
+                    b.Property<int>("InventoryItemId").HasColumnType("integer");
+                    b.Property<string>("Notes").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<int>("PerformedByUserId").HasColumnType("integer");
+                    b.Property<decimal>("QuantityChange").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<int?>("ReferenceId").HasColumnType("integer");
+                    b.Property<string>("ReferenceNumber").HasMaxLength(60).HasColumnType("character varying(60)");
+                    b.Property<string>("ReferenceType").HasMaxLength(40).HasColumnType("character varying(40)");
+                    b.Property<DateTimeOffset>("TransactionDate").HasColumnType("timestamp with time zone");
+                    b.Property<string>("TransactionType").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
+                    b.Property<decimal>("UnitCost").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.HasKey("StockTransactionId");
+                    b.HasIndex("CompanyId");
+                    b.HasIndex("InventoryItemId");
+                    b.HasIndex("PerformedByUserId");
+                    b.HasIndex("TransactionDate");
+                    b.ToTable("stock_transactions", (string)null);
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.StockAdjustment", b =>
+                {
+                    b.Property<int>("StockAdjustmentId").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("StockAdjustmentId"));
+                    b.Property<DateTimeOffset>("AdjustedAt").HasColumnType("timestamp with time zone");
+                    b.Property<int>("AdjustedByUserId").HasColumnType("integer");
+                    b.Property<string>("AdjustmentType").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<int>("CompanyId").HasColumnType("integer");
+                    b.Property<int>("InventoryItemId").HasColumnType("integer");
+                    b.Property<string>("Notes").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<decimal>("Quantity").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<string>("Reason").IsRequired().HasMaxLength(150).HasColumnType("character varying(150)");
+                    b.HasKey("StockAdjustmentId");
+                    b.HasIndex("AdjustedAt");
+                    b.HasIndex("AdjustedByUserId");
+                    b.HasIndex("CompanyId");
+                    b.HasIndex("InventoryItemId");
+                    b.ToTable("stock_adjustments", (string)null);
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.RepairJobPart", b =>
+                {
+                    b.Property<int>("RepairJobPartId").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("RepairJobPartId"));
+                    b.Property<DateTimeOffset>("AddedAt").HasColumnType("timestamp with time zone");
+                    b.Property<int>("AddedByUserId").HasColumnType("integer");
+                    b.Property<int>("CompanyId").HasColumnType("integer");
+                    b.Property<int>("InventoryItemId").HasColumnType("integer");
+                    b.Property<decimal>("LineTotal").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<string>("Notes").HasMaxLength(300).HasColumnType("character varying(300)");
+                    b.Property<decimal>("QuantityUsed").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<int>("RepairJobId").HasColumnType("integer");
+                    b.Property<decimal>("UnitCost").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<decimal>("UnitSellingPrice").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.HasKey("RepairJobPartId");
+                    b.HasIndex("AddedByUserId");
+                    b.HasIndex("CompanyId");
+                    b.HasIndex("InventoryItemId");
+                    b.HasIndex("RepairJobId");
+                    b.ToTable("repair_job_parts", (string)null);
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.SupplierReturn", b =>
+                {
+                    b.Property<int>("SupplierReturnId").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("SupplierReturnId"));
+                    b.Property<int>("CompanyId").HasColumnType("integer");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<int>("CreatedByUserId").HasColumnType("integer");
+                    b.Property<string>("Notes").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<int?>("PurchaseId").HasColumnType("integer");
+                    b.Property<string>("Reason").IsRequired().HasMaxLength(300).HasColumnType("character varying(300)");
+                    b.Property<DateTimeOffset>("ReturnDate").HasColumnType("timestamp with time zone");
+                    b.Property<string>("ReturnNumber").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
+                    b.Property<int>("SupplierId").HasColumnType("integer");
+                    b.Property<decimal>("TotalAmount").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.HasKey("SupplierReturnId");
+                    b.HasIndex("CreatedByUserId");
+                    b.HasIndex("PurchaseId");
+                    b.HasIndex("ReturnDate");
+                    b.HasIndex("SupplierId");
+                    b.HasIndex("CompanyId", "ReturnNumber").IsUnique();
+                    b.ToTable("supplier_returns", (string)null);
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.SupplierReturnItem", b =>
+                {
+                    b.Property<int>("SupplierReturnItemId").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("SupplierReturnItemId"));
+                    b.Property<int>("InventoryItemId").HasColumnType("integer");
+                    b.Property<decimal>("LineTotal").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<decimal>("Quantity").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.Property<string>("Reason").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<int>("SupplierReturnId").HasColumnType("integer");
+                    b.Property<decimal>("UnitCost").HasPrecision(12, 2).HasColumnType("numeric(12,2)");
+                    b.HasKey("SupplierReturnItemId");
+                    b.HasIndex("InventoryItemId");
+                    b.HasIndex("SupplierReturnId");
+                    b.ToTable("supplier_return_items", (string)null);
+                });
+
             modelBuilder.Entity("NEXFIX.Models.Customer", b =>
                 {
                     b.HasOne("NEXFIX.Models.Company", "Company")
@@ -597,6 +812,144 @@ namespace NEXFIX.Migrations
             modelBuilder.Entity("NEXFIX.Models.UserRole", b =>
                 {
                     b.Navigation("Users");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.Supplier", b =>
+                {
+                    b.HasOne("NEXFIX.Models.Company", "Company").WithMany().HasForeignKey("CompanyId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.InventoryCategory", b =>
+                {
+                    b.HasOne("NEXFIX.Models.Company", "Company").WithMany().HasForeignKey("CompanyId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.InventoryUnit", b =>
+                {
+                    b.HasOne("NEXFIX.Models.Company", "Company").WithMany().HasForeignKey("CompanyId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.InventoryItem", b =>
+                {
+                    b.HasOne("NEXFIX.Models.InventoryCategory", "Category").WithMany("Items").HasForeignKey("InventoryCategoryId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.Company", "Company").WithMany().HasForeignKey("CompanyId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.InventoryUnit", "Unit").WithMany("Items").HasForeignKey("InventoryUnitId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("Category");
+                    b.Navigation("Company");
+                    b.Navigation("Unit");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.Purchase", b =>
+                {
+                    b.HasOne("NEXFIX.Models.Company", "Company").WithMany().HasForeignKey("CompanyId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.User", "RecordedByUser").WithMany().HasForeignKey("RecordedByUserId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.Supplier", "Supplier").WithMany("Purchases").HasForeignKey("SupplierId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("Company");
+                    b.Navigation("RecordedByUser");
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.PurchaseItem", b =>
+                {
+                    b.HasOne("NEXFIX.Models.InventoryItem", "InventoryItem").WithMany("PurchaseItems").HasForeignKey("InventoryItemId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.Purchase", "Purchase").WithMany("Items").HasForeignKey("PurchaseId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.Navigation("InventoryItem");
+                    b.Navigation("Purchase");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.StockTransaction", b =>
+                {
+                    b.HasOne("NEXFIX.Models.Company", "Company").WithMany().HasForeignKey("CompanyId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.InventoryItem", "InventoryItem").WithMany("StockTransactions").HasForeignKey("InventoryItemId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.User", "PerformedByUser").WithMany().HasForeignKey("PerformedByUserId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("Company");
+                    b.Navigation("InventoryItem");
+                    b.Navigation("PerformedByUser");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.StockAdjustment", b =>
+                {
+                    b.HasOne("NEXFIX.Models.User", "AdjustedByUser").WithMany().HasForeignKey("AdjustedByUserId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.Company", "Company").WithMany().HasForeignKey("CompanyId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.InventoryItem", "InventoryItem").WithMany("StockAdjustments").HasForeignKey("InventoryItemId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("AdjustedByUser");
+                    b.Navigation("Company");
+                    b.Navigation("InventoryItem");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.RepairJobPart", b =>
+                {
+                    b.HasOne("NEXFIX.Models.User", "AddedByUser").WithMany().HasForeignKey("AddedByUserId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.Company", "Company").WithMany().HasForeignKey("CompanyId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.InventoryItem", "InventoryItem").WithMany("RepairJobParts").HasForeignKey("InventoryItemId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.RepairJob", "RepairJob").WithMany("RepairJobParts").HasForeignKey("RepairJobId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("AddedByUser");
+                    b.Navigation("Company");
+                    b.Navigation("InventoryItem");
+                    b.Navigation("RepairJob");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.SupplierReturn", b =>
+                {
+                    b.HasOne("NEXFIX.Models.Company", "Company").WithMany().HasForeignKey("CompanyId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.User", "CreatedByUser").WithMany().HasForeignKey("CreatedByUserId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.Purchase", "Purchase").WithMany().HasForeignKey("PurchaseId").OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("NEXFIX.Models.Supplier", "Supplier").WithMany("SupplierReturns").HasForeignKey("SupplierId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.Navigation("Company");
+                    b.Navigation("CreatedByUser");
+                    b.Navigation("Purchase");
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.SupplierReturnItem", b =>
+                {
+                    b.HasOne("NEXFIX.Models.InventoryItem", "InventoryItem").WithMany("SupplierReturnItems").HasForeignKey("InventoryItemId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("NEXFIX.Models.SupplierReturn", "SupplierReturn").WithMany("Items").HasForeignKey("SupplierReturnId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.Navigation("InventoryItem");
+                    b.Navigation("SupplierReturn");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.InventoryCategory", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.InventoryItem", b =>
+                {
+                    b.Navigation("PurchaseItems");
+                    b.Navigation("RepairJobParts");
+                    b.Navigation("StockAdjustments");
+                    b.Navigation("StockTransactions");
+                    b.Navigation("SupplierReturnItems");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.InventoryUnit", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.Purchase", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.RepairJob", b =>
+                {
+                    b.Navigation("RepairJobParts");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.Supplier", b =>
+                {
+                    b.Navigation("Purchases");
+                    b.Navigation("SupplierReturns");
+                });
+
+            modelBuilder.Entity("NEXFIX.Models.SupplierReturn", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }
