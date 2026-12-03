@@ -44,47 +44,6 @@
 
 ---
 
-## Getting Started
-
-### Prerequisites
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [PostgreSQL](https://www.postgresql.org/)
-
-### 1. Configure Database Connection
-Set `ConnectionStrings:DefaultConnection` using .NET User Secrets (recommended) or `appsettings.Development.json`:
-
-```powershell
-cd D:\NEXFIX\NEXFIX
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=nexfix_db;Username=postgres;Password=YOUR_PASSWORD"
-```
-
-### 2. Apply Database Migrations
-```powershell
-dotnet ef database update
-```
-*(Pending EF Core migrations—including `20261204015500_AddInventoryAndProcurement`—also apply automatically on startup via `db.Database.MigrateAsync()` in `Program.cs`.)*
-
-### 3. Configure SSLCommerz (Optional / Sandbox Ready)
-[appsettings.json](appsettings.json) comes pre-configured with SSLCommerz's public sandbox credentials (`testbox` / `qwerty`, `IsSandbox: true`) for local demo testing:
-
-```json
-"SSLCommerz": {
-  "StoreId": "testbox",
-  "StorePassword": "qwerty",
-  "IsSandbox": true,
-  "Currency": "BDT"
-}
-```
-
-> **Production Note:** Never commit live store credentials to Git. Register your merchant credentials at the [SSLCommerz Developer Portal](https://developer.sslcommerz.com/registration/) and set them via User Secrets or environment variables (`SSLCommerz__StoreId`, `SSLCommerz__StorePassword`, `SSLCommerz__IsSandbox=false`).
-
-### 4. Run the Application
-```powershell
-dotnet run
-```
-
----
-
 ## Project Structure
 
 ```text
