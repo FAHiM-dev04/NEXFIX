@@ -4,1134 +4,528 @@
     Layout = "_DashboardLayout";
     ViewData["Title"] = "Repair Jobs";
 
-    bool canAssign =
-        User.IsInRole("Admin") || User.IsInRole("Manager");
-
-    bool canExport =
-        User.IsInRole("Admin") || User.IsInRole("Manager");
+    bool canAssign = User.IsInRole("Admin") || User.IsInRole("Manager");
+    bool canExport = User.IsInRole("Admin") || User.IsInRole("Manager");
 }
 
-<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css"
-      rel="stylesheet" />
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet" />
 
 <style>
-    .repair-management {
-        padding: 10px 5px 30px;
+    .tabulator-row { cursor: pointer; }
+
+    .nf-drawer-section {
+        margin-bottom: 18px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--nf-divider);
     }
 
-    .page-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 18px;
-        margin-bottom: 28px;
-    }
-
-        .page-heading h2 {
-            color: #172554;
-            font-size: 25px;
-            font-weight: 750;
-            margin-bottom: 5px;
-        }
-
-        .page-heading p {
-            color: #64748b;
-            font-size: 14px;
-            margin: 0;
-        }
-
-    .heading-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 13px;
-        background: #e8efff;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-        flex-shrink: 0;
-    }
-
-    .heading-content {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .btn-add-job {
-        background: #1d4ed8;
-        color: white;
-        border: 1px solid #1d4ed8;
-        border-radius: 8px;
-        padding: 11px 18px;
-        font-size: 14px;
-        font-weight: 650;
-        text-decoration: none;
-        transition: .2s;
-        white-space: nowrap;
-    }
-
-        .btn-add-job:hover {
-            background: #1e40af;
-            color: white;
-            border-color: #1e40af;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(29, 78, 216, .2);
-        }
-
-    .repair-card {
-        background: white;
-        border: 1px solid #e5eaf2;
-        border-radius: 14px;
-        box-shadow: 0 5px 22px rgba(15, 23, 42, .05);
-        overflow: hidden;
-    }
-
-    .card-top {
-        padding: 22px 25px;
-        border-bottom: 1px solid #edf0f5;
-        background: #fbfcfe;
-    }
-
-        .card-top h5 {
-            color: #172554;
-            font-size: 16px;
-            font-weight: 700;
-            margin: 0 0 5px;
-        }
-
-        .card-top p {
-            color: #64748b;
-            font-size: 12px;
-            margin: 0;
-        }
-
-    .card-content {
-        padding: 24px 25px;
-    }
-
-    .search-input {
-        min-height: 48px;
-        border: 1px solid #dbe2ea;
-        border-radius: 8px;
-        font-size: 14px;
-        padding: 10px 14px;
-        box-shadow: none;
-    }
-
-        .search-input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
-        }
-
-    .btn-search {
-        min-height: 48px;
-        background: #172554;
-        color: white;
-        border: 1px solid #172554;
-        border-radius: 8px;
-        padding: 10px 19px;
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-        .btn-search:hover {
-            background: #243b75;
-            color: white;
-        }
-
-    .btn-clear {
-        min-height: 48px;
-        display: inline-flex;
-        align-items: center;
-        border: 1px solid #dbe2ea;
-        color: #475569;
-        background: white;
-        border-radius: 8px;
-        padding: 10px 17px;
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-    }
-
-        .btn-clear:hover {
-            background: #f1f5f9;
-            color: #172554;
-        }
-
-    /* EXPORT BUTTONS */
-    .export-buttons {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        flex-wrap: wrap;
-    }
-
-    .btn-export {
-        min-height: 48px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 10px 16px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 650;
-        text-decoration: none;
-        white-space: nowrap;
-        transition: .2s;
-    }
-
-    .btn-export-pdf {
-        color: #b91c1c;
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-    }
-
-        .btn-export-pdf:hover {
-            color: #991b1b;
-            background: #fee2e2;
-        }
-
-    .btn-export-excel {
-        color: #047857;
-        background: #ecfdf5;
-        border: 1px solid #a7f3d0;
-    }
-
-        .btn-export-excel:hover {
-            color: #065f46;
-            background: #d1fae5;
-        }
-
-    .table-responsive {
-        border: 1px solid #edf0f5;
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    #repairJobsTable {
-        font-size: 13px;
-        width: 100%;
-    }
-
-    .tabulator {
-        border: none;
-        background: white;
-        font-family: inherit;
-    }
-
-        .tabulator .tabulator-header {
-            background: #172554;
-            color: white;
-            border-bottom: none;
-        }
-
-            .tabulator .tabulator-header .tabulator-col {
-                background: #172554;
-                color: white;
-                border-right: none;
-            }
-
-                .tabulator .tabulator-header .tabulator-col:hover {
-                    background: #243b75;
-                }
-
-                .tabulator .tabulator-header .tabulator-col .tabulator-col-content {
-                    padding: 16px 15px;
-                }
-
-                .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
-                    font-size: 12px;
-                    font-weight: 650;
-                    white-space: nowrap;
-                }
-
-                .tabulator .tabulator-header .tabulator-col .tabulator-col-sorter {
-                    color: white;
-                }
-
-                .tabulator .tabulator-header .tabulator-col .tabulator-arrow {
-                    border-bottom-color: white;
-                }
-
-                .tabulator .tabulator-header .tabulator-col.tabulator-col-sorter-element {
-                    cursor: pointer;
-                }
-
-    .tabulator-row {
-        background: white;
-        border-bottom: 1px solid #edf0f5;
-        min-height: 52px;
-        transition: background .2s;
-    }
-
-        .tabulator-row:hover {
-            background: #f8faff !important;
-        }
-
-        .tabulator-row:last-child {
-            border-bottom: none;
-        }
-
-        .tabulator-row .tabulator-cell {
-            padding: 16px 15px;
-            color: #475569;
-            font-size: 13px;
-            border-right: none;
-            vertical-align: middle;
-        }
-
-            .tabulator-row .tabulator-cell:last-child {
-                overflow: visible;
-            }
-
-    .job-number {
-        color: #1d4ed8;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .customer-value {
-        color: #172554;
-        font-weight: 650;
-    }
-
-    .device-value {
-        color: #475569;
-        font-weight: 500;
-    }
-
-    .technician-value {
-        color: #475569;
-    }
-
-    .not-provided {
-        color: #94a3b8;
-        font-style: italic;
-        font-size: 12px;
-    }
-
-    .status-badge,
-    .priority-badge {
-        display: inline-block;
-        padding: 5px 10px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 650;
-        white-space: nowrap;
-    }
-
-    .status-pending {
-        background: #fff7ed;
-        color: #c2410c;
-    }
-
-    .status-inprogress {
-        background: #eff6ff;
-        color: #1d4ed8;
-    }
-
-    .status-completed {
-        background: #dcfce7;
-        color: #15803d;
-    }
-
-    .status-delivered {
-        background: #f0fdf4;
-        color: #166534;
-    }
-
-    .status-cancelled {
-        background: #fee2e2;
-        color: #b91c1c;
-    }
-
-    .priority-normal {
-        background: #f1f5f9;
-        color: #475569;
-    }
-
-    .priority-high {
-        background: #fef3c7;
-        color: #92400e;
-    }
-
-    .priority-urgent {
-        background: #fee2e2;
-        color: #b91c1c;
-    }
-
-    .action-buttons {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        flex-wrap: nowrap;
-    }
-
-    .action-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        border-radius: 7px;
-        padding: 7px 10px;
-        font-size: 12px;
-        font-weight: 600;
-        text-decoration: none;
-        white-space: nowrap;
-        transition: .2s;
-    }
-
-    .btn-view {
-        color: #1d4ed8;
-        background: #eff6ff;
-        border: 1px solid #dbeafe;
-    }
-
-        .btn-view:hover {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
-    .btn-assign {
-        color: #047857;
-        background: #ecfdf5;
-        border: 1px solid #a7f3d0;
-    }
-
-        .btn-assign:hover {
-            background: #d1fae5;
-            color: #065f46;
-        }
-
-    .total-records {
-        color: #64748b;
-        font-size: 12px;
-        margin-top: 18px;
-    }
-
-    .empty-state {
-        padding: 55px 20px;
-        text-align: center;
-        color: #94a3b8;
-        font-size: 13px;
-    }
-
-    .empty-icon {
-        width: 70px;
-        height: 70px;
-        border-radius: 18px;
-        background: #eff6ff;
-        color: #3b82f6;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 32px;
-        margin: 0 auto 18px;
-    }
-
-    .empty-state h5 {
-        color: #172554;
-        font-weight: 700;
-        font-size: 17px;
-        margin-bottom: 7px;
-    }
-
-    .empty-state p {
-        color: #94a3b8;
-        font-size: 13px;
+    .nf-drawer-section:last-child {
+        border-bottom: none;
         margin-bottom: 0;
     }
 
-    .table-error {
-        display: none;
-        background: #fef2f2;
-        color: #b91c1c;
-        padding: 12px;
-        border-radius: 8px;
-        font-size: 13px;
-        margin-bottom: 15px;
+    .nf-drawer-label {
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--nf-subtle);
+        margin-bottom: 7px;
     }
 
-    .success-alert,
-    .error-alert {
-        border-radius: 9px;
-        font-size: 13px;
+    .nf-drawer-meta-grid {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        row-gap: 9px;
+        column-gap: 10px;
+        font-size: 12.5px;
     }
 
-    .tabulator .tabulator-footer {
-        background: #fbfcfe;
-        border-top: 1px solid #edf0f5;
-        padding: 10px 12px;
-        color: #475569;
-    }
-
-        .tabulator .tabulator-footer .tabulator-page {
-            border: 1px solid #dbe2ea;
-            border-radius: 6px;
-            padding: 5px 9px;
-            margin: 0 2px;
-            background: white;
-            color: #475569;
-        }
-
-            .tabulator .tabulator-footer .tabulator-page.active {
-                background: #172554;
-                border-color: #172554;
-                color: white;
-            }
-
-            .tabulator .tabulator-footer .tabulator-page:disabled {
-                opacity: .4;
-            }
-
-        .tabulator .tabulator-footer .tabulator-page-size {
-            border: 1px solid #dbe2ea;
-            border-radius: 6px;
-            padding: 6px 9px;
-            color: #475569;
-            background: white;
-        }
-
-    @@media (max-width: 768px) {
-        .repair-management {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading h2 {
-            font-size: 21px;
-        }
-
-        .heading-content {
-            gap: 11px;
-        }
-
-        .card-content {
-            padding: 17px;
-        }
-
-        .card-top {
-            padding: 18px;
-        }
-
-        .btn-add-job {
-            width: 100%;
-            text-align: center;
-        }
-
-        .export-buttons {
-            width: 100%;
-        }
-
-        .btn-export {
-            flex: 1;
-        }
-    }
+    .nf-drawer-meta-key { color: var(--nf-muted); }
+    .nf-drawer-meta-val { color: var(--nf-text); font-weight: 600; word-break: break-word; }
 </style>
 
-<div class="repair-management">
+<div class="container-fluid px-0">
 
-    <!-- Page Heading -->
-    <div class="page-heading">
-
-        <div class="heading-content">
-
-            <div class="heading-icon">
-                <i class="bi bi-tools"></i>
-            </div>
-
-            <div>
-                <h2>Repair Jobs</h2>
-                <p>Manage, search and track your repair jobs.</p>
-            </div>
-
+    <!-- UNIFIED PAGE HEADER -->
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Repair Jobs</h1>
+            <p class="nf-page-sub">Manage, filter, and inspect repair tickets across the shop pipeline.</p>
         </div>
 
-        <a asp-controller="RepairJob"
-           asp-action="Create"
-           class="btn-add-job">
-            <i class="bi bi-plus-lg me-2"></i>
-            New Repair Job
-        </a>
-
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            @if (canExport)
+            {
+                <a href="@Url.Action("Pdf", "RepairJobExport")" id="exportPdfButton" class="btn-export btn-export-pdf btn btn-sm">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
+                </a>
+                <a href="@Url.Action("Excel", "RepairJobExport")" id="exportExcelButton" class="btn-export btn-export-excel btn btn-sm">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i> Excel
+                </a>
+            }
+            <a asp-controller="RepairJob" asp-action="Create" class="nf-cta-btn">
+                <i class="bi bi-plus-lg"></i>
+                <span>New Repair Job</span>
+            </a>
+        </div>
     </div>
 
-    <!-- Success Message -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show success-alert"
-             role="alert">
-
-            <i class="bi bi-check-circle-fill me-2"></i>
-            @TempData["SuccessMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert">
-            </button>
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
 
-    <!-- Error Message -->
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show error-alert"
-             role="alert">
-
-            <i class="bi bi-exclamation-circle-fill me-2"></i>
-            @TempData["ErrorMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert">
-            </button>
+        <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
 
-    <!-- Repair Jobs Card -->
-    <div class="repair-card">
+    <!-- STATUS FILTER CHIPS -->
+    <div class="nf-filter-chips" id="statusFilterChips">
+        <button type="button" class="nf-chip active" data-status="">All Tickets</button>
+        <button type="button" class="nf-chip" data-status="Pending">Pending</button>
+        <button type="button" class="nf-chip" data-status="InProgress">In Progress</button>
+        <button type="button" class="nf-chip" data-status="WaitingForParts">Waiting for Parts</button>
+        <button type="button" class="nf-chip" data-status="Completed">Completed</button>
+        <button type="button" class="nf-chip" data-status="Delivered">Delivered</button>
+    </div>
 
-        <div class="card-top">
-
-            <h5>
-                <i class="bi bi-clipboard2-check me-2"></i>
-                Repair Job Directory
-            </h5>
-
-            <p>
-                View, search, sort and manage your repair jobs.
-            </p>
-
+    <!-- UNIFIED WORKSPACE CARD -->
+    <div class="nf-workspace-card">
+        <div class="nf-workspace-toolbar">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text"
+                               id="jobSearch"
+                               class="form-control search-input"
+                               placeholder="Search by job number, customer, device, or status..." />
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-search" id="searchButton">Search</button>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-clear" id="clearButton">Reset</button>
+                </div>
+                <div class="col ms-auto text-md-end">
+                    <span class="small" id="recordCount" style="color: var(--nf-muted);">
+                        Loading repair jobs...
+                    </span>
+                </div>
+            </div>
         </div>
 
-        <div class="card-content">
-
-            <!-- Search -->
-            <div class="row g-2 mb-4 align-items-center">
-
-                <div class="col-md-6">
-
-                    <input type="text"
-                           id="jobSearch"
-                           class="form-control search-input"
-                           placeholder="Search by job number, customer, device or status..." />
-
-                </div>
-
-                <div class="col-auto">
-
-                    <button type="button"
-                            class="btn-search"
-                            id="searchButton">
-
-                        <i class="bi bi-search me-1"></i>
-                        Search
-
-                    </button>
-
-                </div>
-
-                <div class="col-auto">
-
-                    <button type="button"
-                            class="btn-clear"
-                            id="clearButton">
-
-                        <i class="bi bi-x-circle me-1"></i>
-                        Clear
-
-                    </button>
-
-                </div>
-
-                @if (canExport)
-                {
-                    <div class="col-auto">
-
-                        <div class="export-buttons">
-
-                            <a href="@Url.Action("Pdf", "RepairJobExport")"
-                               id="exportPdfButton"
-                               class="btn-export btn-export-pdf">
-
-                                <i class="bi bi-file-earmark-pdf-fill"></i>
-                                Export PDF
-
-                            </a>
-
-                            <a href="@Url.Action("Excel", "RepairJobExport")"
-                               id="exportExcelButton"
-                               class="btn-export btn-export-excel">
-
-                                <i class="bi bi-file-earmark-excel-fill"></i>
-                                Export Excel
-
-                            </a>
-
-                        </div>
-
-                    </div>
-                }
-
-            </div>
-
-            <!-- Error Message -->
-            <div class="table-error" id="tableError">
+        <div class="nf-workspace-body">
+            <div class="alert alert-danger mb-3" id="tableError" style="display:none;">
                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
                 Unable to load repair jobs. Please refresh the page and try again.
             </div>
 
-            <!-- Repair Jobs Table -->
             <div class="table-responsive">
-
                 <div id="repairJobsTable"></div>
-
             </div>
-
-            <!-- Record Count -->
-            <div class="total-records" id="recordCount">
-                <i class="bi bi-clipboard2-check me-1"></i>
-                Loading repair jobs...
-            </div>
-
         </div>
+    </div>
+</div>
 
+<!-- SLIDE-OVER DETAIL INSPECTOR DRAWER -->
+<div class="nf-drawer-backdrop" id="jobDrawerBackdrop"></div>
+<aside class="nf-drawer" id="jobDrawer" aria-hidden="true">
+    <div class="nf-drawer-header">
+        <div>
+            <div class="small" style="color: var(--nf-muted);">Ticket Inspector</div>
+            <div class="fw-bold nf-mono" id="drawerJobNumber" style="color: var(--nf-text); font-size: 15px;">—</div>
+        </div>
+        <button type="button" class="nf-icon-btn" id="closeJobDrawer" aria-label="Close inspector">
+            <i class="bi bi-x-lg"></i>
+        </button>
     </div>
 
-</div>
+    <div class="nf-drawer-body" id="drawerBody">
+        <div class="text-center py-5" style="color: var(--nf-muted);">
+            Select a repair job to inspect its details.
+        </div>
+    </div>
+
+    <div class="nf-drawer-footer" id="drawerFooter"></div>
+</aside>
 
 <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-
         const dataUrl = '@Url.Action("Index", "RepairJob")';
         const detailsUrl = '@Url.Action("Details", "RepairJob")';
         const assignUrl = '@Url.Action("AssignTechnician", "RepairJob")';
+        const quickViewUrl = '@Url.Action("QuickView", "RepairJob")';
 
         const canAssign = @canAssign.ToString().ToLowerInvariant();
         const canExport = @canExport.ToString().ToLowerInvariant();
 
         let currentSearch = "";
+        let activeStatusFilter = "";
         let table = null;
 
         const tableError = document.getElementById("tableError");
         const recordCount = document.getElementById("recordCount");
         const searchInput = document.getElementById("jobSearch");
-
-        // ========================================
-        // EXPORT URLS
-        // ========================================
-
         const pdfButton = document.getElementById("exportPdfButton");
         const excelButton = document.getElementById("exportExcelButton");
 
-        function updateExportLinks() {
+        const drawer = document.getElementById("jobDrawer");
+        const drawerBackdrop = document.getElementById("jobDrawerBackdrop");
+        const drawerJobNumber = document.getElementById("drawerJobNumber");
+        const drawerBody = document.getElementById("drawerBody");
+        const drawerFooter = document.getElementById("drawerFooter");
+        const closeDrawerBtn = document.getElementById("closeJobDrawer");
 
-            if (!canExport) {
-                return;
-            }
-
-            const search = encodeURIComponent(currentSearch);
-
-            if (pdfButton) {
-                pdfButton.href =
-                    '@Url.Action("Pdf", "RepairJobExport")' +
-                    '?search=' + search;
-            }
-
-            if (excelButton) {
-                excelButton.href =
-                    '@Url.Action("Excel", "RepairJobExport")' +
-                    '?search=' + search;
-            }
+        function closeDrawer() {
+            drawer.classList.remove("open");
+            drawerBackdrop.classList.remove("open");
+            drawer.setAttribute("aria-hidden", "true");
         }
 
+        closeDrawerBtn.addEventListener("click", closeDrawer);
+        drawerBackdrop.addEventListener("click", closeDrawer);
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && drawer.classList.contains("open")) {
+                closeDrawer();
+            }
+        });
+
         function escapeHtml(value) {
-
-            return String(value ?? "").replace(/[&<>"']/g, function (character) {
-
-                return {
-                    "&": "&amp;",
-                    "<": "&lt;",
-                    ">": "&gt;",
-                    '"': "&quot;",
-                    "'": "&#39;"
-                }[character];
-
+            return String(value ?? "").replace(/[&<>"']/g, function (c) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
             });
         }
 
+        function getStatusPillClass(status) {
+            const s = (status || "").toLowerCase().replace(/\s+/g, "");
+            if (s === "inprogress") return "nf-pill-progress";
+            if (s === "waitingforparts") return "nf-pill-parts";
+            if (s === "completed") return "nf-pill-completed";
+            if (s === "delivered") return "nf-pill-delivered";
+            if (s === "cancelled") return "nf-pill-cancelled";
+            return "nf-pill-pending";
+        }
+
+        function getPriorityPillClass(priority) {
+            const p = (priority || "").toLowerCase();
+            if (p === "urgent") return "priority-urgent";
+            if (p === "high") return "priority-high";
+            return "priority-normal";
+        }
+
+        async function openInspector(jobId) {
+            drawer.classList.add("open");
+            drawerBackdrop.classList.add("open");
+            drawer.setAttribute("aria-hidden", "false");
+            drawerJobNumber.textContent = "Loading...";
+            drawerBody.innerHTML = `<div class="text-center py-5" style="color: var(--nf-muted);"><div class="spinner-border spinner-border-sm me-2"></div>Fetching ticket details...</div>`;
+            drawerFooter.innerHTML = "";
+
+            try {
+                const res = await fetch(`${quickViewUrl}?id=${encodeURIComponent(jobId)}`);
+                if (!res.ok) throw new Error("Failed to fetch");
+                const job = await res.json();
+
+                drawerJobNumber.textContent = job.jobNumber;
+
+                const statusClass = getStatusPillClass(job.status);
+                const priorityClass = getPriorityPillClass(job.priority);
+                const receivedText = job.receivedAt ? new Date(job.receivedAt).toLocaleString() : "—";
+                const expectedText = job.expectedDeliveryAt ? new Date(job.expectedDeliveryAt).toLocaleDateString() : "Not set";
+                const estCost = Number(job.estimatedCost || 0).toLocaleString("en-BD", { minimumFractionDigits: 2 });
+                const finalCost = job.finalCost != null
+                    ? "৳" + Number(job.finalCost).toLocaleString("en-BD", { minimumFractionDigits: 2 })
+                    : "Pending";
+
+                drawerBody.innerHTML = `
+                    <div class="nf-drawer-section">
+                        <h6 class="fw-bold mb-2" style="color: var(--nf-text);">${escapeHtml(job.deviceName)}</h6>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="nf-pill ${statusClass}"><span class="nf-pill-dot"></span>${escapeHtml(job.status)}</span>
+                            <span class="priority-badge ${priorityClass}">${escapeHtml(job.priority)} Priority</span>
+                        </div>
+                    </div>
+
+                    <div class="nf-drawer-section">
+                        <div class="nf-drawer-label">Reported Issue</div>
+                        <p class="mb-0 small" style="color: var(--nf-text-secondary); line-height: 1.6;">
+                            ${escapeHtml(job.problemReported || "No problem description recorded.")}
+                        </p>
+                    </div>
+
+                    ${job.diagnosis ? `
+                    <div class="nf-drawer-section">
+                        <div class="nf-drawer-label">Technician Diagnosis</div>
+                        <p class="mb-0 small" style="color: var(--nf-text-secondary); line-height: 1.6;">
+                            ${escapeHtml(job.diagnosis)}
+                        </p>
+                    </div>` : ""}
+
+                    <div class="nf-drawer-section">
+                        <div class="nf-drawer-label">Ticket Details</div>
+                        <div class="nf-drawer-meta-grid">
+                            <div class="nf-drawer-meta-key">Customer</div>
+                            <div class="nf-drawer-meta-val">${escapeHtml(job.customerName)}</div>
+
+                            <div class="nf-drawer-meta-key">Phone</div>
+                            <div class="nf-drawer-meta-val nf-mono">${escapeHtml(job.customerPhone || "—")}</div>
+
+                            <div class="nf-drawer-meta-key">Technician</div>
+                            <div class="nf-drawer-meta-val">${escapeHtml(job.assignedTechnicianName)}</div>
+
+                            <div class="nf-drawer-meta-key">Est. Cost</div>
+                            <div class="nf-drawer-meta-val nf-mono">৳${estCost}</div>
+
+                            <div class="nf-drawer-meta-key">Final Cost</div>
+                            <div class="nf-drawer-meta-val nf-mono">${finalCost}</div>
+
+                            <div class="nf-drawer-meta-key">Received</div>
+                            <div class="nf-drawer-meta-val">${escapeHtml(receivedText)}</div>
+
+                            <div class="nf-drawer-meta-key">Est. Delivery</div>
+                            <div class="nf-drawer-meta-val">${escapeHtml(expectedText)}</div>
+
+                            <div class="nf-drawer-meta-key">Created By</div>
+                            <div class="nf-drawer-meta-val">${escapeHtml(job.createdByName)}</div>
+                        </div>
+                    </div>
+                `;
+
+                let footerHtml = `
+                    <a href="${detailsUrl}?id=${encodeURIComponent(job.repairJobId)}" class="nf-cta-btn flex-grow-1 justify-content-center">
+                        <i class="bi bi-box-arrow-up-right"></i> Full Details
+                    </a>
+                `;
+                if (canAssign) {
+                    footerHtml += `
+                        <a href="${assignUrl}?id=${encodeURIComponent(job.repairJobId)}" class="btn btn-clear">
+                            <i class="bi bi-person-plus me-1"></i> Assign Tech
+                        </a>
+                    `;
+                }
+                drawerFooter.innerHTML = footerHtml;
+            } catch (err) {
+                drawerJobNumber.textContent = "Unavailable";
+                drawerBody.innerHTML = `<div class="alert alert-danger">Could not load repair job details.</div>`;
+            }
+        }
+
+        function updateExportLinks() {
+            if (!canExport) return;
+            const search = encodeURIComponent(currentSearch);
+            if (pdfButton) pdfButton.href = '@Url.Action("Pdf", "RepairJobExport")' + '?search=' + search;
+            if (excelButton) excelButton.href = '@Url.Action("Excel", "RepairJobExport")' + '?search=' + search;
+        }
+
         function statusFormatter(cell) {
-
             const value = cell.getValue() || "Unknown";
-            const normalized = value.toLowerCase().replace(/\s+/g, "");
-
-            let cssClass = "status-pending";
-
-            if (normalized === "inprogress") {
-                cssClass = "status-inprogress";
-            }
-            else if (normalized === "completed") {
-                cssClass = "status-completed";
-            }
-            else if (normalized === "delivered") {
-                cssClass = "status-delivered";
-            }
-            else if (normalized === "cancelled") {
-                cssClass = "status-cancelled";
-            }
-
-            return `<span class="status-badge ${cssClass}">${escapeHtml(value)}</span>`;
+            return `<span class="nf-pill ${getStatusPillClass(value)}"><span class="nf-pill-dot"></span>${escapeHtml(value)}</span>`;
         }
 
         function priorityFormatter(cell) {
-
             const value = cell.getValue() || "Normal";
-            const normalized = value.toLowerCase();
-
-            let cssClass = "priority-normal";
-
-            if (normalized === "high") {
-                cssClass = "priority-high";
-            }
-            else if (normalized === "urgent") {
-                cssClass = "priority-urgent";
-            }
-
-            return `<span class="priority-badge ${cssClass}">${escapeHtml(value)}</span>`;
+            return `<span class="priority-badge ${getPriorityPillClass(value)}">${escapeHtml(value)}</span>`;
         }
 
         function dateFormatter(cell) {
-
             const value = cell.getValue();
-
-            if (!value) {
-                return `<span class="not-provided">Not provided</span>`;
-            }
-
+            if (!value) return `<span class="not-provided">Not provided</span>`;
             const date = new Date(value);
-
-            if (Number.isNaN(date.getTime())) {
-                return escapeHtml(value);
-            }
-
-            return `
-                            <span class="date-value">
-                                <i class="bi bi-calendar3 me-1"></i>
-                                ${escapeHtml(date.toLocaleString())}
-                            </span>`;
+            if (Number.isNaN(date.getTime())) return escapeHtml(value);
+            return `<span class="nf-mono date-value" style="font-size:12px;">${escapeHtml(date.toLocaleDateString())}</span>`;
         }
 
         function actionFormatter(cell) {
-
             const row = cell.getRow().getData();
             const id = encodeURIComponent(row.repairJobId);
 
-            let html = `
-                            <div class="action-buttons">
-
-                                <a class="action-btn btn-view"
-                                   href="${detailsUrl}?id=${id}"
-                                   title="View Repair Job">
-
-                                    <i class="bi bi-eye"></i>
-                                    View
-
-                                </a>`;
+            let html = `<div class="d-flex align-items-center justify-content-center gap-1">
+                <button type="button" class="action-btn btn-view btn-inspect" data-id="${id}" title="Quick Inspect">
+                    <i class="bi bi-layout-sidebar-inset-reverse me-1"></i>Inspect
+                </button>
+                <a class="action-btn btn-clear" href="${detailsUrl}?id=${id}" title="Open Full Page">
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>`;
 
             if (canAssign) {
-
-                html += `
-                                <a class="action-btn btn-assign"
-                                   href="${assignUrl}?id=${id}"
-                                   title="Assign Technician">
-
-                                    <i class="bi bi-person-plus"></i>
-                                    Assign
-
-                                </a>`;
+                html += `<a class="action-btn btn-assign" href="${assignUrl}?id=${id}" title="Assign Technician">
+                    <i class="bi bi-person-plus"></i>
+                </a>`;
             }
-
             html += `</div>`;
-
             return html;
         }
 
         table = new Tabulator("#repairJobsTable", {
-
             ajaxURL: dataUrl,
             ajaxConfig: "GET",
-
-            // Remote sorting
             sortMode: "remote",
             columnHeaderSortMulti: false,
             headerSortClickElement: "header",
-
-            // Remote pagination
             pagination: true,
             paginationMode: "remote",
             paginationSize: 20,
             paginationSizeSelector: [10, 20, 50, 100],
-
-            // Remote filtering
             filterMode: "remote",
-
             layout: "fitColumns",
             responsiveLayout: "collapse",
-
-            placeholder: `
-                            <div class="empty-state">
-
-                                <div class="empty-icon">
-                                    <i class="bi bi-tools"></i>
-                                </div>
-
-                                <h5>No Repair Jobs Found</h5>
-
-                                <p>
-                                    No repair job records are available.
-                                    Create your first repair job to get started.
-                                </p>
-
-                            </div>`,
-
-            // Generate request URL
+            placeholder: `<div class="empty-state"><div class="empty-icon mx-auto mb-2 d-flex align-items-center justify-content-center"><i class="bi bi-tools"></i></div><h5>No Repair Jobs Found</h5><p>Try adjusting your search or filter, or register a new repair job.</p></div>`,
             ajaxURLGenerator: function (url, config, params) {
-
                 const query = new URLSearchParams();
-
                 query.set("page", params.page ?? 1);
                 query.set("size", params.size ?? 20);
                 query.set("search", currentSearch);
 
-                // Preserve remote sorting
                 const activeSorters = table
-                    ? table.getSorters().map(function (sorter) {
-
-                        return {
-                            field: sorter.field,
-                            dir: sorter.dir
-                        };
-
-                    })
+                    ? table.getSorters().map(s => ({ field: s.field, dir: s.dir }))
                     : [];
-
                 query.set("sorters", JSON.stringify(activeSorters));
 
-                query.set(
-                    "filter",
-                    JSON.stringify(params.filter ?? [])
-                );
+                const filters = activeStatusFilter
+                    ? [{ field: "status", type: "=", value: activeStatusFilter }]
+                    : (params.filter ?? []);
+                query.set("filter", JSON.stringify(filters));
 
-                const requestUrl = `${url}?${query.toString()}`;
-
-                console.log("Active Tabulator sorters:", activeSorters);
-                console.log("Tabulator request:", requestUrl);
-
-                return requestUrl;
+                return `${url}?${query.toString()}`;
             },
-
-            // Handle server response
             ajaxResponse: function (url, params, response) {
-
                 tableError.style.display = "none";
-
                 const total = response.totalRecords ?? 0;
-
-                recordCount.innerHTML = `
-                                <i class="bi bi-clipboard2-check me-1"></i>
-                                Total repair jobs: <strong>${total.toLocaleString()}</strong>
-                            `;
-
+                recordCount.innerHTML = `<i class="bi bi-clipboard2-check me-1"></i><strong>${total.toLocaleString()}</strong> tickets`;
                 return response;
             },
-
-            // Handle AJAX errors
-            ajaxError: function (error) {
-
-                console.error("Repair Jobs AJAX error:", error);
-
+            ajaxError: function () {
                 tableError.style.display = "block";
-
-                recordCount.textContent =
-                    "Unable to load repair jobs.";
+                recordCount.textContent = "Unable to load repair jobs.";
             },
-
             columns: [
-
                 {
-                    title: "Job Number",
+                    title: "Job ID",
                     field: "jobNumber",
+                    minWidth: 140,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: cell => `<span class="job-number">${escapeHtml(cell.getValue())}</span>`
+                },
+                {
+                    title: "Customer",
+                    field: "customerName",
                     minWidth: 145,
                     headerSort: true,
                     sorter: "string",
-                    formatter: function (cell) {
-
-                        return `
-                                        <span class="job-number">
-                                            ${escapeHtml(cell.getValue())}
-                                        </span>`;
-                    }
+                    formatter: cell => cell.getValue()
+                        ? `<span class="customer-value fw-semibold">${escapeHtml(cell.getValue())}</span>`
+                        : `<span class="not-provided">Not provided</span>`
                 },
-
-                {
-                    title: "Customer Name",
-                    field: "customerName",
-                    minWidth: 155,
-                    headerSort: true,
-                    sorter: "string",
-                    formatter: function (cell) {
-
-                        const value = cell.getValue();
-
-                        if (!value) {
-                            return `<span class="not-provided">Not provided</span>`;
-                        }
-
-                        return `
-                                        <span class="customer-value">
-                                            <i class="bi bi-person me-1"></i>
-                                            ${escapeHtml(value)}
-                                        </span>`;
-                    }
-                },
-
                 {
                     title: "Device",
                     field: "deviceName",
-                    minWidth: 155,
-                    headerSort: true,
-                    sorter: "string",
-                    formatter: function (cell) {
-
-                        const value = cell.getValue();
-
-                        if (!value) {
-                            return `<span class="not-provided">Not provided</span>`;
-                        }
-
-                        return `
-                                        <span class="device-value">
-                                            <i class="bi bi-laptop me-1"></i>
-                                            ${escapeHtml(value)}
-                                        </span>`;
-                    }
-                },
-
-                {
-                    title: "Technician",
-                    field: "assignedTechnicianName",
                     minWidth: 150,
                     headerSort: true,
                     sorter: "string",
-                    formatter: function (cell) {
-
-                        const value = cell.getValue();
-
-                        if (!value) {
-                            return `<span class="not-provided">Not assigned</span>`;
-                        }
-
-                        return `
-                                        <span class="technician-value">
-                                            <i class="bi bi-person-gear me-1"></i>
-                                            ${escapeHtml(value)}
-                                        </span>`;
-                    }
+                    formatter: cell => cell.getValue()
+                        ? `<span class="device-value">${escapeHtml(cell.getValue())}</span>`
+                        : `<span class="not-provided">Not provided</span>`
                 },
-
+                {
+                    title: "Technician",
+                    field: "assignedTechnicianName",
+                    minWidth: 135,
+                    headerSort: true,
+                    sorter: "string",
+                    formatter: cell => cell.getValue()
+                        ? `<span class="technician-value">${escapeHtml(cell.getValue())}</span>`
+                        : `<span class="not-provided">Not assigned</span>`
+                },
                 {
                     title: "Priority",
                     field: "priority",
-                    minWidth: 110,
+                    minWidth: 95,
                     headerSort: true,
                     sorter: "string",
                     formatter: priorityFormatter
                 },
-
                 {
                     title: "Status",
                     field: "status",
-                    minWidth: 120,
+                    minWidth: 130,
                     headerSort: true,
                     sorter: "string",
                     formatter: statusFormatter
                 },
-
                 {
-                    title: "Received At",
+                    title: "Received",
                     field: "receivedAt",
-                    minWidth: 165,
+                    minWidth: 105,
                     headerSort: true,
                     sorter: "datetime",
                     formatter: dateFormatter
                 },
-
                 {
                     title: "Actions",
                     field: "repairJobId",
-                    minWidth: canAssign ? 170 : 90,
-                    width: canAssign ? 170 : 90,
+                    minWidth: canAssign ? 165 : 125,
+                    width: canAssign ? 165 : 125,
                     headerSort: false,
                     hozAlign: "center",
                     formatter: actionFormatter
                 }
-
             ]
-
         });
 
-        // SEARCH
+        table.on("rowClick", function (e, row) {
+            if (e.target.closest("a")) return;
+            const data = row.getData();
+            if (data && data.repairJobId) {
+                openInspector(data.repairJobId);
+            }
+        });
+
+        document.querySelectorAll("#statusFilterChips .nf-chip").forEach(btn => {
+            btn.addEventListener("click", function () {
+                document.querySelectorAll("#statusFilterChips .nf-chip").forEach(c => c.classList.remove("active"));
+                this.classList.add("active");
+                activeStatusFilter = this.dataset.status || "";
+                if (table.getPage() === 1) table.setData();
+                else table.setPage(1);
+            });
+        });
+
         function performSearch() {
-
             currentSearch = searchInput.value.trim();
-
-            // Update export links with the current search.
             updateExportLinks();
-
-            if (table.getPage() === 1) {
-                table.setData();
-            }
-            else {
-                table.setPage(1);
-            }
+            if (table.getPage() === 1) table.setData();
+            else table.setPage(1);
         }
 
-        document.getElementById("searchButton")
-            .addEventListener("click", performSearch);
-
-        searchInput.addEventListener("keydown", function (event) {
-
-            if (event.key === "Enter") {
-                performSearch();
-            }
-
+        document.getElementById("searchButton").addEventListener("click", performSearch);
+        searchInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") performSearch();
         });
 
-        // CLEAR SEARCH
-        document.getElementById("clearButton")
-            .addEventListener("click", function () {
+        document.getElementById("clearButton").addEventListener("click", function () {
+            searchInput.value = "";
+            currentSearch = "";
+            activeStatusFilter = "";
+            document.querySelectorAll("#statusFilterChips .nf-chip").forEach(c => c.classList.remove("active"));
+            document.querySelector('#statusFilterChips .nf-chip[data-status=""]').classList.add("active");
+            updateExportLinks();
+            if (table.getPage() === 1) table.setData();
+            else table.setPage(1);
+        });
 
-                searchInput.value = "";
-                currentSearch = "";
-
-                updateExportLinks();
-
-                if (table.getPage() === 1) {
-                    table.setData();
-                }
-                else {
-                    table.setPage(1);
-                }
-
-            });
-
-        // Initialize export links.
         updateExportLinks();
-
     });
 </script>

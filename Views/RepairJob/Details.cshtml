@@ -4,989 +4,275 @@
     Layout = "_DashboardLayout";
     ViewData["Title"] = "Repair Job Details";
 
-    var statusClass = Model.Status switch
+    string pillClass = Model.Status switch
     {
-        "Pending" => "status-pending",
-        "InProgress" => "status-progress",
-        "Completed" => "status-completed",
-        "Delivered" => "status-delivered",
-        "Cancelled" => "status-cancelled",
-        _ => "status-default"
+        "Pending" => "nf-pill-pending",
+        "InProgress" => "nf-pill-progress",
+        "WaitingForParts" => "nf-pill-parts",
+        "Completed" => "nf-pill-completed",
+        "Delivered" => "nf-pill-delivered",
+        "Cancelled" => "nf-pill-cancelled",
+        _ => "nf-pill-neutral"
     };
 
-    var priorityClass = Model.Priority switch
+    string priorityClass = Model.Priority switch
     {
         "Urgent" => "priority-urgent",
         "High" => "priority-high",
         _ => "priority-normal"
     };
-
-    var remainingBalance = Model.FinalCost ?? 0m;
 }
 
-<style>
-    .repair-details {
-        padding: 10px 5px 30px;
-    }
-
-    .page-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 25px;
-    }
-
-    .heading-content {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .heading-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 13px;
-        background: #e8efff;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-        flex-shrink: 0;
-    }
-
-    .page-heading h2 {
-        color: #172554;
-        font-size: 25px;
-        font-weight: 750;
-        margin-bottom: 5px;
-    }
-
-    .page-heading p {
-        color: #64748b;
-        font-size: 14px;
-        margin: 0;
-    }
-
-    .btn-back {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        background: white;
-        color: #475569;
-        border: 1px solid #dbe2ea;
-        border-radius: 8px;
-        padding: 11px 15px;
-        font-size: 13px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-        .btn-back:hover {
-            background: #f1f5f9;
-            color: #172554;
-        }
-
-    .job-overview {
-        background: #172554;
-        border-radius: 14px;
-        padding: 25px 28px;
-        color: white;
-        margin-bottom: 22px;
-        box-shadow: 0 6px 20px rgba(23, 37, 84, .12);
-    }
-
-    .overview-label {
-        color: #cbd5e1;
-        font-size: 12px;
-        margin-bottom: 6px;
-    }
-
-    .overview-job-number {
-        color: white;
-        font-size: 23px;
-        font-weight: 750;
-        margin: 0;
-        overflow-wrap: anywhere;
-    }
-
-    .overview-description {
-        color: #cbd5e1;
-        font-size: 12px;
-        margin-top: 6px;
-    }
-
-    .status-badge,
-    .priority-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 12px;
-        border-radius: 7px;
-        font-size: 12px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .status-pending {
-        background: #fff7ed;
-        color: #c2410c;
-        border: 1px solid #fed7aa;
-    }
-
-    .status-progress {
-        background: #eff6ff;
-        color: #1d4ed8;
-        border: 1px solid #bfdbfe;
-    }
-
-    .status-completed,
-    .status-delivered {
-        background: #f0fdf4;
-        color: #15803d;
-        border: 1px solid #bbf7d0;
-    }
-
-    .status-cancelled {
-        background: #fef2f2;
-        color: #dc2626;
-        border: 1px solid #fecaca;
-    }
-
-    .status-default {
-        background: #f1f5f9;
-        color: #475569;
-        border: 1px solid #e2e8f0;
-    }
-
-    .priority-normal {
-        background: #f1f5f9;
-        color: #475569;
-        border: 1px solid #e2e8f0;
-    }
-
-    .priority-high {
-        background: #fff7ed;
-        color: #c2410c;
-        border: 1px solid #fed7aa;
-    }
-
-    .priority-urgent {
-        background: #fef2f2;
-        color: #dc2626;
-        border: 1px solid #fecaca;
-    }
-
-    .details-card {
-        background: white;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
-        overflow: hidden;
-        margin-bottom: 18px;
-    }
-
-    .section-header {
-        padding: 18px 23px;
-        background: #fbfcfe;
-        border-bottom: 1px solid #edf0f5;
-        display: flex;
-        align-items: center;
-        gap: 11px;
-    }
-
-    .section-icon {
-        width: 37px;
-        height: 37px;
-        border-radius: 9px;
-        background: #eff6ff;
-        color: #2563eb;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 17px;
-        flex-shrink: 0;
-    }
-
-    .section-header h5 {
-        color: #172554;
-        font-size: 15px;
-        font-weight: 700;
-        margin: 0;
-    }
-
-    .section-header p {
-        color: #94a3b8;
-        font-size: 11px;
-        margin: 3px 0 0;
-    }
-
-    .section-body {
-        padding: 23px;
-    }
-
-    .info-item {
-        margin-bottom: 21px;
-    }
-
-        .info-item:last-child {
-            margin-bottom: 0;
-        }
-
-    .info-label {
-        color: #94a3b8;
-        font-size: 11px;
-        font-weight: 650;
-        text-transform: uppercase;
-        letter-spacing: .45px;
-        margin-bottom: 7px;
-    }
-
-    .info-value {
-        color: #172554;
-        font-size: 13px;
-        font-weight: 600;
-        overflow-wrap: anywhere;
-        line-height: 1.6;
-    }
-
-        .info-value.muted {
-            color: #94a3b8;
-            font-weight: 500;
-        }
-
-    .description-box {
-        background: #f8fafc;
-        border: 1px solid #edf0f5;
-        border-radius: 9px;
-        padding: 15px;
-        color: #475569;
-        font-size: 13px;
-        line-height: 1.7;
-        white-space: pre-line;
-        overflow-wrap: anywhere;
-    }
-
-    .financial-card {
-        background: #fbfcfe;
-        border: 1px solid #edf0f5;
-        border-radius: 10px;
-        padding: 17px;
-        height: 100%;
-    }
-
-    .financial-label {
-        color: #64748b;
-        font-size: 12px;
-        margin-bottom: 8px;
-    }
-
-    .financial-value {
-        color: #172554;
-        font-size: 19px;
-        font-weight: 750;
-        overflow-wrap: anywhere;
-    }
-
-        .financial-value.green {
-            color: #15803d;
-        }
-
-        .financial-value.orange {
-            color: #c2410c;
-        }
-
-    .timeline-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        margin-bottom: 22px;
-    }
-
-        .timeline-item:last-child {
-            margin-bottom: 0;
-        }
-
-    .timeline-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        background: #eff6ff;
-        color: #2563eb;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        font-size: 14px;
-    }
-
-    .timeline-label {
-        color: #64748b;
-        font-size: 11px;
-        margin-bottom: 4px;
-    }
-
-    .timeline-value {
-        color: #172554;
-        font-size: 13px;
-        font-weight: 650;
-    }
-
-    .action-panel {
-        background: white;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        padding: 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
-        .action-panel h6 {
-            color: #172554;
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        .action-panel p {
-            color: #94a3b8;
-            font-size: 12px;
-            margin: 0;
-        }
-
-    .action-buttons {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 9px;
-    }
-
-    .btn-action {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        border-radius: 8px;
-        padding: 10px 14px;
-        font-size: 12px;
-        font-weight: 650;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-    .btn-primary-action {
-        background: #1d4ed8;
-        color: white;
-        border: 1px solid #1d4ed8;
-    }
-
-        .btn-primary-action:hover {
-            background: #1e40af;
-            color: white;
-        }
-
-    .btn-green-action {
-        background: #15803d;
-        color: white;
-        border: 1px solid #15803d;
-    }
-
-        .btn-green-action:hover {
-            background: #166534;
-            color: white;
-        }
-
-    .btn-outline-action {
-        background: #eff6ff;
-        color: #1d4ed8;
-        border: 1px solid #dbeafe;
-    }
-
-        .btn-outline-action:hover {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
-    .details-alert {
-        border-radius: 9px;
-        font-size: 13px;
-    }
-
-    @@media (max-width: 576px) {
-        .repair-details {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading h2 {
-            font-size: 21px;
-        }
-
-        .heading-content {
-            gap: 11px;
-        }
-
-        .job-overview {
-            padding: 21px;
-        }
-
-        .overview-job-number {
-            font-size: 20px;
-        }
-
-        .section-body {
-            padding: 18px;
-        }
-
-        .section-header {
-            padding: 16px 18px;
-        }
-
-        .action-panel {
-            padding: 17px;
-        }
-
-        .action-buttons {
-            width: 100%;
-        }
-
-            .action-buttons a {
-                flex: 1;
-            }
-    }
-</style>
-
-<div class="repair-details">
-
-    <!-- PAGE HEADER -->
-    <div class="page-heading">
-
-        <div class="heading-content">
-
-            <div class="heading-icon">
-                <i class="bi bi-clipboard2-data"></i>
-            </div>
-
-            <div>
-                <h2>Repair Job Details</h2>
-
-                <p>
-                    Complete information about this repair request.
-                </p>
-            </div>
-
+<div class="nf-detail-wrap">
+
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Repair Job Details</h1>
+            <p class="nf-page-sub">Complete diagnostic, billing, assignment, and timeline summary.</p>
         </div>
 
-        <a asp-controller="RepairJob"
-           asp-action="Index"
-           class="btn-back">
-
-            <i class="bi bi-arrow-left"></i>
-            Back to Repair Jobs
-
+        <a asp-controller="RepairJob" asp-action="Index" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Back to Repair Jobs
         </a>
-
     </div>
 
-    <!-- SUCCESS MESSAGE -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show details-alert"
-             role="alert">
-
-            <i class="bi bi-check-circle-fill me-2"></i>
-            @TempData["SuccessMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert">
-            </button>
-
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
 
-    <!-- ERROR MESSAGE -->
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show details-alert"
-             role="alert">
-
-            <i class="bi bi-exclamation-circle-fill me-2"></i>
-            @TempData["ErrorMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert">
-            </button>
-
+        <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
 
-    <!-- JOB OVERVIEW -->
-    <div class="job-overview">
-
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
+    <!-- HERO BANNER -->
+    <div class="nf-hero-banner">
+        <div class="d-flex align-items-center gap-3">
+            <div class="nf-hero-avatar">
+                <i class="bi bi-tools"></i>
+            </div>
             <div>
-
-                <div class="overview-label">
-                    REPAIR JOB NUMBER
+                <div class="nf-hero-eyebrow">Repair Job Ticket</div>
+                <h2 class="nf-hero-title nf-mono">@Model.JobNumber</h2>
+                <div class="nf-hero-sub">
+                    <i class="bi bi-calendar3 me-1"></i> Received @Model.ReceivedAt.ToLocalTime().ToString("dd MMM yyyy · hh:mm tt")
                 </div>
-
-                <h3 class="overview-job-number">
-                    @Model.JobNumber
-                </h3>
-
-                <div class="overview-description">
-                    <i class="bi bi-calendar3 me-1"></i>
-                    Received @Model.ReceivedAt.ToLocalTime().ToString("dd MMM yyyy")
-                </div>
-
             </div>
-
-            <div class="d-flex flex-wrap gap-2">
-
-                <span class="status-badge @statusClass">
-                    <i class="bi bi-circle-fill" style="font-size:7px;"></i>
-                    @Model.Status
-                </span>
-
-                <span class="priority-badge @priorityClass">
-                    <i class="bi bi-flag-fill"></i>
-                    @Model.Priority Priority
-                </span>
-
-            </div>
-
         </div>
 
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="nf-pill @pillClass">
+                <span class="nf-pill-dot"></span>@Model.Status
+            </span>
+            <span class="priority-badge @priorityClass">
+                <i class="bi bi-flag-fill me-1"></i>@Model.Priority Priority
+            </span>
+        </div>
     </div>
 
-    <div class="row g-3">
-
-        <!-- CUSTOMER INFORMATION -->
+    <div class="row g-3 mb-3">
+        <!-- CUSTOMER -->
         <div class="col-lg-6">
-
-            <div class="details-card h-100">
-
-                <div class="section-header">
-
-                    <div class="section-icon">
-                        <i class="bi bi-person"></i>
-                    </div>
-
-                    <div>
-                        <h5>Customer Information</h5>
-                        <p>Contact details of the customer</p>
-                    </div>
-
+            <div class="nf-detail-card">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-person"></i> Customer Information</h6>
+                    <span>Contact details</span>
                 </div>
-
-                <div class="section-body">
-
-                    <div class="row">
-
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <div class="info-label">Customer Name</div>
-
-                                <div class="info-value">
-                                    @(Model.Customer?.FullName ?? "N/A")
-                                </div>
-                            </div>
+                <div class="nf-detail-card-body">
+                    <div class="nf-kv-grid">
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Customer Name</span>
+                            <span class="nf-kv-value">@(Model.Customer?.FullName ?? "N/A")</span>
                         </div>
-
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <div class="info-label">Phone Number</div>
-
-                                <div class="info-value">
-                                    @(Model.Customer?.Phone ?? "N/A")
-                                </div>
-                            </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Phone Number</span>
+                            <span class="nf-kv-value nf-mono">@(Model.Customer?.Phone ?? "N/A")</span>
                         </div>
-
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <div class="info-label">Email Address</div>
-
-                                <div class="info-value @(string.IsNullOrWhiteSpace(Model.Customer?.Email) ? "muted" : "")">
-                                    @(Model.Customer?.Email ?? "Not provided")
-                                </div>
-                            </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Email Address</span>
+                            <span class="nf-kv-value @(string.IsNullOrWhiteSpace(Model.Customer?.Email) ? "muted" : "")">
+                                @(string.IsNullOrWhiteSpace(Model.Customer?.Email) ? "Not provided" : Model.Customer!.Email)
+                            </span>
                         </div>
-
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <div class="info-label">Address</div>
-
-                                <div class="info-value @(string.IsNullOrWhiteSpace(Model.Customer?.Address) ? "muted" : "")">
-                                    @(Model.Customer?.Address ?? "Not provided")
-                                </div>
-                            </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Address</span>
+                            <span class="nf-kv-value @(string.IsNullOrWhiteSpace(Model.Customer?.Address) ? "muted" : "")">
+                                @(string.IsNullOrWhiteSpace(Model.Customer?.Address) ? "Not provided" : Model.Customer!.Address)
+                            </span>
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
-
         </div>
 
-        <!-- DEVICE INFORMATION -->
+        <!-- DEVICE -->
         <div class="col-lg-6">
-
-            <div class="details-card h-100">
-
-                <div class="section-header">
-
-                    <div class="section-icon">
-                        <i class="bi bi-laptop"></i>
-                    </div>
-
-                    <div>
-                        <h5>Device Information</h5>
-                        <p>Device registered for repair</p>
-                    </div>
-
+            <div class="nf-detail-card">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-laptop"></i> Device Information</h6>
+                    <span>Registered hardware</span>
                 </div>
-
-                <div class="section-body">
-
-                    <div class="row">
-
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <div class="info-label">Device Type</div>
-
-                                <div class="info-value">
-                                    @(Model.Device?.DeviceType ?? "N/A")
-                                </div>
-                            </div>
+                <div class="nf-detail-card-body">
+                    <div class="nf-kv-grid">
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Device Type</span>
+                            <span class="nf-kv-value">@(Model.Device?.DeviceType ?? "N/A")</span>
                         </div>
-
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <div class="info-label">Brand</div>
-
-                                <div class="info-value">
-                                    @(Model.Device?.Brand ?? "N/A")
-                                </div>
-                            </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Brand</span>
+                            <span class="nf-kv-value">@(Model.Device?.Brand ?? "N/A")</span>
                         </div>
-
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <div class="info-label">Model</div>
-
-                                <div class="info-value">
-                                    @(Model.Device?.Model ?? "N/A")
-                                </div>
-                            </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Model</span>
+                            <span class="nf-kv-value">@(Model.Device?.Model ?? "N/A")</span>
                         </div>
-
-                        <div class="col-md-6">
-                            <div class="info-item">
-                                <div class="info-label">Serial Number</div>
-
-                                <div class="info-value @(string.IsNullOrWhiteSpace(Model.Device?.SerialNumber) ? "muted" : "")">
-                                    @(Model.Device?.SerialNumber ?? "Not provided")
-                                </div>
-                            </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Serial Number</span>
+                            <span class="nf-kv-value nf-mono @(string.IsNullOrWhiteSpace(Model.Device?.SerialNumber) ? "muted" : "")">
+                                @(string.IsNullOrWhiteSpace(Model.Device?.SerialNumber) ? "Not provided" : Model.Device!.SerialNumber)
+                            </span>
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
-
         </div>
 
-        <!-- REPAIR INFORMATION -->
+        <!-- REPAIR & BILLING -->
         <div class="col-12">
-
-            <div class="details-card">
-
-                <div class="section-header">
-
-                    <div class="section-icon">
-                        <i class="bi bi-tools"></i>
-                    </div>
-
-                    <div>
-                        <h5>Repair Information</h5>
-                        <p>Reported issue and technician diagnosis</p>
-                    </div>
-
+            <div class="nf-detail-card">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-wrench-adjustable-circle"></i> Repair &amp; Billing Summary</h6>
+                    <span>Reported issue, diagnosis &amp; costs</span>
                 </div>
-
-                <div class="section-body">
-
-                    <div class="mb-4">
-
-                        <div class="info-label">
-                            Reported Problem
+                <div class="nf-detail-card-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="nf-kv-label mb-2">Reported Problem</div>
+                            <div class="nf-prose-box">@(string.IsNullOrWhiteSpace(Model.ProblemReported) ? "No problem description provided." : Model.ProblemReported)</div>
                         </div>
-
-                        <div class="description-box">
-                            @(Model.ProblemReported ?? "No problem description provided.")
+                        <div class="col-md-6">
+                            <div class="nf-kv-label mb-2">Technician Diagnosis</div>
+                            <div class="nf-prose-box">@(string.IsNullOrWhiteSpace(Model.Diagnosis) ? "Not diagnosed yet." : Model.Diagnosis)</div>
                         </div>
-
                     </div>
 
-                    <div class="mb-4">
-
-                        <div class="info-label">
-                            Technician Diagnosis
+                    <div class="nf-entry-summary mb-0">
+                        <div class="nf-summary-tile">
+                            <span>Priority</span>
+                            <strong>@Model.Priority</strong>
                         </div>
-
-                        <div class="description-box">
-                            @(Model.Diagnosis ?? "Not diagnosed yet")
+                        <div class="nf-summary-tile">
+                            <span>Estimated Cost</span>
+                            <strong class="nf-mono nf-val-cyan">৳@Model.EstimatedCost.ToString("N2")</strong>
                         </div>
-
+                        <div class="nf-summary-tile">
+                            <span>Final Cost</span>
+                            <strong class="nf-mono @(Model.FinalCost.HasValue ? "nf-val-emerald" : "nf-val-amber")">
+                                @(Model.FinalCost.HasValue ? "৳" + Model.FinalCost.Value.ToString("N2") : "Not finalized")
+                            </strong>
+                        </div>
                     </div>
-
-                    <div class="row g-3">
-
-                        <div class="col-md-4">
-
-                            <div class="financial-card">
-
-                                <div class="financial-label">
-                                    Priority
-                                </div>
-
-                                <span class="priority-badge @priorityClass">
-                                    <i class="bi bi-flag-fill"></i>
-                                    @Model.Priority
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                        <div class="col-md-4">
-
-                            <div class="financial-card">
-
-                                <div class="financial-label">
-                                    Estimated Cost
-                                </div>
-
-                                <div class="financial-value">
-                                    ৳@Model.EstimatedCost.ToString("N2")
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div class="col-md-4">
-
-                            <div class="financial-card">
-
-                                <div class="financial-label">
-                                    Final Cost
-                                </div>
-
-                                <div class="financial-value @(Model.FinalCost.HasValue ? "green" : "orange")">
-
-                                    @(Model.FinalCost.HasValue
-                                        ? "৳" + Model.FinalCost.Value.ToString("N2")
-                                        : "Not finalized")
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
                 </div>
-
             </div>
-
         </div>
 
-        <!-- ASSIGNMENT INFORMATION -->
-        <div class="col-lg-6">
-
-            <div class="details-card h-100">
-
-                <div class="section-header">
-
-                    <div class="section-icon">
-                        <i class="bi bi-people"></i>
-                    </div>
-
-                    <div>
-                        <h5>Assignment Information</h5>
-                        <p>Staff responsible for this repair job</p>
-                    </div>
-
+        <!-- ASSIGNMENT -->
+        <div class="col-lg-5">
+            <div class="nf-detail-card">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-people"></i> Assignment</h6>
+                    <span>Staff ownership</span>
                 </div>
-
-                <div class="section-body">
-
-                    <div class="info-item">
-
-                        <div class="info-label">
-                            Assigned Technician
+                <div class="nf-detail-card-body">
+                    <div class="nf-kv-grid" style="grid-template-columns: 1fr;">
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Assigned Technician</span>
+                            <span class="nf-kv-value @(Model.AssignedTechnician == null ? "muted" : "")">
+                                <i class="bi bi-person-gear me-1"></i>@(Model.AssignedTechnician?.FullName ?? "Not assigned")
+                            </span>
                         </div>
-
-                        <div class="info-value @(Model.AssignedTechnician == null ? "muted" : "")">
-                            <i class="bi bi-person-gear me-2"></i>
-                            @(Model.AssignedTechnician?.FullName ?? "Not assigned")
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Registered By</span>
+                            <span class="nf-kv-value">
+                                <i class="bi bi-person-check me-1"></i>@(Model.CreatedByUser?.FullName ?? "N/A")
+                            </span>
                         </div>
-
                     </div>
-
-                    <div class="info-item">
-
-                        <div class="info-label">
-                            Registered By
-                        </div>
-
-                        <div class="info-value">
-                            <i class="bi bi-person-check me-2"></i>
-                            @(Model.CreatedByUser?.FullName ?? "N/A")
-                        </div>
-
-                    </div>
-
                 </div>
-
             </div>
-
         </div>
 
-        <!-- IMPORTANT DATES -->
-        <div class="col-lg-6">
-
-            <div class="details-card h-100">
-
-                <div class="section-header">
-
-                    <div class="section-icon">
-                        <i class="bi bi-calendar-event"></i>
-                    </div>
-
-                    <div>
-                        <h5>Important Dates</h5>
-                        <p>Repair and delivery timeline</p>
-                    </div>
-
+        <!-- TIMELINE -->
+        <div class="col-lg-7">
+            <div class="nf-detail-card">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-calendar-event"></i> Important Dates</h6>
+                    <span>Repair &amp; delivery timeline</span>
                 </div>
-
-                <div class="section-body">
-
-                    <div class="timeline-item">
-
-                        <div class="timeline-icon">
-                            <i class="bi bi-box-arrow-in-down"></i>
-                        </div>
-
-                        <div>
-                            <div class="timeline-label">Received At</div>
-
-                            <div class="timeline-value">
-                                @Model.ReceivedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                <div class="nf-detail-card-body">
+                    <div class="nf-timeline-list">
+                        <div class="nf-timeline-tile">
+                            <div class="nf-timeline-icon"><i class="bi bi-box-arrow-in-down"></i></div>
+                            <div>
+                                <div class="nf-kv-label">Received At</div>
+                                <div class="nf-kv-value nf-mono" style="font-size:12px;">@Model.ReceivedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
                             </div>
                         </div>
 
-                    </div>
-
-                    <div class="timeline-item">
-
-                        <div class="timeline-icon">
-                            <i class="bi bi-calendar-check"></i>
-                        </div>
-
-                        <div>
-                            <div class="timeline-label">Expected Delivery</div>
-
-                            <div class="timeline-value">
-                                @(Model.ExpectedDeliveryAt.HasValue
-                                    ? Model.ExpectedDeliveryAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
-                                    : "Not specified")
+                        <div class="nf-timeline-tile">
+                            <div class="nf-timeline-icon"><i class="bi bi-calendar-check"></i></div>
+                            <div>
+                                <div class="nf-kv-label">Expected Delivery</div>
+                                <div class="nf-kv-value nf-mono @(Model.ExpectedDeliveryAt.HasValue ? "" : "muted")" style="font-size:12px;">
+                                    @(Model.ExpectedDeliveryAt.HasValue ? Model.ExpectedDeliveryAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt") : "Not specified")
+                                </div>
                             </div>
                         </div>
 
-                    </div>
-
-                    <div class="timeline-item">
-
-                        <div class="timeline-icon">
-                            <i class="bi bi-check-circle"></i>
-                        </div>
-
-                        <div>
-                            <div class="timeline-label">Completed At</div>
-
-                            <div class="timeline-value">
-                                @(Model.CompletedAt.HasValue
-                                    ? Model.CompletedAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
-                                    : "Not completed")
+                        <div class="nf-timeline-tile">
+                            <div class="nf-timeline-icon"><i class="bi bi-check-circle"></i></div>
+                            <div>
+                                <div class="nf-kv-label">Completed At</div>
+                                <div class="nf-kv-value nf-mono @(Model.CompletedAt.HasValue ? "" : "muted")" style="font-size:12px;">
+                                    @(Model.CompletedAt.HasValue ? Model.CompletedAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt") : "Not completed")
+                                </div>
                             </div>
                         </div>
 
-                    </div>
-
-                    <div class="timeline-item">
-
-                        <div class="timeline-icon">
-                            <i class="bi bi-truck"></i>
-                        </div>
-
-                        <div>
-                            <div class="timeline-label">Delivered At</div>
-
-                            <div class="timeline-value">
-                                @(Model.DeliveredAt.HasValue
-                                    ? Model.DeliveredAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
-                                    : "Not delivered")
+                        <div class="nf-timeline-tile">
+                            <div class="nf-timeline-icon"><i class="bi bi-truck"></i></div>
+                            <div>
+                                <div class="nf-kv-label">Delivered At</div>
+                                <div class="nf-kv-value nf-mono @(Model.DeliveredAt.HasValue ? "" : "muted")" style="font-size:12px;">
+                                    @(Model.DeliveredAt.HasValue ? Model.DeliveredAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt") : "Not delivered")
+                                </div>
                             </div>
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
-    <!-- ACTIONS -->
-    <div class="action-panel mt-2">
-
+    <!-- JOB ACTIONS BAR -->
+    <div class="nf-action-bar">
         <div>
-            <h6>
-                <i class="bi bi-lightning-charge me-1"></i>
-                Job Actions
-            </h6>
-
-            <p>Available actions for this repair job.</p>
+            <div class="fw-bold small" style="color: var(--nf-text);">
+                <i class="bi bi-lightning-charge me-1" style="color: var(--nf-primary);"></i>Job Actions
+            </div>
+            <div style="font-size:11.5px; color: var(--nf-muted);">Available workflow actions for this ticket.</div>
         </div>
 
-        <div class="action-buttons">
-
-            <a asp-controller="RepairJob"
-               asp-action="Index"
-               class="btn-action btn-outline-action">
-
-                <i class="bi bi-arrow-left"></i>
-                Back to Jobs
-
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a asp-controller="RepairJob" asp-action="Index" class="btn btn-clear">
+                <i class="bi bi-arrow-left me-1"></i> Back to Jobs
             </a>
 
             @if ((User.IsInRole("Admin") || User.IsInRole("Manager")) &&
@@ -994,42 +280,37 @@
                  Model.Status != "Delivered" &&
                  Model.Status != "Cancelled")
             {
-                <a asp-controller="RepairJob"
-                   asp-action="AssignTechnician"
-                   asp-route-id="@Model.RepairJobId"
-                   class="btn-action btn-primary-action">
-
-                    <i class="bi bi-person-plus"></i>
-                    Assign Technician
-
+                <a asp-controller="RepairJob" asp-action="AssignTechnician" asp-route-id="@Model.RepairJobId" class="nf-cta-btn">
+                    <i class="bi bi-person-plus"></i> Assign Technician
                 </a>
             }
 
-            @if (Model.Status == "Delivered" && Model.FinalCost.HasValue)
+            @if (Model.Status == "Completed" || Model.Status == "Delivered")
             {
-                <a asp-controller="Payment"
-                   asp-action="Create"
-                   asp-route-id="@Model.RepairJobId"
-                   class="btn-action btn-green-action">
+                decimal effectiveCost = Model.FinalCost ?? Model.EstimatedCost;
+                decimal totalPaid = ViewBag.TotalPaid is decimal paidAmount ? paidAmount : 0m;
+                decimal remainingDue = Math.Max(0m, effectiveCost - totalPaid);
 
-                    <i class="bi bi-plus-circle"></i>
-                    Record Payment
-
+                <a asp-controller="Payment" asp-action="History" asp-route-id="@Model.RepairJobId" class="btn btn-clear">
+                    <i class="bi bi-clock-history me-1"></i> Payment History
                 </a>
 
-                <a asp-controller="Payment"
-                   asp-action="History"
-                   asp-route-id="@Model.RepairJobId"
-                   class="btn-action btn-outline-action">
+                @if (remainingDue > 0)
+                {
+                    <a asp-controller="Payment" asp-action="Create" asp-route-id="@Model.RepairJobId" class="nf-cta-btn">
+                        <i class="bi bi-credit-card"></i> Record Payment (Due ৳@remainingDue.ToString("N2"))
+                    </a>
+                }
 
-                    <i class="bi bi-clock-history"></i>
-                    Payment History
-
-                </a>
+                @if (Model.Status == "Completed" && (User.IsInRole("Admin") || User.IsInRole("Manager")))
+                {
+                    <a asp-controller="Manager" asp-action="CompleteDelivery" asp-route-id="@Model.RepairJobId"
+                       class="@(remainingDue <= 0 ? "nf-cta-btn" : "btn btn-clear")">
+                        <i class="bi bi-box-seam me-1"></i> @(remainingDue <= 0 ? "Complete Delivery" : "Delivery Review")
+                    </a>
+                }
             }
-
         </div>
-
     </div>
 
 </div>

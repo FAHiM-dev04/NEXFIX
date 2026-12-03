@@ -5,516 +5,94 @@
     ViewData["Title"] = "Edit Employee";
 }
 
-<style>
-    .employee-page {
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 10px 5px 30px;
-    }
+<div class="nf-entry-wrap">
 
-    /* Page Heading */
-
-    .page-heading {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        margin-bottom: 25px;
-    }
-
-    .page-icon {
-        width: 52px;
-        height: 52px;
-        min-width: 52px;
-        border-radius: 12px;
-        background: #e8efff;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 23px;
-    }
-
-    .page-heading h2 {
-        color: #172554;
-        font-size: 24px;
-        font-weight: 750;
-        margin: 0 0 5px;
-    }
-
-    .page-heading p {
-        color: #64748b;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    /* Employee Summary */
-
-    .employee-summary-card,
-    .form-card {
-        background: #ffffff;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        padding: 25px;
-        box-shadow: 0 3px 15px rgba(15, 23, 42, .04);
-        margin-bottom: 20px;
-    }
-
-    .employee-summary {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .employee-avatar {
-        width: 55px;
-        height: 55px;
-        min-width: 55px;
-        border-radius: 12px;
-        background: #e8efff;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-    }
-
-    .employee-summary h5 {
-        color: #172554;
-        font-size: 16px;
-        font-weight: 750;
-        margin: 0 0 5px;
-        overflow-wrap: anywhere;
-    }
-
-    .employee-summary p {
-        color: #94a3b8;
-        font-size: 12px;
-        margin: 0;
-    }
-
-    /* Section Heading */
-
-    .section-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-        .section-heading h5 {
-            color: #172554;
-            font-size: 16px;
-            font-weight: 750;
-            margin: 0;
-        }
-
-        .section-heading p {
-            color: #64748b;
-            font-size: 12px;
-            margin: 5px 0 0;
-        }
-
-    .section-icon {
-        width: 39px;
-        height: 39px;
-        min-width: 39px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 18px;
-    }
-
-    .section-divider {
-        border: 0;
-        border-top: 1px solid #e5eaf2;
-        margin: 20px 0 24px;
-        opacity: 1;
-    }
-
-    /* Form Fields */
-
-    .form-label {
-        display: block;
-        color: #334155;
-        font-size: 13px;
-        font-weight: 650;
-        margin-bottom: 8px;
-    }
-
-    .required {
-        color: #dc3545;
-    }
-
-    .custom-input-group .input-group-text {
-        min-width: 44px;
-        justify-content: center;
-        background: #f8fafc;
-        border: 1px solid #dbe3ef;
-        color: #64748b;
-        border-radius: 8px 0 0 8px;
-        font-size: 15px;
-    }
-
-    .custom-input-group .form-control,
-    .custom-input-group .form-select {
-        min-height: 46px;
-        border: 1px solid #dbe3ef;
-        border-left: 0;
-        border-radius: 0 8px 8px 0;
-        padding: 10px 13px;
-        color: #172554;
-        font-size: 13px;
-        box-shadow: none;
-        transition: .2s;
-    }
-
-        .custom-input-group .form-control:focus,
-        .custom-input-group .form-select:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
-            position: relative;
-            z-index: 2;
-        }
-
-    .custom-input-group:focus-within .input-group-text {
-        border-color: #3b82f6;
-        color: #2563eb;
-    }
-
-    .form-text {
-        color: #94a3b8;
-        font-size: 11px;
-        margin-top: 7px;
-        line-height: 1.6;
-    }
-
-    .field-validation-error {
-        display: block;
-        margin-top: 5px;
-        font-size: 12px;
-    }
-
-    .validation-summary-valid {
-        display: none;
-    }
-
-    .validation-summary-errors {
-        border-radius: 8px;
-        font-size: 13px;
-        margin-bottom: 22px;
-    }
-
-    /* Information Notice */
-
-    .info-notice {
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-        background: #eff6ff;
-        border: 1px solid #dbeafe;
-        border-radius: 9px;
-        padding: 14px 16px;
-        margin-top: 22px;
-        color: #1e40af;
-        font-size: 12px;
-        line-height: 1.7;
-    }
-
-        .info-notice i {
-            font-size: 17px;
-            margin-top: 1px;
-        }
-
-    /* Buttons */
-
-    .form-actions {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-top: 28px;
-        padding-top: 20px;
-        border-top: 1px solid #e5eaf2;
-    }
-
-    .btn-cancel,
-    .btn-save {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        border-radius: 8px;
-        padding: 10px 19px;
-        font-size: 13px;
-        font-weight: 650;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-    .btn-cancel {
-        background: #ffffff;
-        color: #475569;
-        border: 1px solid #dbe2ea;
-    }
-
-        .btn-cancel:hover {
-            background: #f1f5f9;
-            color: #172554;
-        }
-
-    .btn-save {
-        background: #1d4ed8;
-        color: #ffffff;
-        border: 1px solid #1d4ed8;
-    }
-
-        .btn-save:hover {
-            background: #1e40af;
-            color: #ffffff;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(29, 78, 216, .18);
-        }
-
-    /* Responsive */
-
-    @@media (max-width: 576px) {
-        .employee-page {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading h2 {
-            font-size: 20px;
-        }
-
-        .employee-summary-card,
-        .form-card {
-            padding: 18px;
-        }
-
-        .section-heading h5 {
-            font-size: 14px;
-        }
-
-        .form-actions {
-            flex-direction: column-reverse;
-            align-items: stretch;
-        }
-
-            .form-actions a,
-            .form-actions button {
-                width: 100%;
-            }
-    }
-</style>
-
-<div class="container-fluid px-3 px-lg-4 py-4">
-
-    <div class="employee-page">
-
-        <!-- Page Heading -->
-
-        <div class="page-heading">
-
-            <div class="page-icon">
-                <i class="bi bi-person-gear"></i>
-            </div>
-
-            <div>
-                <h2>Edit Employee</h2>
-                <p>Update the employee's information and role.</p>
-            </div>
-
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Edit Employee</h1>
+            <p class="nf-page-sub">Update staff profile details and workspace role permissions.</p>
         </div>
 
-        <!-- Employee Summary -->
-
-        <div class="employee-summary-card">
-
-            <div class="employee-summary">
-
-                <div class="employee-avatar">
-                    <i class="bi bi-person"></i>
-                </div>
-
-                <div>
-                    <h5>@Model.FullName</h5>
-                    <p>
-                        <i class="bi bi-person-badge me-1"></i>
-                        Editing Employee #@Model.UserId
-                    </p>
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Edit Employee Form -->
-
-        <div class="form-card">
-
-            <div class="section-heading">
-
-                <div>
-                    <h5>
-                        <i class="bi bi-pencil-square me-2 text-primary"></i>
-                        Employee Information
-                    </h5>
-
-                    <p>Update the employee's account details and permissions.</p>
-                </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-person-vcard"></i>
-                </div>
-
-            </div>
-
-            <hr class="section-divider" />
-
-            <form asp-controller="Admin"
-                  asp-action="EditEmployee"
-                  method="post">
-
-                <input type="hidden" asp-for="UserId" />
-
-                <div asp-validation-summary="ModelOnly"
-                     class="alert alert-danger"
-                     role="alert">
-                </div>
-
-                <div class="row g-4">
-
-                    <!-- Full Name -->
-
-                    <div class="col-md-6">
-
-                        <label asp-for="FullName" class="form-label">
-                            Full Name <span class="required">*</span>
-                        </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text">
-                                <i class="bi bi-person"></i>
-                            </span>
-
-                            <input asp-for="FullName"
-                                   class="form-control"
-                                   placeholder="Enter employee name" />
-
-                        </div>
-
-                        <span asp-validation-for="FullName"
-                              class="text-danger field-validation-error">
-                        </span>
-
-                    </div>
-
-                    <!-- Email -->
-
-                    <div class="col-md-6">
-
-                        <label asp-for="Email" class="form-label">
-                            Email Address <span class="required">*</span>
-                        </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text">
-                                <i class="bi bi-envelope"></i>
-                            </span>
-
-                            <input asp-for="Email"
-                                   class="form-control"
-                                   placeholder="employee@example.com" />
-
-                        </div>
-
-                        <span asp-validation-for="Email"
-                              class="text-danger field-validation-error">
-                        </span>
-
-                    </div>
-
-                    <!-- Employee Role -->
-
-                    <div class="col-12">
-
-                        <label asp-for="RoleId" class="form-label">
-                            Employee Role <span class="required">*</span>
-                        </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text">
-                                <i class="bi bi-person-gear"></i>
-                            </span>
-
-                            <select asp-for="RoleId"
-                                    asp-items="ViewBag.EmployeeRoles"
-                                    class="form-select">
-
-                                <option value="">Select a role</option>
-
-                            </select>
-
-                        </div>
-
-                        <span asp-validation-for="RoleId"
-                              class="text-danger field-validation-error">
-                        </span>
-
-                        <div class="form-text">
-                            The selected role determines which features and pages this employee can access.
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Information Notice -->
-
-                <div class="info-notice">
-
-                    <i class="bi bi-info-circle-fill"></i>
-
-                    <div>
-                        <strong>Account Information:</strong>
-                        Changes to the employee's role may affect their access permissions.
-                        Review the selected role before saving.
-                    </div>
-
-                </div>
-
-                <!-- Form Actions -->
-
-                <div class="form-actions">
-
-                    <a asp-controller="Admin"
-                       asp-action="Employees"
-                       class="btn-cancel">
-
-                        <i class="bi bi-arrow-left"></i>
-                        Back to Employees
-
-                    </a>
-
-                    <button type="submit" class="btn-save">
-
-                        <i class="bi bi-check-circle"></i>
-                        Save Changes
-
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-
+        <a asp-controller="Admin" asp-action="Employees" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Back to Team
+        </a>
     </div>
 
+    <div class="nf-entry-card">
+        <div class="nf-entry-header">
+            <div>
+                <h5>Employee Information</h5>
+                <p>Modify account details or reassign the employee's operational role.</p>
+            </div>
+            <div class="nf-entry-icon">
+                <i class="bi bi-person-gear"></i>
+            </div>
+        </div>
+
+        <form asp-controller="Admin" asp-action="EditEmployee" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="UserId" />
+
+            <div class="nf-entry-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label">
+                            Full Name <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input asp-for="FullName" class="form-control" maxlength="150" placeholder="Enter employee's full name" autocomplete="name" />
+                        </div>
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label">
+                            Email Address <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Email" type="email" class="form-control" maxlength="150" placeholder="employee@example.com" autocomplete="email" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="RoleId" class="form-label">
+                            Employee Role <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-gear"></i></span>
+                            <select asp-for="RoleId" asp-items="ViewBag.EmployeeRoles" class="form-select">
+                                <option value="">Select a role</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="RoleId" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="nf-callout">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <div>
+                        <strong>Note:</strong> Changing an employee's role immediately updates which pages and actions they can access.
+                    </div>
+                </div>
+            </div>
+
+            <div class="nf-entry-footer">
+                <a asp-controller="Admin" asp-action="Employees" class="btn btn-clear">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </a>
+                <button type="submit" class="nf-cta-btn">
+                    <i class="bi bi-check-circle"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

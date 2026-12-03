@@ -34,5 +34,9 @@ namespace NEXFIX.ViewModels
         public string? Notes { get; set; }
 
         public List<SelectListItem> PaymentMethods { get; set; } = new();
+
+        public bool IsSslCommerzConfigured { get; set; }
+
+        public bool IsSslCommerzSandbox { get; set; }
     }
 }

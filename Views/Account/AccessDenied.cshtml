@@ -4,311 +4,146 @@
 }
 
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-
     <title>@ViewData["Title"] - NEXFIX</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/nexfix-icon.svg" />
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/nexfix-theme.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/NEXFIX.styles.css" asp-append-version="true" />
 
     <style>
-            body {
-                background: #F4F6FA;
-                margin: 0;
-                min-height: 100vh;
-                display: flex;
-                flex-direction: column;
-            }
+        body {
+            background: #0B0D13;
+            color: #F1F5F9;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
 
-            /* EXACT DASHBOARD NAVBAR */
+        .nf-auth-nav {
+            height: 64px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(11, 13, 19, 0.86);
+            display: flex;
+            align-items: center;
+            padding: 0 28px;
+        }
 
-            .dashboard-navbar {
-                min-height: 68px;
-                background: #0B1220;
-                box-shadow: 0 2px 12px rgba(0,0,0,.12);
-            }
+        .nf-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-decoration: none;
+        }
 
-            .dashboard-brand {
-                color: #FFFFFF;
-                font-size: 23px;
-                font-weight: 800;
-                letter-spacing: -.5px;
-                text-decoration: none;
-                white-space: nowrap;
-            }
+        .nf-brand-mark {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-                .dashboard-brand:hover {
-                    color: #FFFFFF;
-                }
+        .nf-brand-mark img {
+            width: 34px;
+            height: 34px;
+            display: block;
+        }
 
-            .dashboard-nav .nav-link {
-                color: #CBD5E1;
-                font-size: 13px;
-                font-weight: 500;
-                padding: 10px 11px !important;
-                border-radius: 7px;
-                transition: .2s;
-                white-space: nowrap;
-            }
+        .access-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 16px;
+        }
 
-                .dashboard-nav .nav-link:hover {
-                    color: #FFFFFF;
-                    background: rgba(255,255,255,.09);
-                }
+        .access-card {
+            width: 100%;
+            max-width: 500px;
+            background: #131722;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 18px;
+            padding: 44px 36px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        }
 
-                .dashboard-nav .nav-link i {
-                    margin-right: 5px;
-                    font-size: 14px;
-                }
+        .access-icon {
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.32);
+            color: #F87171;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 22px;
+        }
 
-            .navbar-toggler {
-                border-color: rgba(255,255,255,.25);
-            }
+        .btn-nf-primary {
+            background: linear-gradient(135deg, #6366F1, #4F46E5);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
 
-                .navbar-toggler:focus {
-                    box-shadow: none;
-                }
-
-            .navbar-toggler-icon {
-                filter: invert(1);
-            }
-
-            /* ACCESS DENIED CONTENT */
-
-            .access-main {
-                flex: 1;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                padding: 50px 16px;
-            }
-
-            .access-card {
-                width: 100%;
-                max-width: 540px;
-                background: #FFFFFF;
-                padding: 55px 40px;
-                border-radius: 14px;
-                text-align: center;
-                box-shadow: 0 10px 35px rgba(15,23,42,.07);
-            }
-
-            .access-icon {
-                width: 85px;
-                height: 85px;
-                background: #FEF2F2;
-                color: #DC2626;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 38px;
-                margin: 0 auto 25px;
-            }
-
-            .access-title {
-                color: #0B1220;
-                font-size: 29px;
-                font-weight: 800;
-                margin-bottom: 14px;
-            }
-
-            .access-description {
-                color: #64748B;
-                font-size: 14px;
-                line-height: 1.8;
-                margin-bottom: 30px;
-            }
-
-            .access-actions {
-                display: flex;
-                justify-content: center;
-                flex-wrap: wrap;
-                gap: 12px;
-            }
-
-            .btn-home {
-                background: #2563EB;
-                color: white;
-                border: 1px solid #2563EB;
-                border-radius: 7px;
-                padding: 10px 20px;
-                font-size: 13px;
-                font-weight: 600;
-                text-decoration: none;
-                transition: .2s;
-            }
-
-                .btn-home:hover {
-                    background: #1D4ED8;
-                    color: white;
-                }
-
-            .btn-login {
-                background: white;
-                color: #334155;
-                border: 1px solid #CBD5E1;
-                border-radius: 7px;
-                padding: 10px 20px;
-                font-size: 13px;
-                font-weight: 600;
-                text-decoration: none;
-                transition: .2s;
-            }
-
-                .btn-login:hover {
-                    background: #F1F5F9;
-                    color: #0F172A;
-                }
-
-            /* FOOTER */
-
-            .dashboard-footer {
-                background: #FFFFFF;
-                border-top: 1px solid #E2E8F0;
-                padding: 16px 28px;
-                color: #64748B;
-                font-size: 12px;
-            }
-
-            @@media (max-width: 991.98px) {
-                .dashboard-nav {
-                    padding-top: 12px;
-                    padding-bottom: 12px;
-                }
-
-                    .dashboard-nav .nav-link {
-                        padding: 10px 12px !important;
-                    }
-            }
-
-            @@media (max-width: 576px) {
-                .access-card {
-                    padding: 40px 22px;
-                }
-
-                .access-title {
-                    font-size: 25px;
-                }
-
-                .access-actions {
-                    flex-direction: column;
-                }
-
-                    .access-actions a {
-                        width: 100%;
-                    }
-            }
+        .btn-nf-outline {
+            background: #181D2B;
+            color: #CBD5E1;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
     </style>
 </head>
-
 <body>
-
-    <!-- NAVBAR: MATCHES _DashboardLayout.cshtml -->
-
-    <header>
-        <nav class="navbar navbar-expand-lg dashboard-navbar">
-            <div class="container-fluid px-4">
-
-                <a class="dashboard-brand"
-                   asp-controller="Home"
-                   asp-action="Index">
-                    NEXFIX<span class="text-primary">.</span>
-                </a>
-
-                <button class="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#dashboardNavbar"
-                        aria-controls="dashboardNavbar"
-                        aria-expanded="false"
-                        aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="collapse navbar-collapse" id="dashboardNavbar">
-
-                    <ul class="navbar-nav ms-lg-4 me-auto dashboard-nav">
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-controller="Home"
-                               asp-action="Index">
-                                <i class="bi bi-house-door"></i>
-                                Home
-                            </a>
-                        </li>
-                    </ul>
-
-                </div>
-            </div>
-        </nav>
+    <header class="nf-auth-nav">
+        <a class="nf-brand" asp-controller="Home" asp-action="Index">
+            <div class="nf-brand-mark"><img src="~/images/nexfix-icon.svg" alt="NEXFIX" width="34" height="34" /></div>
+            <div>NEXFIX</div>
+        </a>
     </header>
 
-    <!-- ACCESS DENIED MESSAGE -->
-
     <main class="access-main">
-
         <div class="access-card">
-
             <div class="access-icon">
                 <i class="bi bi-shield-lock-fill"></i>
             </div>
-
-            <h1 class="access-title">
-                Access Denied
-            </h1>
-
-            <p class="access-description">
-                You do not have permission to access this page.
-                Your account may not have the required role or access privileges.
-                Please contact your administrator if you believe this is a mistake.
+            <h1 class="fw-bold mb-2" style="font-size: 26px;">Access Denied</h1>
+            <p class="small mb-4" style="color: #94A3B8; line-height: 1.7;">
+                You do not have permission to access this resource with your current role. Contact your workspace administrator if you need elevated privileges.
             </p>
-
-            <div class="access-actions">
-
-                <a asp-controller="Home"
-                   asp-action="Index"
-                   class="btn-home">
-                    <i class="bi bi-house-door me-1"></i>
-                    Back to Home
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <a asp-controller="Home" asp-action="Index" class="btn-nf-primary">
+                    <i class="bi bi-house-door me-1"></i> Back to Home
                 </a>
-
-                <a asp-controller="Account"
-                   asp-action="Login"
-                   class="btn-login">
-                    <i class="bi bi-box-arrow-in-right me-1"></i>
-                    Go to Login
+                <a asp-controller="Account" asp-action="Login" class="btn-nf-outline">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
                 </a>
-
             </div>
-
         </div>
-
     </main>
-
-    <!-- FOOTER -->
-
-    <footer class="dashboard-footer">
-        <div class="d-flex justify-content-between flex-wrap gap-2">
-            <span>
-                © @DateTime.Now.Year NEXFIX. All rights reserved.
-            </span>
-
-            <span>
-                Repair Shop Management Platform
-            </span>
-        </div>
-    </footer>
-
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-
 </body>
 </html>

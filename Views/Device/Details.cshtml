@@ -5,569 +5,148 @@
     ViewData["Title"] = "Device Details";
 }
 
-<style>
-    .device-page {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 5px 0 30px;
-    }
+<div class="nf-detail-wrap">
 
-    .page-heading {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-    }
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Device Details</h1>
+            <p class="nf-page-sub">Hardware specifications, owner profile, and intake problem notes.</p>
+        </div>
 
-    .page-icon {
-        width: 52px;
-        height: 52px;
-        background: #e8efff;
-        color: #1d4ed8;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 23px;
-        flex-shrink: 0;
-    }
+        <a asp-controller="Device" asp-action="Index" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Back to Devices
+        </a>
+    </div>
 
-    .page-heading h2 {
-        color: #172554;
-        font-size: 23px;
-        font-weight: 750;
-        margin: 0 0 4px;
-    }
-
-    .page-heading p {
-        color: #64748b;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    .device-profile-card,
-    .details-card {
-        background: #fff;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        padding: 21px 24px;
-        box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
-    }
-
-    .device-avatar {
-        width: 58px;
-        height: 58px;
-        background: #e8efff;
-        color: #1d4ed8;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 27px;
-        flex-shrink: 0;
-    }
-
-    .device-name {
-        color: #172554;
-        font-size: 19px;
-        font-weight: 750;
-        margin-bottom: 5px;
-        overflow-wrap: anywhere;
-    }
-
-    .device-type-badge {
-        display: inline-flex;
-        align-items: center;
-        background: #e8efff;
-        color: #1d4ed8;
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 650;
-    }
-
-    .device-id {
-        color: #64748b;
-        font-size: 12px;
-    }
-
-    .section-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-    }
-
-        .section-heading h5 {
-            color: #172554;
-            font-size: 16px;
-            font-weight: 750;
-            margin-bottom: 4px;
-        }
-
-        .section-heading p {
-            color: #64748b;
-            font-size: 12px;
-            margin: 0;
-        }
-
-    .section-icon {
-        width: 38px;
-        height: 38px;
-        background: #e8efff;
-        color: #1d4ed8;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 17px;
-        flex-shrink: 0;
-    }
-
-    .section-divider {
-        border-color: #e5eaf2;
-        margin: 17px 0 20px;
-        opacity: 1;
-    }
-
-    .detail-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        min-height: 48px;
-    }
-
-    .detail-icon {
-        width: 38px;
-        height: 38px;
-        background: #f1f5f9;
-        color: #1d4ed8;
-        border-radius: 9px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
-        flex-shrink: 0;
-    }
-
-    .detail-label {
-        color: #64748b;
-        font-size: 12px;
-        font-weight: 500;
-        margin-bottom: 4px;
-    }
-
-    .detail-value {
-        color: #172554;
-        font-size: 14px;
-        font-weight: 650;
-        overflow-wrap: anywhere;
-    }
-
-    .description-box {
-        background: #f8fafc;
-        border: 1px solid #e5eaf2;
-        border-radius: 9px;
-        padding: 13px 15px;
-        min-height: 55px;
-        color: #334155;
-        font-size: 13px;
-        line-height: 1.6;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-
-    .description-icon {
-        color: #1d4ed8;
-    }
-
-    .btn-primary {
-        background: #1d4ed8;
-        border-color: #1d4ed8;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        padding: 9px 16px;
-    }
-
-        .btn-primary:hover {
-            background: #1e40af;
-            border-color: #1e40af;
-        }
-
-    .btn-outline-secondary {
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        padding: 9px 15px;
-    }
-
-    @@media (max-width: 576px) {
-        .device-profile-card,
-        .details-card {
-            padding: 17px;
-        }
-
-        .page-heading h2 {
-            font-size: 20px;
-        }
-
-        .device-profile-card .btn {
-            width: 100%;
-        }
-    }
-</style>
-
-<div class="container-fluid px-3 px-lg-4 py-4">
-
-    <div class="device-page">
-
-        <!-- Page Header -->
-
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-
-            <div class="page-heading">
-
-                <div class="page-icon">
-                    <i class="bi bi-laptop"></i>
-                </div>
-
-                <div>
-                    <h2>Device Details</h2>
-                    <p>View complete device and customer information.</p>
-                </div>
-
+    <!-- HERO BANNER -->
+    <div class="nf-hero-banner">
+        <div class="d-flex align-items-center gap-3">
+            <div class="nf-hero-avatar">
+                <i class="bi bi-pc-display"></i>
             </div>
+            <div>
+                <div class="nf-hero-eyebrow">Registered Hardware · #@Model.DeviceId</div>
+                <h2 class="nf-hero-title">@Model.Brand @Model.Model</h2>
+                <div class="nf-hero-sub">
+                    <i class="bi bi-calendar3 me-1"></i> Registered @Model.CreatedAt.ToLocalTime().ToString("dd MMMM yyyy, hh:mm tt")
+                </div>
+            </div>
+        </div>
 
-            <a asp-controller="Device"
-               asp-action="Index"
-               class="btn btn-outline-secondary">
-
-                <i class="bi bi-arrow-left me-1"></i>
-                Back to Devices
-
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="nf-pill nf-pill-parts">
+                <i class="bi bi-device-hdd"></i>@Model.DeviceType
+            </span>
+            <a asp-controller="Device" asp-action="Edit" asp-route-id="@Model.DeviceId" class="nf-cta-btn">
+                <i class="bi bi-pencil-square"></i> Edit Device
             </a>
+        </div>
+    </div>
 
+    <div class="row g-3 mb-3">
+        <!-- HARDWARE SPECS -->
+        <div class="col-lg-6">
+            <div class="nf-detail-card">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-laptop"></i> Device Information</h6>
+                    <span>Technical details</span>
+                </div>
+                <div class="nf-detail-card-body">
+                    <div class="nf-kv-grid">
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Device Type</span>
+                            <span class="nf-kv-value">@Model.DeviceType</span>
+                        </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Brand</span>
+                            <span class="nf-kv-value">@Model.Brand</span>
+                        </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Model</span>
+                            <span class="nf-kv-value">@Model.Model</span>
+                        </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Serial Number</span>
+                            <span class="nf-kv-value nf-mono @(string.IsNullOrWhiteSpace(Model.SerialNumber) ? "muted" : "")">
+                                @(string.IsNullOrWhiteSpace(Model.SerialNumber) ? "Not provided" : Model.SerialNumber)
+                            </span>
+                        </div>
+                        <div class="nf-kv-item full">
+                            <span class="nf-kv-label">Registration Date</span>
+                            <span class="nf-kv-value nf-mono">@Model.CreatedAt.ToLocalTime().ToString("dd MMMM yyyy, hh:mm tt")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- Device Profile -->
-
-        <div class="device-profile-card mb-3">
-
-            <div class="d-flex align-items-center gap-3 flex-wrap">
-
-                <div class="device-avatar">
-                    <i class="bi bi-pc-display"></i>
+        <!-- CUSTOMER OWNERSHIP -->
+        <div class="col-lg-6">
+            <div class="nf-detail-card">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-person-vcard"></i> Owner Information</h6>
+                    <span>Associated customer</span>
                 </div>
-
-                <div class="flex-grow-1">
-
-                    <h4 class="device-name">
-                        @Model.Brand @Model.Model
-                    </h4>
-
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-
-                        <span class="device-type-badge">
-                            <i class="bi bi-device-hdd me-1"></i>
-                            @Model.DeviceType
-                        </span>
-
-                        <span class="device-id">
-                            Device #@Model.DeviceId
-                        </span>
-
+                <div class="nf-detail-card-body">
+                    <div class="nf-kv-grid">
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Customer Name</span>
+                            <span class="nf-kv-value">@(Model.Customer?.FullName ?? "Unknown")</span>
+                        </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Phone Number</span>
+                            <span class="nf-kv-value nf-mono">@(Model.Customer?.Phone ?? "Not available")</span>
+                        </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Email Address</span>
+                            <span class="nf-kv-value @(string.IsNullOrWhiteSpace(Model.Customer?.Email) ? "muted" : "")">
+                                @(string.IsNullOrWhiteSpace(Model.Customer?.Email) ? "Not provided" : Model.Customer!.Email)
+                            </span>
+                        </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Address</span>
+                            <span class="nf-kv-value @(string.IsNullOrWhiteSpace(Model.Customer?.Address) ? "muted" : "")">
+                                @(string.IsNullOrWhiteSpace(Model.Customer?.Address) ? "Not provided" : Model.Customer!.Address)
+                            </span>
+                        </div>
                     </div>
-
                 </div>
-
-                <a asp-controller="Device"
-                   asp-action="Edit"
-                   asp-route-id="@Model.DeviceId"
-                   class="btn btn-primary">
-
-                    <i class="bi bi-pencil-square me-1"></i>
-                    Edit Device
-
-                </a>
-
             </div>
-
         </div>
 
-        <!-- Device Information -->
-
-        <div class="details-card mb-3">
-
-            <div class="section-heading">
-
-                <div>
-                    <h5>Device Information</h5>
-                    <p>Technical details and registration information</p>
+        <!-- PROBLEM NOTES -->
+        <div class="col-12">
+            <div class="nf-detail-card">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-clipboard2-pulse"></i> Problem Description</h6>
+                    <span>Reported condition at intake</span>
                 </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-laptop"></i>
+                <div class="nf-detail-card-body">
+                    <div class="nf-prose-box">
+                        @(string.IsNullOrWhiteSpace(Model.ProblemDescription) ? "No problem description provided." : Model.ProblemDescription)
+                    </div>
                 </div>
-
             </div>
+        </div>
+    </div>
 
-            <hr class="section-divider" />
-
-            <div class="row g-3">
-
-                <!-- Device Type -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-device-hdd"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Device Type</div>
-                            <div class="detail-value">@Model.DeviceType</div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Brand -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-tag"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Brand</div>
-                            <div class="detail-value">@Model.Brand</div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Model -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-box"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Model</div>
-                            <div class="detail-value">@Model.Model</div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Serial Number -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-upc-scan"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Serial Number</div>
-
-                            <div class="detail-value">
-                                @(string.IsNullOrWhiteSpace(Model.SerialNumber)
-                                    ? "Not provided"
-                                    : Model.SerialNumber)
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Registration Date -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-calendar3"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Registration Date</div>
-
-                            <div class="detail-value">
-                                @Model.CreatedAt.ToLocalTime().ToString("dd MMMM yyyy, hh:mm tt")
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
+    <!-- ACTIONS -->
+    <div class="nf-action-bar">
+        <div>
+            <div class="fw-bold small" style="color: var(--nf-text);">
+                <i class="bi bi-lightning-charge me-1" style="color: var(--nf-primary);"></i>Device Actions
             </div>
-
+            <div style="font-size:11.5px; color: var(--nf-muted);">Update specifications or return to device registry.</div>
         </div>
 
-        <!-- Problem Description -->
-
-        <div class="details-card mb-3">
-
-            <div class="section-heading">
-
-                <div>
-                    <h5>Problem Description</h5>
-                    <p>Reported issue associated with this device</p>
-                </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-clipboard2-pulse"></i>
-                </div>
-
-            </div>
-
-            <hr class="section-divider" />
-
-            <div class="description-box">
-                <i class="bi bi-chat-left-text me-2 description-icon"></i>
-
-                @(string.IsNullOrWhiteSpace(Model.ProblemDescription)
-                    ? "No problem description provided."
-                    : Model.ProblemDescription)
-            </div>
-
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a asp-controller="Device" asp-action="Index" class="btn btn-clear">
+                <i class="bi bi-arrow-left me-1"></i> Back to Registry
+            </a>
+            <a asp-controller="Device" asp-action="Edit" asp-route-id="@Model.DeviceId" class="nf-cta-btn">
+                <i class="bi bi-pencil-square"></i> Edit Device
+            </a>
         </div>
-
-        <!-- Customer Information -->
-
-        <div class="details-card">
-
-            <div class="section-heading">
-
-                <div>
-                    <h5>Customer Information</h5>
-                    <p>Customer associated with this registered device</p>
-                </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-person-vcard"></i>
-                </div>
-
-            </div>
-
-            <hr class="section-divider" />
-
-            <div class="row g-3">
-
-                <!-- Customer Name -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-person"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Customer Name</div>
-
-                            <div class="detail-value">
-                                @(Model.Customer?.FullName ?? "Unknown")
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Phone -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-telephone"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Phone Number</div>
-
-                            <div class="detail-value">
-                                @(Model.Customer?.Phone ?? "Not available")
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Email -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-envelope"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Email Address</div>
-
-                            <div class="detail-value">
-                                @(string.IsNullOrWhiteSpace(Model.Customer?.Email)
-                                    ? "Not provided"
-                                    : Model.Customer.Email)
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Address -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-geo-alt"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Customer Address</div>
-
-                            <div class="detail-value">
-                                @(string.IsNullOrWhiteSpace(Model.Customer?.Address)
-                                    ? "Not provided"
-                                    : Model.Customer.Address)
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
     </div>
 
 </div>

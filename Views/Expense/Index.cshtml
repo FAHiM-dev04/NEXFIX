@@ -2,1041 +2,250 @@
 
 @{
     Layout = "_DashboardLayout";
-    ViewData["Title"] = "Expense History";
+    ViewData["Title"] = "Expenses";
 
     decimal totalExpenses = Convert.ToDecimal(ViewBag.TotalExpenses ?? 0m);
     int totalRecords = Convert.ToInt32(ViewBag.TotalRecords ?? 0);
-
     bool canExport = User.IsInRole("Admin") || User.IsInRole("Manager");
 }
 
-<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css"
-      rel="stylesheet" />
-
-<style>
-    .expense-management {
-        padding: 10px 5px 30px;
-    }
-
-    .page-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 18px;
-        margin-bottom: 28px;
-    }
-
-        .page-heading h2 {
-            color: #172554;
-            font-size: 25px;
-            font-weight: 750;
-            margin-bottom: 5px;
-        }
-
-        .page-heading p {
-            color: #64748b;
-            font-size: 14px;
-            margin: 0;
-        }
-
-    .heading-content {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .heading-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 13px;
-        background: #e8efff;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-        flex-shrink: 0;
-    }
-
-    .btn-add-expense {
-        background: #1d4ed8;
-        color: white;
-        border: 1px solid #1d4ed8;
-        border-radius: 8px;
-        padding: 11px 18px;
-        font-size: 14px;
-        font-weight: 650;
-        text-decoration: none;
-        transition: .2s;
-        white-space: nowrap;
-    }
-
-        .btn-add-expense:hover {
-            background: #1e40af;
-            color: white;
-            border-color: #1e40af;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(29, 78, 216, .2);
-        }
-
-    /* EXPORT BUTTONS */
-
-    .btn-export {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        border-radius: 8px;
-        padding: 10px 15px;
-        font-size: 13px;
-        font-weight: 650;
-        text-decoration: none;
-        white-space: nowrap;
-        transition: .2s;
-    }
-
-    .btn-export-pdf {
-        background: #fff1f2;
-        color: #be123c;
-        border: 1px solid #fecdd3;
-    }
-
-        .btn-export-pdf:hover {
-            background: #ffe4e6;
-            color: #9f1239;
-        }
-
-    .btn-export-excel {
-        background: #f0fdf4;
-        color: #15803d;
-        border: 1px solid #bbf7d0;
-    }
-
-        .btn-export-excel:hover {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-    .summary-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
-        margin-bottom: 25px;
-    }
-
-    .summary-card {
-        background: white;
-        border: 1px solid #e5eaf2;
-        border-radius: 14px;
-        padding: 21px 23px;
-        box-shadow: 0 5px 22px rgba(15, 23, 42, .04);
-        display: flex;
-        align-items: center;
-        gap: 16px;
-    }
-
-    .summary-icon {
-        width: 49px;
-        height: 49px;
-        border-radius: 12px;
-        background: #eff6ff;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 22px;
-        flex-shrink: 0;
-    }
-
-    .summary-label {
-        color: #64748b;
-        font-size: 12px;
-        margin-bottom: 5px;
-    }
-
-    .summary-value {
-        color: #172554;
-        font-size: 21px;
-        font-weight: 750;
-        margin: 0;
-    }
-
-    .repair-card {
-        background: white;
-        border: 1px solid #e5eaf2;
-        border-radius: 14px;
-        box-shadow: 0 5px 22px rgba(15, 23, 42, .05);
-        overflow: hidden;
-    }
-
-    .card-top {
-        padding: 22px 25px;
-        border-bottom: 1px solid #edf0f5;
-        background: #fbfcfe;
-    }
-
-        .card-top h5 {
-            color: #172554;
-            font-size: 16px;
-            font-weight: 700;
-            margin: 0 0 5px;
-        }
-
-        .card-top p {
-            color: #64748b;
-            font-size: 12px;
-            margin: 0;
-        }
-
-    .card-content {
-        padding: 24px 25px;
-    }
-
-    .search-input {
-        min-height: 48px;
-        border: 1px solid #dbe2ea;
-        border-radius: 8px;
-        font-size: 14px;
-        padding: 10px 14px;
-        box-shadow: none;
-    }
-
-        .search-input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
-        }
-
-    .btn-search {
-        min-height: 48px;
-        background: #172554;
-        color: white;
-        border: 1px solid #172554;
-        border-radius: 8px;
-        padding: 10px 19px;
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-        .btn-search:hover {
-            background: #243b75;
-            color: white;
-        }
-
-    .btn-clear {
-        min-height: 48px;
-        display: inline-flex;
-        align-items: center;
-        border: 1px solid #dbe2ea;
-        color: #475569;
-        background: white;
-        border-radius: 8px;
-        padding: 10px 17px;
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-        .btn-clear:hover {
-            background: #f1f5f9;
-            color: #172554;
-        }
-
-    .table-responsive {
-        border: 1px solid #edf0f5;
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    #expensesTable {
-        font-size: 13px;
-        width: 100%;
-    }
-
-    .tabulator {
-        border: none;
-        background: white;
-        font-family: inherit;
-    }
-
-        .tabulator .tabulator-header {
-            background: #172554;
-            color: white;
-            border-bottom: none;
-        }
-
-            .tabulator .tabulator-header .tabulator-col {
-                background: #172554;
-                color: white;
-                border-right: none;
-            }
-
-                .tabulator .tabulator-header .tabulator-col:hover {
-                    background: #243b75;
-                }
-
-                .tabulator .tabulator-header .tabulator-col .tabulator-col-content {
-                    padding: 16px 15px;
-                }
-
-                .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
-                    font-size: 12px;
-                    font-weight: 650;
-                    white-space: nowrap;
-                }
-
-                .tabulator .tabulator-header .tabulator-col .tabulator-col-sorter {
-                    color: white;
-                }
-
-                .tabulator .tabulator-header .tabulator-col .tabulator-arrow {
-                    border-bottom-color: white;
-                }
-
-                .tabulator .tabulator-header .tabulator-col.tabulator-col-sorter-element {
-                    cursor: pointer;
-                }
-
-    .tabulator-row {
-        background: white;
-        border-bottom: 1px solid #edf0f5;
-        min-height: 52px;
-        transition: background .2s;
-    }
-
-        .tabulator-row:hover {
-            background: #f8faff !important;
-        }
-
-        .tabulator-row:last-child {
-            border-bottom: none;
-        }
-
-        .tabulator-row .tabulator-cell {
-            padding: 16px 15px;
-            color: #475569;
-            font-size: 13px;
-            border-right: none;
-            vertical-align: middle;
-        }
-
-            .tabulator-row .tabulator-cell:last-child {
-                overflow: visible;
-            }
-
-    .expense-date {
-        color: #475569;
-        white-space: nowrap;
-    }
-
-    .expense-category {
-        color: #172554;
-        font-weight: 650;
-    }
-
-    .expense-description {
-        color: #475569;
-        font-weight: 500;
-    }
-
-    .expense-amount {
-        color: #172554;
-        font-weight: 750;
-        white-space: nowrap;
-    }
-
-    .payment-method {
-        display: inline-block;
-        background: #eff6ff;
-        color: #1d4ed8;
-        padding: 5px 10px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 650;
-        white-space: nowrap;
-    }
-
-    .expense-notes {
-        color: #64748b;
-    }
-
-    .not-provided {
-        color: #94a3b8;
-        font-style: italic;
-        font-size: 12px;
-    }
-
-    .action-buttons {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        flex-wrap: nowrap;
-    }
-
-    .action-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        border-radius: 7px;
-        padding: 7px 10px;
-        font-size: 12px;
-        font-weight: 600;
-        text-decoration: none;
-        white-space: nowrap;
-        transition: .2s;
-    }
-
-    .btn-view {
-        color: #1d4ed8;
-        background: #eff6ff;
-        border: 1px solid #dbeafe;
-    }
-
-        .btn-view:hover {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
-    .total-records {
-        color: #64748b;
-        font-size: 12px;
-        margin-top: 18px;
-    }
-
-    .empty-state {
-        padding: 55px 20px;
-        text-align: center;
-        color: #94a3b8;
-        font-size: 13px;
-    }
-
-    .empty-icon {
-        width: 70px;
-        height: 70px;
-        border-radius: 18px;
-        background: #eff6ff;
-        color: #3b82f6;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 32px;
-        margin: 0 auto 18px;
-    }
-
-    .empty-state h5 {
-        color: #172554;
-        font-weight: 700;
-        font-size: 17px;
-        margin-bottom: 7px;
-    }
-
-    .empty-state p {
-        color: #94a3b8;
-        font-size: 13px;
-        margin-bottom: 0;
-    }
-
-    .table-error {
-        display: none;
-        background: #fef2f2;
-        color: #b91c1c;
-        padding: 12px;
-        border-radius: 8px;
-        font-size: 13px;
-        margin-bottom: 15px;
-    }
-
-    .success-alert,
-    .error-alert {
-        border-radius: 9px;
-        font-size: 13px;
-    }
-
-    .tabulator .tabulator-footer {
-        background: #fbfcfe;
-        border-top: 1px solid #edf0f5;
-        padding: 10px 12px;
-        color: #475569;
-    }
-
-        .tabulator .tabulator-footer .tabulator-page {
-            border: 1px solid #dbe2ea;
-            border-radius: 6px;
-            padding: 5px 9px;
-            margin: 0 2px;
-            background: white;
-            color: #475569;
-        }
-
-            .tabulator .tabulator-footer .tabulator-page.active {
-                background: #172554;
-                border-color: #172554;
-                color: white;
-            }
-
-            .tabulator .tabulator-footer .tabulator-page:disabled {
-                opacity: .4;
-            }
-
-        .tabulator .tabulator-footer .tabulator-page-size {
-            border: 1px solid #dbe2ea;
-            border-radius: 6px;
-            padding: 6px 9px;
-            color: #475569;
-            background: white;
-        }
-
-    @@media (max-width: 768px) {
-        .expense-management {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading h2 {
-            font-size: 21px;
-        }
-
-        .heading-content {
-            gap: 11px;
-        }
-
-        .card-content {
-            padding: 17px;
-        }
-
-        .card-top {
-            padding: 18px;
-        }
-
-        .btn-add-expense {
-            width: 100%;
-            text-align: center;
-        }
-
-        .summary-grid {
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-    }
-</style>
-
-<div class="expense-management">
-
-    <div class="page-heading">
-
-        <div class="heading-content">
-
-            <div class="heading-icon">
-                <i class="bi bi-wallet2"></i>
-            </div>
-
-            <div>
-                <h2>Expense History</h2>
-                <p>Track and manage your company's expenses.</p>
-            </div>
-
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet" />
+
+<div class="container-fluid px-0">
+
+    <!-- UNIFIED PAGE HEADER -->
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Expenses</h1>
+            <p class="nf-page-sub">Track, filter, and audit company operating expenses.</p>
         </div>
 
-        <a asp-controller="Expense"
-           asp-action="Create"
-           class="btn-add-expense">
-
-            <i class="bi bi-plus-lg me-2"></i>
-            Add New Expense
-
-        </a>
-
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            @if (canExport)
+            {
+                <a id="exportPdfButton" href="@Url.Action("Pdf", "ExpenseExport")" class="btn-export btn-export-pdf btn btn-sm">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
+                </a>
+                <a id="exportExcelButton" href="@Url.Action("Excel", "ExpenseExport")" class="btn-export btn-export-excel btn btn-sm">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i> Excel
+                </a>
+            }
+            <a asp-controller="Expense" asp-action="Create" class="nf-cta-btn">
+                <i class="bi bi-plus-lg"></i>
+                <span>Add Expense</span>
+            </a>
+        </div>
     </div>
 
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show success-alert"
-             role="alert">
-
-            <i class="bi bi-check-circle-fill me-2"></i>
-            @TempData["SuccessMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert">
-            </button>
-
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show error-alert"
-             role="alert">
-
-            <i class="bi bi-exclamation-circle-fill me-2"></i>
-            @TempData["ErrorMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert">
-            </button>
-
+        <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
 
-    <!-- SUMMARY CARDS -->
-    <div class="summary-grid">
-
-        <div class="summary-card">
-
-            <div class="summary-icon">
-                <i class="bi bi-cash-stack"></i>
+    <!-- SUMMARY KPI ROW -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #EF4444;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Total Expenses</span>
+                    <span class="nf-kpi-badge rose">Outflow</span>
+                </div>
+                <div class="nf-kpi-value nf-mono">৳@totalExpenses.ToString("N2")</div>
+                <div class="nf-kpi-sub">Cumulative recorded operating costs</div>
             </div>
-
-            <div>
-                <div class="summary-label">Total Expenses</div>
-
-                <h4 class="summary-value">
-                    ৳@totalExpenses.ToString("N2")
-                </h4>
-            </div>
-
         </div>
-
-        <div class="summary-card">
-
-            <div class="summary-icon">
-                <i class="bi bi-receipt"></i>
+        <div class="col-md-6">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #6366F1;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Expense Entries</span>
+                    <span class="nf-kpi-badge indigo">Records</span>
+                </div>
+                <div class="nf-kpi-value nf-mono">@totalRecords.ToString("N0")</div>
+                <div class="nf-kpi-sub">Logged business expense items</div>
             </div>
-
-            <div>
-                <div class="summary-label">Expense Records</div>
-
-                <h4 class="summary-value">
-                    @totalRecords.ToString("N0")
-                </h4>
-            </div>
-
         </div>
-
     </div>
 
-    <div class="repair-card">
-
-        <div class="card-top">
-
-            <h5>
-                <i class="bi bi-receipt-cutoff me-2"></i>
-                Expense Directory
-            </h5>
-
-            <p>
-                View, search, sort and manage your expense records.
-            </p>
-
+    <!-- UNIFIED WORKSPACE CARD -->
+    <div class="nf-workspace-card">
+        <div class="nf-workspace-toolbar">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text"
+                               id="expenseSearch"
+                               class="form-control search-input"
+                               placeholder="Search by category, description, method or notes..." />
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-search" id="searchButton">Search</button>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-clear" id="clearButton">Reset</button>
+                </div>
+                <div class="col ms-auto text-md-end">
+                    <span class="small" id="recordCount" style="color: var(--nf-muted);">Loading expenses...</span>
+                </div>
+            </div>
         </div>
 
-        <div class="card-content">
-
-            <!-- SEARCH -->
-            <div class="row g-2 mb-4">
-
-                <div class="col-md-6">
-
-                    <input type="text"
-                           id="expenseSearch"
-                           class="form-control search-input"
-                           placeholder="Search by category, description, payment method or notes..." />
-
-                </div>
-
-                <div class="col-auto">
-
-                    <button type="button"
-                            class="btn-search"
-                            id="searchButton">
-
-                        <i class="bi bi-search me-1"></i>
-                        Search
-
-                    </button>
-
-                </div>
-
-                <div class="col-auto">
-
-                    <button type="button"
-                            class="btn-clear"
-                            id="clearButton">
-
-                        <i class="bi bi-x-circle me-1"></i>
-                        Clear
-
-                    </button>
-
-                </div>
-
-            </div>
-
-            <!-- EXPORT BUTTONS: BELOW SEARCH -->
-            @if (canExport)
-            {
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-
-                    <a id="exportPdfButton"
-                       href="@Url.Action("Pdf", "ExpenseExport")"
-                       class="btn-export btn-export-pdf">
-
-                        <i class="bi bi-file-earmark-pdf"></i>
-                        Export PDF
-
-                    </a>
-
-                    <a id="exportExcelButton"
-                       href="@Url.Action("Excel", "ExpenseExport")"
-                       class="btn-export btn-export-excel">
-
-                        <i class="bi bi-file-earmark-excel"></i>
-                        Export Excel
-
-                    </a>
-
-                </div>
-            }
-
-            <div class="table-error" id="tableError">
-
+        <div class="nf-workspace-body">
+            <div class="alert alert-danger mb-3" id="tableError" style="display:none;">
                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
                 Unable to load expenses. Please refresh the page and try again.
-
             </div>
 
             <div class="table-responsive">
-
                 <div id="expensesTable"></div>
-
             </div>
-
-            <div class="total-records" id="recordCount">
-
-                <i class="bi bi-receipt me-1"></i>
-                Loading expenses...
-
-            </div>
-
         </div>
-
     </div>
-
 </div>
 
 <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-
         const dataUrl = '@Url.Action("Index", "Expense")';
         const detailsUrl = '@Url.Action("Details", "Expense")';
-
         const pdfExportUrl = '@Url.Action("Pdf", "ExpenseExport")';
         const excelExportUrl = '@Url.Action("Excel", "ExpenseExport")';
 
         const pdfButton = document.getElementById("exportPdfButton");
         const excelButton = document.getElementById("exportExcelButton");
-
-        let currentSearch = "";
-        let table = null;
-
         const tableError = document.getElementById("tableError");
         const recordCount = document.getElementById("recordCount");
         const searchInput = document.getElementById("expenseSearch");
 
-        // UPDATE EXPORT LINKS WITH CURRENT SEARCH
+        let currentSearch = "";
+        let table = null;
+
         function updateExportLinks() {
-
-            const searchQuery =
-                "?search=" + encodeURIComponent(currentSearch);
-
-            if (pdfButton) {
-                pdfButton.href = pdfExportUrl + searchQuery;
-            }
-
-            if (excelButton) {
-                excelButton.href = excelExportUrl + searchQuery;
-            }
+            const searchQuery = "?search=" + encodeURIComponent(currentSearch);
+            if (pdfButton) pdfButton.href = pdfExportUrl + searchQuery;
+            if (excelButton) excelButton.href = excelExportUrl + searchQuery;
         }
 
         function escapeHtml(value) {
-
-            return String(value ?? "").replace(/[&<>"']/g, function (character) {
-
-                return {
-                    "&": "&amp;",
-                    "<": "&lt;",
-                    ">": "&gt;",
-                    '"': "&quot;",
-                    "'": "&#39;"
-                }[character];
-
-            });
-        }
-
-        function dateFormatter(cell) {
-
-            const value = cell.getValue();
-
-            if (!value) {
-                return `<span class="not-provided">Not provided</span>`;
-            }
-
-            const date = new Date(value);
-
-            if (Number.isNaN(date.getTime())) {
-                return escapeHtml(value);
-            }
-
-            return `
-                    <span class="expense-date">
-                        <i class="bi bi-calendar3 me-1"></i>
-                        ${escapeHtml(date.toLocaleDateString())}
-                    </span>`;
-        }
-
-        function categoryFormatter(cell) {
-
-            const value = cell.getValue();
-
-            if (!value) {
-                return `<span class="not-provided">Not provided</span>`;
-            }
-
-            return `
-                    <span class="expense-category">
-                        ${escapeHtml(value)}
-                    </span>`;
-        }
-
-        function descriptionFormatter(cell) {
-
-            const value = cell.getValue();
-
-            if (!value) {
-                return `<span class="not-provided">Not provided</span>`;
-            }
-
-            return `
-                    <span class="expense-description">
-                        ${escapeHtml(value)}
-                    </span>`;
-        }
-
-        function paymentMethodFormatter(cell) {
-
-            const value = cell.getValue();
-
-            if (!value) {
-                return `<span class="not-provided">Not provided</span>`;
-            }
-
-            return `
-                    <span class="payment-method">
-                        ${escapeHtml(value)}
-                    </span>`;
-        }
-
-        function amountFormatter(cell) {
-
-            const value = Number(cell.getValue() ?? 0);
-
-            return `
-                    <span class="expense-amount">
-                        ৳${value.toLocaleString("en-BD", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            })}
-                    </span>`;
-        }
-
-        function notesFormatter(cell) {
-
-            const value = cell.getValue();
-
-            if (!value) {
-                return `<span class="not-provided">No notes</span>`;
-            }
-
-            return `
-                    <span class="expense-notes">
-                        ${escapeHtml(value)}
-                    </span>`;
-        }
-
-        function actionFormatter(cell) {
-
-            const row = cell.getRow().getData();
-            const id = encodeURIComponent(row.expenseId);
-
-            return `
-                    <div class="action-buttons">
-
-                        <a class="action-btn btn-view"
-                           href="${detailsUrl}?id=${id}"
-                           title="View Expense Details">
-
-                            <i class="bi bi-eye"></i>
-                            View
-
-                        </a>
-
-                    </div>`;
+            return String(value ?? "").replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
         }
 
         table = new Tabulator("#expensesTable", {
-
             ajaxURL: dataUrl,
             ajaxConfig: "GET",
-
-            // REMOTE SORTING
             sortMode: "remote",
             columnHeaderSortMulti: false,
             headerSortClickElement: "header",
-
-            // REMOTE PAGINATION
             pagination: true,
             paginationMode: "remote",
             paginationSize: 20,
             paginationSizeSelector: [10, 20, 50, 100],
-
-            // REMOTE FILTERING
             filterMode: "remote",
-
             layout: "fitColumns",
             responsiveLayout: "collapse",
-
-            placeholder: `
-                    <div class="empty-state">
-
-                        <div class="empty-icon">
-                            <i class="bi bi-receipt"></i>
-                        </div>
-
-                        <h5>No Expenses Found</h5>
-
-                        <p>
-                            No expense records are available.
-                            Add your first expense to get started.
-                        </p>
-
-                    </div>`,
-
-            // REQUEST URL
+            placeholder: `<div class="empty-state"><div class="empty-icon mx-auto mb-2 d-flex align-items-center justify-content-center"><i class="bi bi-receipt"></i></div><h5>No Expenses Found</h5><p>Add your first expense to get started.</p></div>`,
             ajaxURLGenerator: function (url, config, params) {
-
                 const query = new URLSearchParams();
-
                 query.set("data", "true");
                 query.set("page", params.page ?? 1);
                 query.set("size", params.size ?? 20);
                 query.set("search", currentSearch);
-
                 const activeSorters = table
-                    ? table.getSorters().map(function (sorter) {
-
-                        return {
-                            field: sorter.field,
-                            dir: sorter.dir
-                        };
-
-                    })
+                    ? table.getSorters().map(s => ({ field: s.field, dir: s.dir }))
                     : [];
-
                 query.set("sorters", JSON.stringify(activeSorters));
-
-                const requestUrl = `${url}?${query.toString()}`;
-
-                console.log("Active Expense sorters:", activeSorters);
-                console.log("Expense request:", requestUrl);
-
-                return requestUrl;
+                return `${url}?${query.toString()}`;
             },
-
             ajaxResponse: function (url, params, response) {
-
                 tableError.style.display = "none";
-
                 const total = response.totalRecords ?? 0;
-
-                recordCount.innerHTML = `
-                        <i class="bi bi-receipt me-1"></i>
-                        Total expense records:
-                        <strong>${total.toLocaleString()}</strong>
-                    `;
-
+                recordCount.innerHTML = `<i class="bi bi-receipt me-1"></i><strong>${total.toLocaleString()}</strong> entries`;
                 return response;
             },
-
-            ajaxError: function (error) {
-
-                console.error("Expenses AJAX error:", error);
-
+            ajaxError: function () {
                 tableError.style.display = "block";
-
-                recordCount.textContent =
-                    "Unable to load expenses.";
+                recordCount.textContent = "Unable to load expenses.";
             },
-
             columns: [
-
                 {
                     title: "Date",
                     field: "expenseDate",
-                    minWidth: 130,
+                    minWidth: 115,
                     headerSort: true,
                     sorter: "datetime",
-                    formatter: dateFormatter
+                    formatter: cell => {
+                        const v = cell.getValue();
+                        if (!v) return `<span class="not-provided">Not provided</span>`;
+                        const d = new Date(v);
+                        return Number.isNaN(d.getTime()) ? escapeHtml(v) : `<span class="nf-mono expense-date" style="font-size:12px;">${escapeHtml(d.toLocaleDateString())}</span>`;
+                    }
                 },
-
                 {
                     title: "Category",
                     field: "category",
-                    minWidth: 145,
+                    minWidth: 135,
                     headerSort: true,
                     sorter: "string",
-                    formatter: categoryFormatter
+                    formatter: cell => cell.getValue()
+                        ? `<span class="expense-category fw-semibold">${escapeHtml(cell.getValue())}</span>`
+                        : `<span class="not-provided">Not provided</span>`
                 },
-
                 {
                     title: "Description",
                     field: "description",
-                    minWidth: 180,
+                    minWidth: 175,
                     headerSort: true,
                     sorter: "string",
-                    formatter: descriptionFormatter
+                    formatter: cell => cell.getValue()
+                        ? `<span class="expense-description">${escapeHtml(cell.getValue())}</span>`
+                        : `<span class="not-provided">Not provided</span>`
                 },
-
                 {
-                    title: "Payment Method",
+                    title: "Method",
                     field: "paymentMethod",
-                    minWidth: 145,
+                    minWidth: 120,
                     headerSort: true,
                     sorter: "string",
-                    formatter: paymentMethodFormatter
+                    formatter: cell => cell.getValue()
+                        ? `<span class="method-badge">${escapeHtml(cell.getValue())}</span>`
+                        : `<span class="not-provided">Not provided</span>`
                 },
-
                 {
                     title: "Amount",
                     field: "amount",
-                    minWidth: 125,
+                    minWidth: 115,
                     headerSort: true,
                     sorter: "number",
-                    hozAlign: "left",
-                    formatter: amountFormatter
+                    formatter: cell => {
+                        const v = Number(cell.getValue() ?? 0);
+                        return `<span class="nf-mono expense-amount fw-bold">৳${v.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
+                    }
                 },
-
                 {
                     title: "Notes",
                     field: "notes",
-                    minWidth: 160,
+                    minWidth: 150,
                     headerSort: true,
                     sorter: "string",
-                    formatter: notesFormatter
+                    formatter: cell => cell.getValue()
+                        ? `<span class="expense-notes">${escapeHtml(cell.getValue())}</span>`
+                        : `<span class="not-provided">No notes</span>`
                 },
-
                 {
                     title: "Actions",
                     field: "expenseId",
@@ -1044,60 +253,34 @@
                     width: 95,
                     headerSort: false,
                     hozAlign: "center",
-                    formatter: actionFormatter
+                    formatter: cell => {
+                        const row = cell.getRow().getData();
+                        return `<a class="action-btn btn-view" href="${detailsUrl}?id=${encodeURIComponent(row.expenseId)}" title="View Details"><i class="bi bi-eye me-1"></i>View</a>`;
+                    }
                 }
-
             ]
-
         });
 
-        // SEARCH
         function performSearch() {
-
             currentSearch = searchInput.value.trim();
-
             updateExportLinks();
-
-            if (table.getPage() === 1) {
-                table.setData();
-            }
-            else {
-                table.setPage(1);
-            }
+            if (table.getPage() === 1) table.setData();
+            else table.setPage(1);
         }
 
-        document.getElementById("searchButton")
-            .addEventListener("click", performSearch);
-
-        searchInput.addEventListener("keydown", function (event) {
-
-            if (event.key === "Enter") {
-                event.preventDefault();
-                performSearch();
-            }
-
+        document.getElementById("searchButton").addEventListener("click", performSearch);
+        searchInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") { e.preventDefault(); performSearch(); }
         });
 
-        // CLEAR SEARCH
-        document.getElementById("clearButton")
-            .addEventListener("click", function () {
+        document.getElementById("clearButton").addEventListener("click", function () {
+            searchInput.value = "";
+            currentSearch = "";
+            updateExportLinks();
+            if (table.getPage() === 1) table.setData();
+            else table.setPage(1);
+        });
 
-                searchInput.value = "";
-                currentSearch = "";
-
-                updateExportLinks();
-
-                if (table.getPage() === 1) {
-                    table.setData();
-                }
-                else {
-                    table.setPage(1);
-                }
-
-            });
-
-        // INITIALIZE EXPORT LINKS
         updateExportLinks();
-
     });
 </script>

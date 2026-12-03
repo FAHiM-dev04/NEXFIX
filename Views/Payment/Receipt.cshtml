@@ -2,7 +2,7 @@
 
 @{
     Layout = null;
-    ViewData["Title"] = "Payment Receipt";
+    ViewData["Title"] = $"Receipt NEX-{Model.PaymentId:D6}";
 
     var company = Model.Company;
     var job = Model.RepairJob;
@@ -10,799 +10,638 @@
     var device = job?.Device;
 
     var receiptNumber = $"NEX-{Model.PaymentId:D6}";
-    var paymentDate = Model.PaidAt.ToString("dd MMMM yyyy");
-    var paymentTime = Model.PaidAt.ToString("hh:mm tt");
+    var localPaidAt = Model.PaidAt.ToLocalTime();
+    var paymentDate = localPaidAt.ToString("dd MMM yyyy");
+    var paymentTime = localPaidAt.ToString("hh:mm tt");
+
+    var methodIcon = Model.PaymentMethod switch
+    {
+        "SSLCommerz" => "bi-shield-check",
+        "Cash" => "bi-cash-stack",
+        "bKash" or "Nagad" => "bi-phone",
+        "Card" => "bi-credit-card-2-front",
+        "Bank Transfer" => "bi-bank",
+        _ => "bi-wallet2"
+    };
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NEXFIX | Payment Receipt @receiptNumber</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/nexfix-icon.svg" />
 
-    <title>NEXFIX | Payment Receipt</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('nexfix-theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', saved);
+            } catch (e) { }
+        })();
+    </script>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet" />
-
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/nexfix-theme.css" asp-append-version="true" />
 
     <style>
-            * {
-                box-sizing: border-box;
+        body.nf-receipt-page {
+            min-height: 100vh;
+            background: var(--nf-bg);
+            color: var(--nf-text);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 28px 16px 48px;
+        }
+
+        .nf-receipt-shell {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .nf-receipt-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .nf-receipt-page .btn-clear {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 9px;
+            background: var(--nf-surface);
+            border: 1px solid var(--nf-border-strong);
+            color: #F8FAFC;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.16s ease;
+        }
+
+        .nf-receipt-page .btn-clear:hover {
+            background: var(--nf-surface-hover);
+            border-color: var(--nf-primary-border);
+            color: #FFFFFF;
+        }
+
+        [data-theme="light"] .nf-receipt-page .btn-clear {
+            background: #FFFFFF;
+            border-color: rgba(15, 23, 42, 0.16);
+            color: #0F172A;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        [data-theme="light"] .nf-receipt-page .btn-clear:hover {
+            background: #F1F5F9;
+            border-color: rgba(79, 70, 229, 0.35);
+            color: #0F172A;
+        }
+
+        .nf-receipt-page .nf-cta-btn {
+            height: 36px;
+        }
+
+        .nf-receipt-card {
+            background: var(--nf-surface);
+            border: 1px solid var(--nf-border-strong);
+            border-radius: 16px;
+            box-shadow: var(--nf-shadow-lg);
+            overflow: hidden;
+        }
+
+        .nf-receipt-header {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14) 0%, rgba(16, 185, 129, 0.08) 100%);
+            border-bottom: 1px solid var(--nf-border);
+            padding: 26px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        [data-theme="light"] .nf-receipt-header {
+            background: linear-gradient(135deg, #EEF2FF 0%, #ECFDF5 100%);
+        }
+
+        .nf-receipt-brand {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .nf-receipt-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid var(--nf-primary-border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            flex-shrink: 0;
+        }
+
+        .nf-receipt-logo img {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .nf-receipt-brand-name {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--nf-text);
+            line-height: 1.2;
+        }
+
+        .nf-receipt-sub {
+            font-size: 12.5px;
+            color: var(--nf-muted);
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        .nf-receipt-meta {
+            text-align: right;
+        }
+
+        .nf-receipt-doc-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--nf-muted);
+        }
+
+        .nf-receipt-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--nf-text);
+            margin-top: 2px;
+        }
+
+        .nf-receipt-datetime {
+            font-size: 12px;
+            color: var(--nf-muted);
+            margin-top: 4px;
+            margin-bottom: 8px;
+        }
+
+        .nf-receipt-body {
+            padding: 26px 28px;
+        }
+
+        .nf-receipt-amount-banner {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border: 1px solid var(--nf-success-border);
+            border-radius: 13px;
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        [data-theme="light"] .nf-receipt-amount-banner {
+            background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%);
+        }
+
+        .nf-receipt-amount-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #34D399;
+        }
+
+        [data-theme="light"] .nf-receipt-amount-label {
+            color: #047857;
+        }
+
+        .nf-receipt-amount-caption {
+            font-size: 12.5px;
+            color: var(--nf-muted);
+            margin-top: 2px;
+        }
+
+        .nf-receipt-amount-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--nf-text);
+            letter-spacing: -0.02em;
+        }
+
+        .nf-receipt-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .nf-receipt-panel {
+            background: var(--nf-surface-2);
+            border: 1px solid var(--nf-border);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .nf-receipt-panel-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--nf-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .nf-receipt-panel-title i {
+            color: var(--nf-primary);
+            font-size: 13px;
+        }
+
+        .nf-receipt-kv {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            padding: 5px 0;
+            font-size: 13px;
+            border-bottom: 1px dashed var(--nf-border);
+        }
+
+        .nf-receipt-kv:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .nf-receipt-kv span:first-child {
+            color: var(--nf-muted);
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .nf-receipt-kv strong {
+            color: var(--nf-text);
+            font-weight: 600;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .nf-receipt-txn-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            background: var(--nf-surface-2);
+            border: 1px solid var(--nf-border);
+            border-radius: 12px;
+            padding: 15px 18px;
+            margin-bottom: 18px;
+        }
+
+        .nf-receipt-txn-item span {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--nf-muted);
+            margin-bottom: 4px;
+        }
+
+        .nf-receipt-txn-item strong {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--nf-text);
+            word-break: break-all;
+        }
+
+        .nf-receipt-notes {
+            background: var(--nf-surface-2);
+            border: 1px solid var(--nf-border);
+            border-left: 3px solid var(--nf-primary);
+            border-radius: 10px;
+            padding: 13px 16px;
+            font-size: 12.5px;
+            color: var(--nf-text-secondary);
+        }
+
+        .nf-receipt-footer {
+            background: var(--nf-surface-2);
+            border-top: 1px solid var(--nf-border);
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--nf-muted);
+        }
+
+        .nf-receipt-footer strong {
+            color: var(--nf-text);
+        }
+
+        @@media (max-width: 720px) {
+            .nf-receipt-grid,
+            .nf-receipt-txn-strip {
+                grid-template-columns: 1fr;
             }
 
-            body {
-                background: #f1f5f9;
-                color: #334155;
-                font-family: Arial, Helvetica, sans-serif;
-                font-size: 13px;
-                margin: 0;
-                padding: 25px 15px;
+            .nf-receipt-meta {
+                text-align: left;
+            }
+        }
+
+        @@media print {
+            @@page {
+                size: A4;
+                margin: 12mm;
             }
 
-            .receipt-wrapper {
-                max-width: 800px;
-                margin: 0 auto;
+            body.nf-receipt-page {
+                background: #FFFFFF !important;
+                color: #0F172A !important;
+                padding: 0 !important;
             }
 
-            .receipt {
-                background: #ffffff;
-                border: 1px solid #e2e8f0;
-                border-radius: 12px;
-                box-shadow: 0 8px 30px rgba(15, 23, 42, 0.07);
-                overflow: hidden;
+            .no-print {
+                display: none !important;
             }
 
-            /* Header */
-
-            .receipt-header {
-                background: #0b1220;
-                color: #ffffff;
-                padding: 25px 30px;
-                display: flex;
-                justify-content: space-between;
-                align-items: flex-start;
-                gap: 20px;
+            .nf-receipt-card {
+                background: #FFFFFF !important;
+                border: 1px solid #CBD5E1 !important;
+                box-shadow: none !important;
+                border-radius: 8px !important;
             }
 
-            .brand {
-                display: flex;
-                align-items: center;
-                gap: 12px;
+            .nf-receipt-header,
+            .nf-receipt-amount-banner,
+            .nf-receipt-panel,
+            .nf-receipt-txn-strip,
+            .nf-receipt-notes,
+            .nf-receipt-footer {
+                background: #F8FAFC !important;
+                color: #0F172A !important;
+                border-color: #E2E8F0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
 
-            .brand-icon {
-                width: 43px;
-                height: 43px;
-                border-radius: 10px;
-                background: #1d4ed8;
-                color: #ffffff;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 22px;
+            .nf-receipt-brand-name,
+            .nf-receipt-number,
+            .nf-receipt-amount-value,
+            .nf-receipt-kv strong,
+            .nf-receipt-txn-item strong,
+            .nf-receipt-footer strong {
+                color: #0F172A !important;
             }
 
-            .brand-name {
-                font-size: 25px;
-                font-weight: 800;
-                letter-spacing: 1px;
-                margin: 0;
-                color: #ffffff;
+            .nf-receipt-sub,
+            .nf-receipt-doc-label,
+            .nf-receipt-datetime,
+            .nf-receipt-panel-title,
+            .nf-receipt-kv span:first-child,
+            .nf-receipt-txn-item span,
+            .nf-receipt-amount-caption,
+            .nf-receipt-footer {
+                color: #475569 !important;
             }
-
-            .brand-tagline {
-                font-size: 10px;
-                color: #94a3b8;
-                letter-spacing: 1.5px;
-                margin-top: 2px;
-            }
-
-            .company-details {
-                margin-top: 13px;
-                color: #cbd5e1;
-                font-size: 11px;
-                line-height: 1.6;
-            }
-
-            .receipt-heading {
-                text-align: right;
-                min-width: 150px;
-            }
-
-                .receipt-heading h2 {
-                    font-size: 21px;
-                    font-weight: 800;
-                    letter-spacing: 1px;
-                    color: #ffffff;
-                    margin: 0 0 9px;
-                }
-
-            .receipt-number {
-                color: #bfdbfe;
-                font-size: 12px;
-                font-weight: 600;
-            }
-
-            .receipt-date {
-                color: #94a3b8;
-                font-size: 11px;
-                margin-top: 5px;
-            }
-
-            /* Body */
-
-            .receipt-body {
-                padding: 25px 30px;
-            }
-
-            .status-row {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 20px;
-                padding-bottom: 14px;
-                border-bottom: 1px solid #e5eaf2;
-            }
-
-            .status-label {
-                font-size: 11px;
-                font-weight: 700;
-                color: #64748b;
-                letter-spacing: 1px;
-            }
-
-            .status-badge {
-                background: #dcfce7;
-                color: #166534;
-                border-radius: 30px;
-                padding: 6px 13px;
-                font-size: 10px;
-                font-weight: 800;
-                letter-spacing: .5px;
-            }
-
-            .section-title {
-                font-size: 12px;
-                font-weight: 800;
-                color: #172554;
-                text-transform: uppercase;
-                letter-spacing: .7px;
-                margin-bottom: 12px;
-            }
-
-            .details-grid {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 15px 25px;
-                margin-bottom: 20px;
-            }
-
-            .detail-item {
-                min-width: 0;
-            }
-
-            .detail-label {
-                font-size: 10px;
-                font-weight: 700;
-                color: #94a3b8;
-                text-transform: uppercase;
-                letter-spacing: .6px;
-                margin-bottom: 4px;
-            }
-
-            .detail-value {
-                color: #172554;
-                font-size: 13px;
-                font-weight: 600;
-                overflow-wrap: anywhere;
-            }
-
-            .detail-subtext {
-                color: #64748b;
-                font-size: 11px;
-                margin-top: 3px;
-            }
-
-            .section-divider {
-                border: 0;
-                border-top: 1px solid #e5eaf2;
-                margin: 18px 0;
-            }
-
-            /* Payment amount */
-
-            .amount-card {
-                background: #f8faff;
-                border: 1px solid #dbeafe;
-                border-radius: 10px;
-                padding: 17px 20px;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 15px;
-                margin: 20px 0;
-            }
-
-            .amount-label {
-                font-size: 11px;
-                font-weight: 700;
-                color: #64748b;
-                text-transform: uppercase;
-                letter-spacing: .7px;
-            }
-
-            .amount-description {
-                color: #94a3b8;
-                font-size: 10px;
-                margin-top: 4px;
-            }
-
-            .amount-value {
-                color: #1d4ed8;
-                font-size: 27px;
-                font-weight: 800;
-                white-space: nowrap;
-            }
-
-            /* Notes */
-
-            .notes-box {
-                background: #f8fafc;
-                border: 1px solid #e5eaf2;
-                border-radius: 8px;
-                padding: 12px 14px;
-                margin-top: 17px;
-            }
-
-            .notes-title {
-                font-size: 10px;
-                font-weight: 800;
-                color: #64748b;
-                text-transform: uppercase;
-                margin-bottom: 5px;
-            }
-
-            .notes-content {
-                font-size: 11px;
-                color: #475569;
-                overflow-wrap: anywhere;
-            }
-
-            /* Footer */
-
-            .receipt-footer {
-                background: #f8fafc;
-                border-top: 1px solid #e5eaf2;
-                padding: 18px 30px;
-                text-align: center;
-            }
-
-            .thank-you {
-                color: #172554;
-                font-size: 14px;
-                font-weight: 800;
-                margin-bottom: 5px;
-            }
-
-            .footer-text {
-                color: #64748b;
-                font-size: 10px;
-                line-height: 1.5;
-            }
-
-            .received-by {
-                margin-top: 9px;
-                color: #64748b;
-                font-size: 10px;
-            }
-
-            /* Action buttons */
-
-            .receipt-actions {
-                display: flex;
-                justify-content: center;
-                gap: 10px;
-                margin: 20px 0;
-            }
-
-                .receipt-actions .btn {
-                    border-radius: 8px;
-                    padding: 10px 18px;
-                    font-size: 13px;
-                    font-weight: 600;
-                }
-
-            .btn-print {
-                background: #1d4ed8;
-                border-color: #1d4ed8;
-                color: #ffffff;
-            }
-
-                .btn-print:hover {
-                    background: #1e40af;
-                    color: #ffffff;
-                }
-
-            /* Responsive */
-
-            @@media (max-width: 576px) {
-                body {
-                    padding: 10px;
-                }
-
-                .receipt-header {
-                    padding: 20px;
-                    flex-direction: column;
-                }
-
-                .receipt-heading {
-                    text-align: left;
-                }
-
-                .receipt-body {
-                    padding: 20px;
-                }
-
-                .details-grid {
-                    grid-template-columns: 1fr;
-                    gap: 12px;
-                }
-
-                .amount-value {
-                    font-size: 22px;
-                }
-
-                .receipt-footer {
-                    padding: 16px 20px;
-                }
-            }
-
-            /* A4 Single-page printing */
-
-            @@media print {
-                @@page {
-                    size: A4 portrait;
-                    margin: 10mm;
-                }
-
-                html,
-                body {
-                    width: 100% !important;
-                    margin: 0 !important;
-                    padding: 0 !important;
-                    background: #ffffff !important;
-                    font-size: 10px !important;
-                }
-
-                body {
-                    -webkit-print-color-adjust: exact !important;
-                    print-color-adjust: exact !important;
-                }
-
-                .receipt-wrapper {
-                    width: 100% !important;
-                    max-width: none !important;
-                    margin: 0 !important;
-                }
-
-                .receipt {
-                    width: 100% !important;
-                    border: 1px solid #e2e8f0 !important;
-                    border-radius: 0 !important;
-                    box-shadow: none !important;
-                    overflow: visible !important;
-                }
-
-                .receipt-header {
-                    padding: 15px 20px !important;
-                }
-
-                .brand-icon {
-                    width: 36px !important;
-                    height: 36px !important;
-                    font-size: 18px !important;
-                }
-
-                .brand-name {
-                    font-size: 21px !important;
-                }
-
-                .company-details {
-                    margin-top: 8px !important;
-                    font-size: 9px !important;
-                }
-
-                .receipt-heading h2 {
-                    font-size: 18px !important;
-                }
-
-                .receipt-body {
-                    padding: 17px 20px !important;
-                }
-
-                .status-row {
-                    margin-bottom: 13px !important;
-                    padding-bottom: 10px !important;
-                }
-
-                .details-grid {
-                    gap: 10px 20px !important;
-                    margin-bottom: 13px !important;
-                }
-
-                .section-title {
-                    margin-bottom: 8px !important;
-                }
-
-                .section-divider {
-                    margin: 12px 0 !important;
-                }
-
-                .amount-card {
-                    padding: 12px 16px !important;
-                    margin: 13px 0 !important;
-                }
-
-                .amount-value {
-                    font-size: 23px !important;
-                }
-
-                .notes-box {
-                    padding: 9px 12px !important;
-                    margin-top: 12px !important;
-                }
-
-                .receipt-footer {
-                    padding: 12px 20px !important;
-                }
-
-                .receipt-actions,
-                .no-print {
-                    display: none !important;
-                }
-
-                .receipt-header,
-                .receipt-body,
-                .receipt-footer,
-                .amount-card,
-                .notes-box,
-                .details-grid,
-                .detail-item {
-                    break-inside: avoid !important;
-                    page-break-inside: avoid !important;
-                }
-            }
+        }
     </style>
 </head>
+<body class="nf-receipt-page">
 
-<body>
+    <div class="nf-receipt-shell">
 
-    <div class="receipt-wrapper">
-
-        <div class="receipt">
-
-            <!-- Receipt Header -->
-
-            <div class="receipt-header">
-
-                <div>
-                    <div class="brand">
-
-                        <div class="brand-icon">
-                            <i class="bi bi-tools"></i>
-                        </div>
-
-                        <div>
-                            <h1 class="brand-name">NEXFIX</h1>
-                            <div class="brand-tagline">
-                                REPAIR MANAGEMENT SYSTEM
-                            </div>
-                        </div>
-
-                    </div>
-
-                    @if (company != null)
-                    {
-                        <div class="company-details">
-
-                            @if (!string.IsNullOrWhiteSpace(company.CompanyName))
-                            {
-                                <div>
-                                    <i class="bi bi-building me-1"></i>
-                                    @company.CompanyName
-                                </div>
-                            }
-
-                            @if (!string.IsNullOrWhiteSpace(company.Address))
-                            {
-                                <div>
-                                    <i class="bi bi-geo-alt me-1"></i>
-                                    @company.Address
-                                </div>
-                            }
-
-                            @if (!string.IsNullOrWhiteSpace(company.Phone))
-                            {
-                                <div>
-                                    <i class="bi bi-telephone me-1"></i>
-                                    @company.Phone
-                                </div>
-                            }
-
-                            @if (!string.IsNullOrWhiteSpace(company.Email))
-                            {
-                                <div>
-                                    <i class="bi bi-envelope me-1"></i>
-                                    @company.Email
-                                </div>
-                            }
-
-                        </div>
-                    }
-                </div>
-
-                <div class="receipt-heading">
-
-                    <h2>PAYMENT RECEIPT</h2>
-
-                    <div class="receipt-number">
-                        @receiptNumber
-                    </div>
-
-                    <div class="receipt-date">
-                        <i class="bi bi-calendar3 me-1"></i>
-                        @paymentDate
-                    </div>
-
-                    <div class="receipt-date">
-                        <i class="bi bi-clock me-1"></i>
-                        @paymentTime
-                    </div>
-
-                </div>
-
+        <!-- TOP ACTION BAR (HIDDEN WHEN PRINTING) -->
+        <div class="nf-receipt-topbar no-print">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a asp-controller="Payment" asp-action="History" asp-route-id="@Model.RepairJobId" class="btn btn-clear">
+                    <i class="bi bi-arrow-left me-1"></i> Payment History
+                </a>
+                <a asp-controller="RepairJob" asp-action="Details" asp-route-id="@Model.RepairJobId" class="btn btn-clear">
+                    <i class="bi bi-wrench-adjustable me-1"></i> View Job
+                </a>
             </div>
 
-            <!-- Receipt Body -->
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-clear" id="nfReceiptThemeBtn" title="Toggle Theme">
+                    <i class="bi bi-circle-half me-1"></i> Theme
+                </button>
+                <button type="button" class="nf-cta-btn" onclick="window.print()">
+                    <i class="bi bi-printer"></i> Print Receipt
+                </button>
+            </div>
+        </div>
 
-            <div class="receipt-body">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success d-flex align-items-center gap-2 mb-3 no-print">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>@TempData["SuccessMessage"]</span>
+            </div>
+        }
 
-                <div class="status-row">
+        <div class="nf-receipt-card">
 
-                    <span class="status-label">
-                        PAYMENT STATUS
-                    </span>
-
-                    <span class="status-badge">
-                        <i class="bi bi-check-circle-fill me-1"></i>
-                        PAYMENT RECEIVED
-                    </span>
-
-                </div>
-
-                <!-- Customer Details -->
-
-                <div class="section-title">
-                    <i class="bi bi-person-circle me-2"></i>
-                    Customer Information
-                </div>
-
-                <div class="details-grid">
-
-                    <div class="detail-item">
-                        <div class="detail-label">Customer Name</div>
-                        <div class="detail-value">
-                            @(customer?.FullName ?? "N/A")
-                        </div>
+            <!-- HEADER -->
+            <div class="nf-receipt-header">
+                <div class="nf-receipt-brand">
+                    <div class="nf-receipt-logo">
+                        <img src="~/images/nexfix-icon.svg" alt="NEXFIX" />
                     </div>
-
-                    <div class="detail-item">
-                        <div class="detail-label">Phone Number</div>
-                        <div class="detail-value">
-                            @(customer?.Phone ?? "N/A")
-                        </div>
-                    </div>
-
-                    <div class="detail-item">
-                        <div class="detail-label">Email Address</div>
-                        <div class="detail-value">
-                            @(customer?.Email ?? "N/A")
-                        </div>
-                    </div>
-
-                    <div class="detail-item">
-                        <div class="detail-label">Customer Address</div>
-                        <div class="detail-value">
-                            @(customer?.Address ?? "N/A")
-                        </div>
-                    </div>
-
-                </div>
-
-                <hr class="section-divider" />
-
-                <!-- Repair Details -->
-
-                <div class="section-title">
-                    <i class="bi bi-wrench-adjustable-circle me-2"></i>
-                    Repair Information
-                </div>
-
-                <div class="details-grid">
-
-                    <div class="detail-item">
-                        <div class="detail-label">Repair Job Number</div>
-                        <div class="detail-value">
-                            @(job?.JobNumber ?? "N/A")
-                        </div>
-                    </div>
-
-                    <div class="detail-item">
-                        <div class="detail-label">Device</div>
-                        <div class="detail-value">
-                            @if (device != null)
-                            {
-                                @($"{device.Brand} {device.Model}")
-                            }
-                            else
-                            {
-                                @("N/A")
-                            }
-                        </div>
-                    </div>
-
-                    <div class="detail-item">
-                        <div class="detail-label">Device Type</div>
-                        <div class="detail-value">
-                            @(device?.DeviceType ?? "N/A")
-                        </div>
-                    </div>
-
-                    <div class="detail-item">
-                        <div class="detail-label">Total Repair Cost</div>
-                        <div class="detail-value">
-                            ৳ @((job?.FinalCost ?? 0m).ToString("N2"))
-                        </div>
-                    </div>
-
-                </div>
-
-                <hr class="section-divider" />
-
-                <!-- Payment Details -->
-
-                <div class="section-title">
-                    <i class="bi bi-credit-card me-2"></i>
-                    Payment Information
-                </div>
-
-                <div class="details-grid">
-
-                    <div class="detail-item">
-                        <div class="detail-label">Payment ID</div>
-                        <div class="detail-value">
-                            #@Model.PaymentId
-                        </div>
-                    </div>
-
-                    <div class="detail-item">
-                        <div class="detail-label">Payment Method</div>
-                        <div class="detail-value">
-                            @(Model.PaymentMethod ?? "N/A")
-                        </div>
-                    </div>
-
-                    <div class="detail-item">
-                        <div class="detail-label">Transaction Reference</div>
-                        <div class="detail-value">
-                            @(string.IsNullOrWhiteSpace(Model.TransactionReference)
-                                ? "N/A"
-                                : Model.TransactionReference)
-                        </div>
-                    </div>
-
-                    <div class="detail-item">
-                        <div class="detail-label">Payment Date</div>
-                        <div class="detail-value">
-                            @paymentDate
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Amount -->
-
-                <div class="amount-card">
-
                     <div>
-                        <div class="amount-label">
-                            Amount Received
-                        </div>
-
-                        <div class="amount-description">
-                            Payment successfully recorded
+                        <div class="nf-receipt-brand-name">@(company?.CompanyName ?? "NEXFIX Repair Center")</div>
+                        <div class="nf-receipt-sub">
+                            @if (!string.IsNullOrWhiteSpace(company?.Address))
+                            {
+                                <div>@company.Address</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(company?.Phone) || !string.IsNullOrWhiteSpace(company?.Email))
+                            {
+                                <div>
+                                    @if (!string.IsNullOrWhiteSpace(company?.Phone))
+                                    {
+                                        <span>@company.Phone</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(company?.Phone) && !string.IsNullOrWhiteSpace(company?.Email))
+                                    {
+                                        <span> · </span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(company?.Email))
+                                    {
+                                        <span>@company.Email</span>
+                                    }
+                                </div>
+                            }
                         </div>
                     </div>
-
-                    <div class="amount-value">
-                        ৳ @Model.Amount.ToString("N2")
-                    </div>
-
                 </div>
 
-                <!-- Notes -->
+                <div class="nf-receipt-meta">
+                    <div class="nf-receipt-doc-label">Official Payment Receipt</div>
+                    <div class="nf-receipt-number">@receiptNumber</div>
+                    <div class="nf-receipt-datetime">@paymentDate · @paymentTime</div>
+                    <span class="nf-pill nf-pill-completed">
+                        <span class="nf-pill-dot"></span> Paid &amp; Verified
+                    </span>
+                </div>
+            </div>
+
+            <!-- BODY -->
+            <div class="nf-receipt-body">
+
+                <!-- AMOUNT HIGHLIGHT -->
+                <div class="nf-receipt-amount-banner">
+                    <div>
+                        <div class="nf-receipt-amount-label">Amount Received</div>
+                        <div class="nf-receipt-amount-caption">
+                            Settled for repair job <span class="nf-mono fw-semibold">@(job?.JobNumber ?? $"#{Model.RepairJobId}")</span> via <strong>@Model.PaymentMethod</strong>
+                        </div>
+                    </div>
+                    <div class="nf-receipt-amount-value">৳@Model.Amount.ToString("N2")</div>
+                </div>
+
+                <!-- CUSTOMER & DEVICE -->
+                <div class="nf-receipt-grid">
+                    <div class="nf-receipt-panel">
+                        <div class="nf-receipt-panel-title">
+                            <i class="bi bi-person-badge"></i> Billed To
+                        </div>
+                        <div class="nf-receipt-kv">
+                            <span>Customer</span>
+                            <strong>@(customer?.FullName ?? "Walk-in Customer")</strong>
+                        </div>
+                        <div class="nf-receipt-kv">
+                            <span>Phone</span>
+                            <strong class="nf-mono">@(customer?.Phone ?? "—")</strong>
+                        </div>
+                        <div class="nf-receipt-kv">
+                            <span>Email</span>
+                            <strong>@(string.IsNullOrWhiteSpace(customer?.Email) ? "—" : customer.Email)</strong>
+                        </div>
+                        <div class="nf-receipt-kv">
+                            <span>Address</span>
+                            <strong>@(string.IsNullOrWhiteSpace(customer?.Address) ? "—" : customer.Address)</strong>
+                        </div>
+                    </div>
+
+                    <div class="nf-receipt-panel">
+                        <div class="nf-receipt-panel-title">
+                            <i class="bi bi-laptop"></i> Serviced Device
+                        </div>
+                        <div class="nf-receipt-kv">
+                            <span>Job Number</span>
+                            <strong class="nf-mono">@(job?.JobNumber ?? "—")</strong>
+                        </div>
+                        <div class="nf-receipt-kv">
+                            <span>Device</span>
+                            <strong>@(device != null ? $"{device.Brand} {device.Model}" : "—")</strong>
+                        </div>
+                        <div class="nf-receipt-kv">
+                            <span>Category</span>
+                            <strong>@(device?.DeviceType ?? "—")</strong>
+                        </div>
+                        <div class="nf-receipt-kv">
+                            <span>Serial / IMEI</span>
+                            <strong class="nf-mono">@(string.IsNullOrWhiteSpace(device?.SerialNumber) ? "—" : device.SerialNumber)</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TRANSACTION STRIP -->
+                <div class="nf-receipt-txn-strip">
+                    <div class="nf-receipt-txn-item">
+                        <span>Receipt ID</span>
+                        <strong class="nf-mono">@receiptNumber</strong>
+                    </div>
+                    <div class="nf-receipt-txn-item">
+                        <span>Method</span>
+                        <strong><i class="bi @methodIcon me-1"></i>@Model.PaymentMethod</strong>
+                    </div>
+                    <div class="nf-receipt-txn-item">
+                        <span>Reference</span>
+                        <strong class="nf-mono">@(string.IsNullOrWhiteSpace(Model.TransactionReference) ? "N/A" : Model.TransactionReference)</strong>
+                    </div>
+                    <div class="nf-receipt-txn-item">
+                        <span>Job Final Cost</span>
+                        <strong class="nf-mono">@(job?.FinalCost != null ? $"৳{job.FinalCost.Value:N2}" : "—")</strong>
+                    </div>
+                </div>
+
                 @if (!string.IsNullOrWhiteSpace(Model.Notes))
                 {
-                    <div class="notes-box">
-
-                        <div class="notes-title">
-                            <i class="bi bi-chat-left-text me-1"></i>
-                            Payment Notes
-                        </div>
-
-                        <div class="notes-content">
-                            @Model.Notes
-                        </div>
-
+                    <div class="nf-receipt-notes">
+                        <div class="fw-semibold mb-1"><i class="bi bi-chat-left-text me-1"></i> Payment Notes</div>
+                        <div>@Model.Notes</div>
                     </div>
                 }
 
             </div>
 
-            <!-- Footer -->
-
-            <div class="receipt-footer">
-
-                <div class="thank-you">
-                    Thank You for Choosing NEXFIX!
+            <!-- FOOTER -->
+            <div class="nf-receipt-footer">
+                <div>
+                    Thank you for choosing <strong>@(company?.CompanyName ?? "NEXFIX")</strong>. Keep this receipt for warranty &amp; support.
                 </div>
-
-                <div class="footer-text">
-                    We appreciate your trust in our repair service.
-                    Please keep this receipt for your records.
+                <div>
+                    @if (Model.ReceivedByUser != null)
+                    {
+                        <span>Processed by <strong>@Model.ReceivedByUser.FullName</strong></span>
+                    }
+                    else
+                    {
+                        <span>Verified Digital Payment</span>
+                    }
                 </div>
-
-                @if (Model.ReceivedByUser != null)
-                {
-                    <div class="received-by">
-                        Received by:
-                        <strong>@Model.ReceivedByUser.FullName</strong>
-                    </div>
-                }
-
             </div>
 
         </div>
-
-        <!-- Action Buttons: Hidden During Printing -->
-
-        <div class="receipt-actions no-print">
-
-            <a asp-controller="Payment"
-               asp-action="History"
-               asp-route-id="@Model.RepairJobId"
-               class="btn btn-outline-secondary">
-
-                <i class="bi bi-arrow-left me-1"></i>
-                Back to Payment History
-
-            </a>
-
-            <button type="button"
-                    class="btn btn-print"
-                    onclick="window.print()">
-
-                <i class="bi bi-printer me-1"></i>
-                Print Receipt
-
-            </button>
-
-        </div>
-
     </div>
 
+    <script>
+        (function () {
+            var btn = document.getElementById('nfReceiptThemeBtn');
+            if (!btn) return;
+
+            function syncLabel() {
+                var current = document.documentElement.getAttribute('data-theme') || 'dark';
+                btn.innerHTML = current === 'dark'
+                    ? '<i class="bi bi-sun-fill me-1"></i> Light Mode'
+                    : '<i class="bi bi-moon-stars-fill me-1"></i> Dark Mode';
+            }
+
+            syncLabel();
+            btn.addEventListener('click', function () {
+                var current = document.documentElement.getAttribute('data-theme') || 'dark';
+                var next = current === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                try { localStorage.setItem('nexfix-theme', next); } catch (e) { }
+                syncLabel();
+            });
+        })();
+    </script>
 </body>
 </html>

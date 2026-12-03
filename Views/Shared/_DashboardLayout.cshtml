@@ -9,433 +9,392 @@
     bool isManager = role == "Manager";
     bool isTechnician = role == "Technician";
     bool isReceptionist = role == "Receptionist";
+
+    string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    string initials = "NF";
+    if (!string.IsNullOrWhiteSpace(userName))
+    {
+        var parts = userName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        initials = parts.Length >= 2
+            ? $"{parts[0][0]}{parts[1][0]}".ToUpperInvariant()
+            : userName[..Math.Min(2, userName.Length)].ToUpperInvariant();
+    }
+
+    string IsActive(string ctrl, string? act = null)
+    {
+        bool ctrlMatch = string.Equals(currentController, ctrl, StringComparison.OrdinalIgnoreCase);
+        if (!ctrlMatch) return "";
+        if (act == null) return "active";
+        return string.Equals(currentAction, act, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    }
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <title>@ViewData["Title"] - NEXFIX</title>
 
+    <link rel="icon" type="image/svg+xml" href="~/images/nexfix-icon.svg" />
+
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem("nexfix_theme") || "dark";
+                document.documentElement.setAttribute("data-theme", t);
+            } catch (e) { }
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/nexfix-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/NEXFIX.styles.css" asp-append-version="true" />
-
-    <style>
-            body {
-                background: #F4F6FA;
-                margin: 0;
-            }
-
-            .dashboard-navbar {
-                min-height: 68px;
-                background: #0B1220;
-                box-shadow: 0 2px 12px rgba(0,0,0,.12);
-            }
-
-            .dashboard-brand {
-                color: #FFFFFF;
-                font-size: 23px;
-                font-weight: 800;
-                letter-spacing: -.5px;
-                text-decoration: none;
-                white-space: nowrap;
-            }
-
-                .dashboard-brand:hover {
-                    color: #FFFFFF;
-                }
-
-            .dashboard-nav .nav-link {
-                color: #CBD5E1;
-                font-size: 13px;
-                font-weight: 500;
-                padding: 10px 11px !important;
-                border-radius: 7px;
-                transition: .2s;
-                white-space: nowrap;
-            }
-
-                .dashboard-nav .nav-link:hover {
-                    color: #FFFFFF;
-                    background: rgba(255,255,255,.09);
-                }
-
-                .dashboard-nav .nav-link i {
-                    margin-right: 5px;
-                    font-size: 14px;
-                }
-
-            .dashboard-role {
-                color: #93C5FD;
-                font-size: 12px;
-                font-weight: 700;
-                white-space: nowrap;
-            }
-
-            .dashboard-user {
-                color: #CBD5E1;
-                font-size: 13px;
-                white-space: nowrap;
-            }
-
-            .dashboard-content {
-                width: 100%;
-                padding: 28px;
-                min-height: calc(100vh - 125px);
-            }
-
-            .dashboard-footer {
-                background: #FFFFFF;
-                border-top: 1px solid #E2E8F0;
-                padding: 16px 28px;
-                color: #64748B;
-                font-size: 12px;
-            }
-
-            .dashboard-logout {
-                border-radius: 7px;
-            }
-
-            .navbar-toggler {
-                border-color: rgba(255,255,255,.25);
-            }
-
-                .navbar-toggler:focus {
-                    box-shadow: none;
-                }
-
-            .navbar-toggler-icon {
-                filter: invert(1);
-            }
-
-            @@media (max-width: 991.98px) {
-                .dashboard-nav {
-                    padding-top: 12px;
-                    padding-bottom: 12px;
-                }
-
-                    .dashboard-nav .nav-link {
-                        padding: 10px 12px !important;
-                    }
-
-                .dashboard-account {
-                    padding-top: 12px;
-                    border-top: 1px solid rgba(255,255,255,.12);
-                    margin-top: 8px;
-                }
-            }
-
-            @@media (max-width: 768px) {
-                .dashboard-content {
-                    padding: 16px;
-                }
-            }
-    </style>
 </head>
 
-<body>
+<body class="nf-body">
 
-    <header>
-        <nav class="navbar navbar-expand-lg dashboard-navbar">
-            <div class="container-fluid px-4">
+    <div class="nf-shell">
+        <div class="nf-sidebar-backdrop" id="nfSidebarBackdrop"></div>
 
-                <!-- BRAND -->
+        <!-- LEFT SIDEBAR RAIL -->
+        <aside class="nf-sidebar" aria-label="Primary Navigation">
+            <a class="nf-sidebar-brand" asp-controller="Home" asp-action="Index" title="NEXFIX Home">
+                <div class="nf-brand-mark">
+                    <img src="~/images/nexfix-icon.svg" alt="NEXFIX" width="36" height="36" />
+                </div>
+                <div class="nf-brand-text">NEXFIX</div>
+            </a>
 
-                <a class="dashboard-brand"
-                   asp-controller="Home"
-                   asp-action="Index">
-                    NEXFIX<span class="text-primary">.</span>
-                </a>
+            <nav class="nf-sidebar-nav">
+                @if (isSuperAdmin)
+                {
+                    <a class="nf-nav-item @IsActive("SuperAdmin")" asp-controller="SuperAdmin" asp-action="Index" title="Dashboard">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Overview</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Company")" asp-controller="Company" asp-action="Index" title="Companies">
+                        <i class="bi bi-buildings"></i>
+                        <span>Companies</span>
+                    </a>
+                }
 
-                <!-- MOBILE MENU BUTTON -->
+                @if (isAdmin)
+                {
+                    <a class="nf-nav-item @IsActive("Admin", "Index")" asp-controller="Admin" asp-action="Index" title="Analytics & Overview">
+                        <i class="bi bi-bar-chart-line-fill"></i>
+                        <span>Analytics</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("RepairJob")" asp-controller="RepairJob" asp-action="Index" title="Repair Jobs">
+                        <i class="bi bi-tools"></i>
+                        <span>Jobs</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Customer")" asp-controller="Customer" asp-action="Index" title="Customers">
+                        <i class="bi bi-person-lines-fill"></i>
+                        <span>Customers</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Device")" asp-controller="Device" asp-action="Index" title="Devices">
+                        <i class="bi bi-laptop"></i>
+                        <span>Devices</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Payment")" asp-controller="Payment" asp-action="History" title="Payments">
+                        <i class="bi bi-credit-card-2-front"></i>
+                        <span>Payments</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Expense")" asp-controller="Expense" asp-action="Index" title="Expenses">
+                        <i class="bi bi-receipt"></i>
+                        <span>Expenses</span>
+                    </a>
+                    <a class="nf-nav-item @(string.Equals(currentController, "Admin", StringComparison.OrdinalIgnoreCase) && !string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                       asp-controller="Admin" asp-action="Employees" title="Team & Employees">
+                        <i class="bi bi-people"></i>
+                        <span>Team</span>
+                    </a>
+                }
 
-                <button class="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#dashboardNavbar"
-                        aria-controls="dashboardNavbar"
-                        aria-expanded="false"
-                        aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+                @if (isManager)
+                {
+                    <a class="nf-nav-item @IsActive("Manager", "Index")" asp-controller="Manager" asp-action="Index" title="Dashboard">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Overview</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("RepairJob")" asp-controller="RepairJob" asp-action="Index" title="Repair Jobs">
+                        <i class="bi bi-tools"></i>
+                        <span>Jobs</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Manager", "DeliveryQueue") @IsActive("Manager", "CompleteDelivery")" asp-controller="Manager" asp-action="DeliveryQueue" title="Delivery Queue">
+                        <i class="bi bi-truck"></i>
+                        <span>Deliveries</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Customer")" asp-controller="Customer" asp-action="Index" title="Customers">
+                        <i class="bi bi-people"></i>
+                        <span>Customers</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Device")" asp-controller="Device" asp-action="Index" title="Devices">
+                        <i class="bi bi-laptop"></i>
+                        <span>Devices</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Payment")" asp-controller="Payment" asp-action="History" title="Payments">
+                        <i class="bi bi-credit-card-2-front"></i>
+                        <span>Payments</span>
+                    </a>
+                }
+
+                @if (isReceptionist)
+                {
+                    <a class="nf-nav-item @IsActive("Receptionist")" asp-controller="Receptionist" asp-action="Index" title="Dashboard">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Overview</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("RepairJob")" asp-controller="RepairJob" asp-action="Index" title="Repair Jobs">
+                        <i class="bi bi-tools"></i>
+                        <span>Jobs</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Customer")" asp-controller="Customer" asp-action="Index" title="Customers">
+                        <i class="bi bi-people"></i>
+                        <span>Customers</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Device")" asp-controller="Device" asp-action="Index" title="Devices">
+                        <i class="bi bi-laptop"></i>
+                        <span>Devices</span>
+                    </a>
+                    <a class="nf-nav-item @IsActive("Payment")" asp-controller="Payment" asp-action="History" title="Payments">
+                        <i class="bi bi-credit-card-2-front"></i>
+                        <span>Payments</span>
+                    </a>
+                }
+
+                @if (isTechnician)
+                {
+                    <a class="nf-nav-item @IsActive("Technician")" asp-controller="Technician" asp-action="Index" title="Technician Workbench">
+                        <i class="bi bi-wrench-adjustable-circle-fill"></i>
+                        <span>Workbench</span>
+                    </a>
+                }
+            </nav>
+
+            <div class="nf-sidebar-footer">
+                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="nf-sidebar-btn" title="Sign Out">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="nf-main-wrap">
+
+            <!-- TOP COMMAND BAR -->
+            <header class="nf-topbar">
+                <div class="nf-topbar-left">
+                    <button type="button" class="nf-icon-btn" id="nfSidebarToggle" aria-label="Toggle navigation sidebar" title="Toggle Sidebar">
+                        <i class="bi bi-layout-sidebar"></i>
+                    </button>
+
+                    <div class="nf-workspace-pill d-none d-md-inline-flex">
+                        <span class="nf-workspace-dot"></span>
+                        <span>@(ViewData["Title"] ?? "Workspace")</span>
+                    </div>
+                </div>
+
+                <!-- COMMAND PALETTE SEARCH -->
+                <button type="button" class="nf-cmd-trigger" id="nfCommandTrigger" aria-label="Open quick command search">
+                    <span class="nf-cmd-trigger-left">
+                        <i class="bi bi-search"></i>
+                        <span>Search workspace, pages, actions...</span>
+                    </span>
+                    <span class="nf-kbd d-none d-sm-inline-flex">Ctrl+K</span>
                 </button>
 
-                <div class="collapse navbar-collapse" id="dashboardNavbar">
+                <!-- TOPBAR ACTIONS -->
+                <div class="nf-topbar-right">
+                    @if (isAdmin || isManager || isReceptionist)
+                    {
+                        <a asp-controller="RepairJob" asp-action="Create" class="nf-cta-btn d-none d-sm-inline-flex">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>New Repair Job</span>
+                        </a>
+                    }
+                    else if (isSuperAdmin)
+                    {
+                        <a asp-controller="Company" asp-action="Create" class="nf-cta-btn d-none d-sm-inline-flex">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>New Company</span>
+                        </a>
+                    }
 
-                    <!-- ROLE-BASED NAVIGATION -->
+                    <button type="button" class="nf-icon-btn" id="nfThemeToggle" aria-label="Toggle color theme" title="Toggle Dark/Light Theme">
+                        <i class="bi bi-sun"></i>
+                    </button>
 
-                    <ul class="navbar-nav ms-lg-4 me-auto dashboard-nav">
-
-                        <!-- SUPER ADMIN -->
-                        @if (isSuperAdmin)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="SuperAdmin"
-                                   asp-action="Index">
-                                    <i class="bi bi-speedometer2"></i>
-                                    Dashboard
-                                </a>
+                    <div class="dropdown">
+                        <button type="button" class="nf-user-pill dropdown-toggle border-1" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="nf-avatar">@initials</div>
+                            <div class="nf-user-meta">
+                                <span class="nf-user-name">@userName</span>
+                                <span class="nf-user-role">@role</span>
+                            </div>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end mt-2">
+                            <li class="px-3 py-2">
+                                <div class="fw-semibold small" style="color: var(--nf-text);">@userName</div>
+                                <div class="small" style="color: var(--nf-cyan);">@role Workspace</div>
                             </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Company"
-                                   asp-action="Index">
-                                    <i class="bi bi-buildings"></i>
-                                    Companies
-                                </a>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                        <span>Sign Out</span>
+                                    </button>
+                                </form>
                             </li>
-                        }
-
-                        <!-- ADMIN -->
-                        @if (isAdmin)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Admin"
-                                   asp-action="Index">
-                                    <i class="bi bi-speedometer2"></i>
-                                    Dashboard
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Admin"
-                                   asp-action="Employees">
-                                    <i class="bi bi-people"></i>
-                                    Employees
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Customer"
-                                   asp-action="Index">
-                                    <i class="bi bi-person-lines-fill"></i>
-                                    Customers
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Device"
-                                   asp-action="Index">
-                                    <i class="bi bi-laptop"></i>
-                                    Devices
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="RepairJob"
-                                   asp-action="Index">
-                                    <i class="bi bi-tools"></i>
-                                    Repair Jobs
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Payment"
-                                   asp-action="History">
-                                    <i class="bi bi-credit-card"></i>
-                                    Payments
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Expense"
-                                   asp-action="Index">
-                                    <i class="bi bi-receipt"></i>
-                                    Expenses
-                                </a>
-                            </li>
-                        }
-
-                        <!-- MANAGER -->
-                        @if (isManager)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Manager"
-                                   asp-action="Index">
-                                    <i class="bi bi-speedometer2"></i>
-                                    Dashboard
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Customer"
-                                   asp-action="Index">
-                                    <i class="bi bi-people"></i>
-                                    Customers
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Device"
-                                   asp-action="Index">
-                                    <i class="bi bi-laptop"></i>
-                                    Devices
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="RepairJob"
-                                   asp-action="Index">
-                                    <i class="bi bi-tools"></i>
-                                    Repair Jobs
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Manager"
-                                   asp-action="DeliveryQueue">
-                                    <i class="bi bi-truck"></i>
-                                    Deliveries
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Payment"
-                                   asp-action="History">
-                                    <i class="bi bi-credit-card"></i>
-                                    Payments
-                                </a>
-                            </li>
-                        }
-
-                        <!-- RECEPTIONIST -->
-                        @if (isReceptionist)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Receptionist"
-                                   asp-action="Index">
-                                    <i class="bi bi-speedometer2"></i>
-                                    Dashboard
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Customer"
-                                   asp-action="Index">
-                                    <i class="bi bi-people"></i>
-                                    Customers
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Device"
-                                   asp-action="Index">
-                                    <i class="bi bi-laptop"></i>
-                                    Devices
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="RepairJob"
-                                   asp-action="Index">
-                                    <i class="bi bi-tools"></i>
-                                    Repair Jobs
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Payment"
-                                   asp-action="History">
-                                    <i class="bi bi-credit-card"></i>
-                                    Payments
-                                </a>
-                            </li>
-                        }
-
-                        <!-- TECHNICIAN -->
-                        @if (isTechnician)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link"
-                                   asp-controller="Technician"
-                                   asp-action="Index">
-                                    <i class="bi bi-speedometer2"></i>
-                                    Dashboard
-                                </a>
-                            </li>
-                        }
-
-                    </ul>
-
-                    <!-- USER ACCOUNT -->
-
-                    <div class="d-flex align-items-lg-center gap-3 dashboard-account">
-
-                        <div class="d-flex flex-column text-lg-end">
-                            <span class="dashboard-role">
-                                @role Dashboard
-                            </span>
-
-                            <span class="dashboard-user">
-                                <i class="bi bi-person-circle me-1"></i>
-                                @userName
-                            </span>
-                        </div>
-
-                        <form asp-controller="Account"
-                              asp-action="Logout"
-                              method="post"
-                              class="m-0">
-
-                            @Html.AntiForgeryToken()
-
-                            <button type="submit"
-                                    class="btn btn-outline-light btn-sm px-3 dashboard-logout">
-                                <i class="bi bi-box-arrow-right me-1"></i>
-                                Logout
-                            </button>
-                        </form>
-
+                        </ul>
                     </div>
+                </div>
+            </header>
 
+            <!-- PAGE CONTENT -->
+            <main class="nf-content">
+                @RenderBody()
+            </main>
+
+            <!-- FOOTER -->
+            <footer class="nf-footer">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span>© @DateTime.Now.Year NEXFIX Platform. Built for modern repair operations.</span>
+                    <span class="nf-mono">v2.0 · @role</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- COMMAND PALETTE MODAL (Ctrl+K) -->
+    <div class="modal fade nf-cmd-modal" id="nfCommandPaletteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="nf-cmd-input-wrap">
+                    <i class="bi bi-terminal"></i>
+                    <input type="text" id="nfCommandInput" class="nf-cmd-input" placeholder="Jump to a page or run an action..." autocomplete="off" />
+                    <span class="nf-kbd">ESC</span>
+                </div>
+                <div class="nf-cmd-results">
+                    <div class="nf-cmd-group-label">Navigation & Quick Actions</div>
+
+                    @if (isSuperAdmin)
+                    {
+                        <a class="nf-cmd-item" asp-controller="SuperAdmin" asp-action="Index" data-search="superadmin overview dashboard">
+                            <span class="nf-cmd-item-left"><i class="bi bi-grid-1x2-fill"></i><span>SuperAdmin Overview</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Company" asp-action="Index" data-search="companies tenants list">
+                            <span class="nf-cmd-item-left"><i class="bi bi-buildings"></i><span>Manage Companies</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Company" asp-action="Create" data-search="create add new company">
+                            <span class="nf-cmd-item-left"><i class="bi bi-plus-circle"></i><span>Register New Company</span></span>
+                            <span class="nf-kbd">New</span>
+                        </a>
+                    }
+
+                    @if (isAdmin)
+                    {
+                        <a class="nf-cmd-item" asp-controller="Admin" asp-action="Index" data-search="admin analytics dashboard overview revenue">
+                            <span class="nf-cmd-item-left"><i class="bi bi-bar-chart-line-fill"></i><span>Admin Analytics Dashboard</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Admin" asp-action="Employees" data-search="employees staff team users">
+                            <span class="nf-cmd-item-left"><i class="bi bi-people"></i><span>Manage Employees</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Admin" asp-action="CreateEmployee" data-search="create add employee staff">
+                            <span class="nf-cmd-item-left"><i class="bi bi-person-plus"></i><span>Add New Employee</span></span>
+                            <span class="nf-kbd">New</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Expense" asp-action="Index" data-search="expenses costs ledger">
+                            <span class="nf-cmd-item-left"><i class="bi bi-receipt"></i><span>Business Expenses</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Expense" asp-action="Create" data-search="add record expense">
+                            <span class="nf-cmd-item-left"><i class="bi bi-plus-circle"></i><span>Record Expense</span></span>
+                            <span class="nf-kbd">New</span>
+                        </a>
+                    }
+
+                    @if (isManager)
+                    {
+                        <a class="nf-cmd-item" asp-controller="Manager" asp-action="Index" data-search="manager dashboard overview">
+                            <span class="nf-cmd-item-left"><i class="bi bi-grid-1x2-fill"></i><span>Manager Overview</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Manager" asp-action="DeliveryQueue" data-search="deliveries queue ready pickup">
+                            <span class="nf-cmd-item-left"><i class="bi bi-truck"></i><span>Delivery Queue</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                    }
+
+                    @if (isReceptionist)
+                    {
+                        <a class="nf-cmd-item" asp-controller="Receptionist" asp-action="Index" data-search="receptionist front desk dashboard">
+                            <span class="nf-cmd-item-left"><i class="bi bi-grid-1x2-fill"></i><span>Receptionist Overview</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                    }
+
+                    @if (isAdmin || isManager || isReceptionist)
+                    {
+                        <a class="nf-cmd-item" asp-controller="RepairJob" asp-action="Index" data-search="repair jobs tickets queue">
+                            <span class="nf-cmd-item-left"><i class="bi bi-tools"></i><span>Repair Jobs Directory</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="RepairJob" asp-action="Create" data-search="new create register repair job ticket">
+                            <span class="nf-cmd-item-left"><i class="bi bi-plus-lg"></i><span>New Repair Job</span></span>
+                            <span class="nf-kbd">New</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Customer" asp-action="Index" data-search="customers clients directory">
+                            <span class="nf-cmd-item-left"><i class="bi bi-person-lines-fill"></i><span>Customers Directory</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Customer" asp-action="Create" data-search="add new customer">
+                            <span class="nf-cmd-item-left"><i class="bi bi-person-plus"></i><span>Register Customer</span></span>
+                            <span class="nf-kbd">New</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Device" asp-action="Index" data-search="devices hardware inventory">
+                            <span class="nf-cmd-item-left"><i class="bi bi-laptop"></i><span>Devices Registry</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                        <a class="nf-cmd-item" asp-controller="Payment" asp-action="History" data-search="payments transactions invoices">
+                            <span class="nf-cmd-item-left"><i class="bi bi-credit-card-2-front"></i><span>Payment History</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                    }
+
+                    @if (isTechnician)
+                    {
+                        <a class="nf-cmd-item" asp-controller="Technician" asp-action="Index" data-search="technician workbench assigned jobs">
+                            <span class="nf-cmd-item-left"><i class="bi bi-wrench-adjustable-circle-fill"></i><span>Technician Workbench</span></span>
+                            <span class="nf-kbd">Go</span>
+                        </a>
+                    }
                 </div>
             </div>
-        </nav>
-    </header>
-
-    <!-- PAGE CONTENT -->
-
-    <main class="dashboard-content">
-        @RenderBody()
-    </main>
-
-    <!-- FOOTER -->
-
-    <footer class="dashboard-footer">
-        <div class="d-flex justify-content-between flex-wrap gap-2">
-            <span>
-                © @DateTime.Now.Year NEXFIX. All rights reserved.
-            </span>
-
-            <span>
-                Repair Shop Management Platform
-            </span>
         </div>
-    </footer>
+    </div>
+
+    <link rel="stylesheet" href="~/css/nexfix-overrides.css" asp-append-version="true" />
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

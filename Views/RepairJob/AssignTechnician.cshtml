@@ -5,542 +5,86 @@
     ViewData["Title"] = "Assign Technician";
 }
 
-<style>
-    .assignment-page {
-        max-width: 1050px;
-        margin: 0 auto;
-        padding: 10px 5px 30px;
-    }
+<div class="nf-entry-wrap">
 
-    /* Page Heading */
-
-    .page-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        flex-wrap: wrap;
-        margin-bottom: 25px;
-    }
-
-    .heading-left {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .page-icon {
-        width: 52px;
-        height: 52px;
-        min-width: 52px;
-        border-radius: 12px;
-        background: #e8efff;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 23px;
-    }
-
-    .page-heading h2 {
-        color: #172554;
-        font-size: 24px;
-        font-weight: 750;
-        margin: 0 0 5px;
-    }
-
-    .page-heading p {
-        color: #64748b;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    /* Cards */
-
-    .job-summary-card,
-    .form-card {
-        background: #ffffff;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        padding: 25px;
-        box-shadow: 0 3px 15px rgba(15, 23, 42, .04);
-    }
-
-    .job-summary-card {
-        margin-bottom: 20px;
-    }
-
-    .section-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 7px;
-    }
-
-        .section-heading h5 {
-            color: #172554;
-            font-size: 16px;
-            font-weight: 750;
-            margin: 0;
-        }
-
-        .section-heading p {
-            color: #64748b;
-            font-size: 12px;
-            margin: 5px 0 0;
-        }
-
-    .section-icon {
-        width: 39px;
-        height: 39px;
-        min-width: 39px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 18px;
-    }
-
-    .section-divider {
-        border: 0;
-        border-top: 1px solid #e5eaf2;
-        margin: 20px 0 24px;
-        opacity: 1;
-    }
-
-    /* Job Information */
-
-    .info-item {
-        height: 100%;
-        min-width: 0;
-    }
-
-    .info-label {
-        color: #94a3b8;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .6px;
-        margin-bottom: 6px;
-    }
-
-    .info-value {
-        color: #172554;
-        font-size: 14px;
-        font-weight: 650;
-        overflow-wrap: anywhere;
-        line-height: 1.6;
-    }
-
-    .job-number {
-        color: #1d4ed8;
-        font-weight: 750;
-    }
-
-    .problem-box {
-        background: #f8fafc;
-        border: 1px solid #e5eaf2;
-        border-radius: 9px;
-        padding: 14px 16px;
-        color: #475569;
-        font-size: 13px;
-        line-height: 1.7;
-        overflow-wrap: anywhere;
-    }
-
-    /* Technician Selection */
-
-    .form-label {
-        display: block;
-        color: #334155;
-        font-size: 13px;
-        font-weight: 650;
-        margin-bottom: 8px;
-    }
-
-    .required {
-        color: #dc3545;
-    }
-
-    .custom-input-group .input-group-text {
-        min-width: 44px;
-        justify-content: center;
-        background: #f8fafc;
-        border: 1px solid #dbe3ef;
-        color: #64748b;
-        border-radius: 8px 0 0 8px;
-        font-size: 15px;
-    }
-
-    .custom-input-group .form-select {
-        min-height: 46px;
-        border: 1px solid #dbe3ef;
-        border-left: 0;
-        border-radius: 0 8px 8px 0;
-        padding: 10px 13px;
-        color: #172554;
-        font-size: 13px;
-        box-shadow: none;
-        transition: .2s;
-    }
-
-    .custom-input-group:focus-within .input-group-text {
-        border-color: #3b82f6;
-        color: #2563eb;
-    }
-
-    .custom-input-group .form-select:focus {
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
-        position: relative;
-        z-index: 2;
-    }
-
-    .form-text {
-        color: #94a3b8;
-        font-size: 11px;
-        margin-top: 8px;
-        line-height: 1.5;
-    }
-
-    /* Notice */
-
-    .notice-box {
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-        background: #eff6ff;
-        border: 1px solid #dbeafe;
-        border-radius: 9px;
-        padding: 14px 16px;
-        margin-top: 22px;
-        color: #1e40af;
-        font-size: 12px;
-        line-height: 1.6;
-    }
-
-        .notice-box i {
-            font-size: 17px;
-            margin-top: 1px;
-        }
-
-    /* Validation */
-
-    .validation-summary-valid {
-        display: none;
-    }
-
-    .validation-summary-errors {
-        border-radius: 8px;
-        font-size: 13px;
-        margin-bottom: 22px;
-    }
-
-    .field-validation-error {
-        display: block;
-        margin-top: 5px;
-        font-size: 12px;
-    }
-
-    /* Buttons */
-
-    .form-actions {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-top: 28px;
-        padding-top: 20px;
-        border-top: 1px solid #e5eaf2;
-    }
-
-    .btn-cancel,
-    .btn-assign {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        border-radius: 8px;
-        padding: 10px 19px;
-        font-size: 13px;
-        font-weight: 650;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-    .btn-cancel {
-        background: #ffffff;
-        color: #475569;
-        border: 1px solid #dbe2ea;
-    }
-
-        .btn-cancel:hover {
-            background: #f1f5f9;
-            color: #172554;
-        }
-
-    .btn-assign {
-        background: #1d4ed8;
-        color: #ffffff;
-        border: 1px solid #1d4ed8;
-    }
-
-        .btn-assign:hover {
-            background: #1e40af;
-            color: #ffffff;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(29, 78, 216, .18);
-        }
-
-    /* Responsive */
-
-    @@media (max-width: 576px) {
-        .assignment-page {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading h2 {
-            font-size: 20px;
-        }
-
-        .job-summary-card,
-        .form-card {
-            padding: 18px;
-        }
-
-        .section-heading h5 {
-            font-size: 14px;
-        }
-
-        .form-actions {
-            flex-direction: column-reverse;
-            align-items: stretch;
-        }
-
-            .form-actions a,
-            .form-actions button {
-                width: 100%;
-            }
-    }
-</style>
-
-<div class="container-fluid px-3 px-lg-4 py-4">
-
-    <div class="assignment-page">
-
-        <!-- Page Heading -->
-
-        <div class="page-heading">
-
-            <div class="heading-left">
-
-                <div class="page-icon">
-                    <i class="bi bi-person-workspace"></i>
-                </div>
-
-                <div>
-                    <h2>Assign Technician</h2>
-                    <p>Select a technician to handle this repair job.</p>
-                </div>
-
-            </div>
-
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Assign Technician</h1>
+            <p class="nf-page-sub">Dispatch repair ticket <span class="job-reference">@Model.JobNumber</span> to a specialist.</p>
         </div>
 
-        <!-- Repair Job Information -->
+        <a asp-controller="RepairJob" asp-action="Details" asp-route-id="@Model.RepairJobId" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Back to Job
+        </a>
+    </div>
 
-        <div class="job-summary-card">
+    <div class="nf-entry-summary">
+        <div class="nf-summary-tile">
+            <span>Job Number</span>
+            <strong class="nf-mono nf-val-indigo">@Model.JobNumber</strong>
+        </div>
+        <div class="nf-summary-tile">
+            <span>Customer</span>
+            <strong>@Model.CustomerName</strong>
+        </div>
+        <div class="nf-summary-tile">
+            <span>Device</span>
+            <strong>@Model.DeviceName</strong>
+        </div>
+    </div>
 
-            <div class="section-heading">
-
-                <div>
-                    <h5>
-                        <i class="bi bi-clipboard2-check me-2 text-primary"></i>
-                        Repair Job Information
-                    </h5>
-
-                    <p>Review the repair request before assigning a technician.</p>
-                </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-tools"></i>
-                </div>
-
+    <div class="nf-entry-card">
+        <div class="nf-entry-header">
+            <div>
+                <h5>Technician Assignment</h5>
+                <p>Review reported issue and select an active technician.</p>
             </div>
-
-            <hr class="section-divider" />
-
-            <div class="row g-4">
-
-                <!-- Job Number -->
-
-                <div class="col-md-6">
-
-                    <div class="info-item">
-
-                        <div class="info-label">Job Number</div>
-
-                        <div class="info-value job-number">
-                            @Model.JobNumber
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Customer -->
-
-                <div class="col-md-6">
-
-                    <div class="info-item">
-
-                        <div class="info-label">Customer</div>
-
-                        <div class="info-value">
-                            @Model.CustomerName
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Device -->
-
-                <div class="col-md-12">
-
-                    <div class="info-item">
-
-                        <div class="info-label">Device</div>
-
-                        <div class="info-value">
-                            <i class="bi bi-laptop me-2 text-secondary"></i>
-                            @Model.DeviceName
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Reported Problem -->
-
-                <div class="col-12">
-
-                    <div class="info-item">
-
-                        <div class="info-label">Reported Problem</div>
-
-                        <div class="problem-box">
-                            @Model.ProblemReported
-                        </div>
-
-                    </div>
-
-                </div>
-
+            <div class="nf-entry-icon">
+                <i class="bi bi-person-gear"></i>
             </div>
-
         </div>
 
-        <!-- Technician Assignment Form -->
+        <form asp-controller="RepairJob" asp-action="AssignTechnician" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="RepairJobId" />
 
-        <div class="form-card">
+            <div class="nf-entry-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
 
-            <div class="section-heading">
-
-                <div>
-                    <h5>
-                        <i class="bi bi-person-check me-2 text-primary"></i>
-                        Technician Assignment
-                    </h5>
-
-                    <p>Choose the technician responsible for this repair.</p>
-                </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-person-gear"></i>
-                </div>
-
-            </div>
-
-            <hr class="section-divider" />
-
-            <form asp-controller="RepairJob"
-                  asp-action="AssignTechnician"
-                  method="post">
-
-                @Html.AntiForgeryToken()
-
-                <input type="hidden" asp-for="RepairJobId" />
-
-                <div asp-validation-summary="ModelOnly"
-                     class="alert alert-danger">
+                <div class="mb-3 p-3 rounded-3" style="background: var(--nf-surface-2); border: 1px solid var(--nf-border);">
+                    <div class="nf-entry-section-title mb-1">
+                        <i class="bi bi-chat-left-text"></i> Reported Problem
+                    </div>
+                    <p class="mb-0 small" style="color: var(--nf-text-secondary);">@Model.ProblemReported</p>
                 </div>
 
                 <div class="mb-3">
-
                     <label asp-for="TechnicianId" class="form-label">
-                        Select Technician <span class="required">*</span>
+                        Select Technician <span class="text-danger">*</span>
                     </label>
-
-                    <div class="input-group custom-input-group">
-
-                        <span class="input-group-text">
-                            <i class="bi bi-person-badge"></i>
-                        </span>
-
-                        <select asp-for="TechnicianId"
-                                asp-items="Model.Technicians"
-                                class="form-select">
-
-                            <option value="">
-                                -- Select Technician --
-                            </option>
-
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                        <select asp-for="TechnicianId" asp-items="Model.Technicians" class="form-select">
+                            <option value="">-- Select Technician --</option>
                         </select>
-
                     </div>
-
-                    <span asp-validation-for="TechnicianId"
-                          class="text-danger">
-                    </span>
-
-                    <div class="form-text">
-                        <i class="bi bi-shield-check me-1"></i>
-                        Only active technicians from your company are displayed.
-                    </div>
-
+                    <span asp-validation-for="TechnicianId" class="text-danger small"></span>
+                    <div class="nf-field-hint">Only active technicians belonging to your company are listed.</div>
                 </div>
+            </div>
 
-                <!-- Actions -->
-
-                <div class="form-actions">
-
-                    <a asp-controller="RepairJob"
-                       asp-action="Details"
-                       asp-route-id="@Model.RepairJobId"
-                       class="btn-cancel">
-
-                        <i class="bi bi-arrow-left"></i>
-                        Cancel
-
-                    </a>
-
-                    <button type="submit" class="btn-assign">
-
-                        <i class="bi bi-person-check"></i>
-                        Assign Technician
-
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-
+            <div class="nf-entry-footer">
+                <a asp-controller="RepairJob" asp-action="Details" asp-route-id="@Model.RepairJobId" class="btn btn-clear">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </a>
+                <button type="submit" class="nf-cta-btn">
+                    <i class="bi bi-person-check"></i> Assign Technician
+                </button>
+            </div>
+        </form>
     </div>
-
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

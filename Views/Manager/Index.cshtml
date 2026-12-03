@@ -4,662 +4,230 @@
 
     int totalEmployees = ViewBag.TotalEmployees ?? 0;
     int activeEmployees = ViewBag.ActiveEmployees ?? 0;
+    int inactiveEmployees = Math.Max(0, totalEmployees - activeEmployees);
 }
 
 <style>
-    .manager-page {
-        padding: 10px 5px 30px;
+    .nf-role-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
     }
 
-    .page-heading {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .heading-icon {
-        width: 52px;
-        height: 52px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 13px;
-        background: #e8efff;
-        color: #1d4ed8;
+    .nf-role-title {
         font-size: 24px;
-        flex-shrink: 0;
+        font-weight: 800;
+        letter-spacing: -0.6px;
+        color: var(--nf-text);
+        margin: 0 0 4px;
     }
 
-    .page-title {
-        font-size: 25px;
-        font-weight: 750;
-        color: #172554;
-    }
-
-    .page-description {
-        color: #64748b;
+    .nf-role-sub {
+        color: var(--nf-muted);
         font-size: 13px;
+        margin: 0;
     }
 
-    .section-title {
-        font-size: 18px;
-        font-weight: 750;
-        color: #172554;
-    }
-
-    .section-description {
-        color: #64748b;
-        font-size: 13px;
-    }
-
-    .manager-card {
-        background: white;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
+    .nf-bento-action {
+        background: var(--nf-surface);
+        border: 1px solid var(--nf-border);
+        border-radius: 16px;
+        padding: 22px;
         height: 100%;
-        overflow: hidden;
-        transition: transform .2s ease, box-shadow .2s ease;
-    }
-
-        .manager-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 9px 24px rgba(15, 23, 42, .08);
-        }
-
-        .manager-card .card-body {
-            padding: 22px;
-        }
-
-    .stat-icon {
-        width: 50px;
-        height: 50px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 12px;
-        font-size: 22px;
-        flex-shrink: 0;
-    }
-
-    .stat-label {
-        color: #64748b;
-        font-size: 13px;
-        margin-bottom: 6px;
-    }
-
-    .stat-value {
-        color: #172554;
-        font-size: 27px;
-        font-weight: 750;
-        margin-bottom: 0;
-    }
-
-    .stat-description {
-        color: #94a3b8;
-        font-size: 12px;
-        margin-top: 5px;
-        margin-bottom: 0;
-    }
-
-    .section-header {
-        margin-bottom: 18px;
-    }
-
-    .action-card {
         display: flex;
         flex-direction: column;
-        min-height: 220px;
+        transition: all 0.2s ease;
+        box-shadow: var(--nf-shadow);
     }
 
-    .action-icon {
-        width: 46px;
-        height: 46px;
+    .nf-bento-action:hover {
+        border-color: var(--nf-primary-border);
+        transform: translateY(-2px);
+    }
+
+    .nf-action-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 11px;
-        font-size: 21px;
-        margin-bottom: 17px;
+        font-size: 20px;
+        margin-bottom: 16px;
     }
 
-    .action-title {
-        color: #172554;
-        font-size: 16px;
-        font-weight: 750;
-        margin-bottom: 9px;
-    }
+    .nf-action-badge.indigo { background: var(--nf-primary-soft); color: #818CF8; border: 1px solid var(--nf-primary-border); }
+    .nf-action-badge.emerald { background: var(--nf-success-soft); color: #34D399; border: 1px solid var(--nf-success-border); }
+    .nf-action-badge.cyan { background: var(--nf-cyan-soft); color: #22D3EE; border: 1px solid rgba(34,211,238,0.28); }
+    .nf-action-badge.amber { background: var(--nf-warning-soft); color: #FBBF24; border: 1px solid var(--nf-warning-border); }
 
-    .action-description {
-        color: #64748b;
-        font-size: 13px;
-        line-height: 1.7;
-        margin-bottom: 20px;
-        flex-grow: 1;
-    }
-
-    .action-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        width: fit-content;
-        padding: 9px 15px;
-        border-radius: 8px;
-        background: #1d4ed8;
-        border: 1px solid #1d4ed8;
-        color: white;
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 650;
-        transition: .2s;
-    }
-
-        .action-btn:hover {
-            background: #1e40af;
-            border-color: #1e40af;
-            color: white;
-        }
-
-    .action-btn-outline {
-        background: white;
-        color: #1d4ed8;
-        border-color: #bfdbfe;
-    }
-
-        .action-btn-outline:hover {
-            background: #1d4ed8;
-            color: white;
-            border-color: #1d4ed8;
-        }
-
-    .action-btn-warning {
-        background: #fff7ed;
-        color: #c2410c;
-        border-color: #fed7aa;
-    }
-
-        .action-btn-warning:hover {
-            background: #c2410c;
-            color: white;
-            border-color: #c2410c;
-        }
-
-    .responsibility-card {
-        background: white;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
-        overflow: hidden;
-    }
-
-        .responsibility-card .card-header {
-            background: #fbfcfe;
-            border-bottom: 1px solid #e5eaf2;
-            padding: 19px 22px;
-        }
-
-        .responsibility-card .card-body {
-            padding: 22px;
-        }
-
-    .responsibility-list {
+    .nf-checklist-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 12px;
         list-style: none;
         padding: 0;
         margin: 0;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 15px 25px;
     }
 
-        .responsibility-list li {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            color: #475569;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .responsibility-list i {
-            color: #1d4ed8;
-            font-size: 16px;
-            margin-top: 1px;
-            flex-shrink: 0;
-        }
-
-    .company-badge {
-        display: inline-flex;
+    .nf-checklist-grid li {
+        display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 6px 10px;
-        background: #eff6ff;
-        color: #1d4ed8;
-        border: 1px solid #dbeafe;
-        border-radius: 7px;
-        font-size: 11px;
-        font-weight: 650;
-        margin-top: 7px;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 11px;
+        background: var(--nf-surface-2);
+        border: 1px solid var(--nf-border);
+        color: var(--nf-text-secondary);
+        font-size: 13px;
     }
 
-    @@media (max-width: 768px) {
-        .page-title {
-            font-size: 22px;
-        }
-
-        .manager-card .card-body {
-            padding: 18px;
-        }
-    }
-
-    @@media (max-width: 576px) {
-        .manager-page {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading {
-            gap: 11px;
-        }
-
-        .page-title {
-            font-size: 21px;
-        }
-
-        .heading-icon {
-            width: 46px;
-            height: 46px;
-            font-size: 21px;
-        }
-
-        .responsibility-list {
-            grid-template-columns: 1fr;
-        }
-
-        .action-btn {
-            width: 100%;
-        }
-
-        .stat-value {
-            font-size: 24px;
-        }
+    .nf-checklist-grid li i {
+        color: var(--nf-success);
+        font-size: 15px;
     }
 </style>
 
-<div class="manager-page">
-
-    <div class="container-fluid px-0">
-
-        <!-- PAGE HEADING -->
-
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-
-            <div class="page-heading">
-
-                <div class="heading-icon">
-                    <i class="bi bi-speedometer2"></i>
-                </div>
-
-                <div>
-                    <h2 class="page-title mb-1">
-                        Welcome, Manager!
-                    </h2>
-
-                    <p class="page-description mb-0">
-                        Manage your repair shop's daily operations and activities.
-                    </p>
-
-                    <span class="company-badge">
-                        <i class="bi bi-building"></i>
-                        Company: @(ViewBag.CompanyName ?? "NEXFIX")
-                    </span>
-                </div>
-
+<div class="container-fluid px-0">
+    <div class="nf-role-header">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="nf-kpi-badge indigo"><i class="bi bi-building"></i> @(ViewBag.CompanyName ?? "NEXFIX")</span>
+                <span class="nf-kpi-badge emerald"><i class="bi bi-shield-check"></i> Manager Workspace</span>
             </div>
-
+            <h1 class="nf-role-title">Operations Command</h1>
+            <p class="nf-role-sub">Coordinate technicians, monitor active repair queues, and finalize customer deliveries.</p>
         </div>
 
-        <!-- EMPLOYEE STATISTICS -->
-
-        <div class="section-header">
-
-            <h4 class="section-title mb-1">
-                <i class="bi bi-people me-2"></i>
-                Employee Overview
-            </h4>
-
-            <p class="section-description mb-0">
-                Overview of your company's employee activity.
-            </p>
-
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a asp-controller="Manager" asp-action="DeliveryQueue" class="btn btn-outline-secondary btn-sm px-3 py-2">
+                <i class="bi bi-truck me-1"></i> Delivery Queue
+            </a>
+            <a asp-controller="RepairJob" asp-action="Create" class="nf-cta-btn">
+                <i class="bi bi-plus-lg"></i> New Repair Job
+            </a>
         </div>
-
-        <div class="row g-3 mb-5">
-
-            <!-- TOTAL EMPLOYEES -->
-
-            <div class="col-md-6 col-xl-4">
-
-                <div class="card manager-card">
-
-                    <div class="card-body">
-
-                        <div class="d-flex justify-content-between align-items-center gap-3">
-
-                            <div>
-                                <p class="stat-label">
-                                    Total Employees
-                                </p>
-
-                                <h3 class="stat-value">
-                                    @totalEmployees
-                                </h3>
-
-                                <p class="stat-description">
-                                    Employees registered in your company
-                                </p>
-                            </div>
-
-                            <div class="stat-icon bg-primary-subtle text-primary">
-                                <i class="bi bi-people"></i>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- ACTIVE EMPLOYEES -->
-
-            <div class="col-md-6 col-xl-4">
-
-                <div class="card manager-card">
-
-                    <div class="card-body">
-
-                        <div class="d-flex justify-content-between align-items-center gap-3">
-
-                            <div>
-                                <p class="stat-label">
-                                    Active Employees
-                                </p>
-
-                                <h3 class="stat-value text-success">
-                                    @activeEmployees
-                                </h3>
-
-                                <p class="stat-description">
-                                    Employees currently active
-                                </p>
-                            </div>
-
-                            <div class="stat-icon bg-success-subtle text-success">
-                                <i class="bi bi-person-check"></i>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- REPAIR MANAGEMENT -->
-
-        <div class="section-header">
-
-            <h4 class="section-title mb-1">
-                <i class="bi bi-tools me-2"></i>
-                Repair Management
-            </h4>
-
-            <p class="section-description mb-0">
-                Access the tools needed to manage repair jobs and daily operations.
-            </p>
-
-        </div>
-
-        <div class="row g-3 mb-5">
-
-            <!-- VIEW REPAIR JOBS -->
-
-            <div class="col-md-6 col-xl-4">
-
-                <div class="card manager-card">
-
-                    <div class="card-body action-card">
-
-                        <div class="action-icon bg-primary-subtle text-primary">
-                            <i class="bi bi-clipboard-check"></i>
-                        </div>
-
-                        <h5 class="action-title">
-                            Repair Jobs
-                        </h5>
-
-                        <p class="action-description">
-                            View all repair jobs, check their status, and monitor daily repair operations.
-                        </p>
-
-                        <a asp-controller="RepairJob"
-                           asp-action="Index"
-                           class="action-btn">
-
-                            <i class="bi bi-arrow-right-circle"></i>
-                            View Repair Jobs
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- CREATE REPAIR JOB -->
-
-            <div class="col-md-6 col-xl-4">
-
-                <div class="card manager-card">
-
-                    <div class="card-body action-card">
-
-                        <div class="action-icon bg-success-subtle text-success">
-                            <i class="bi bi-plus-circle"></i>
-                        </div>
-
-                        <h5 class="action-title">
-                            Create Repair Job
-                        </h5>
-
-                        <p class="action-description">
-                            Register a new repair request for an existing customer and device.
-                        </p>
-
-                        <a asp-controller="RepairJob"
-                           asp-action="Create"
-                           class="action-btn">
-
-                            <i class="bi bi-plus-lg"></i>
-                            Create New Job
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- TECHNICIAN ASSIGNMENT -->
-
-            <div class="col-md-6 col-xl-4">
-
-                <div class="card manager-card">
-
-                    <div class="card-body action-card">
-
-                        <div class="action-icon bg-info-subtle text-info">
-                            <i class="bi bi-person-gear"></i>
-                        </div>
-
-                        <h5 class="action-title">
-                            Technician Assignment
-                        </h5>
-
-                        <p class="action-description">
-                            Open a repair job and assign it to an available technician.
-                        </p>
-
-                        <a asp-controller="RepairJob"
-                           asp-action="Index"
-                           class="action-btn action-btn-outline">
-
-                            <i class="bi bi-person-check"></i>
-                            Manage Assignments
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- DAILY OPERATIONS -->
-
-            <div class="col-md-6 col-xl-4">
-
-                <div class="card manager-card">
-
-                    <div class="card-body action-card">
-
-                        <div class="action-icon bg-warning-subtle text-warning">
-                            <i class="bi bi-activity"></i>
-                        </div>
-
-                        <h5 class="action-title">
-                            Daily Operations
-                        </h5>
-
-                        <p class="action-description">
-                            Monitor repair progress, completed jobs, and pending work.
-                        </p>
-
-                        <a asp-controller="RepairJob"
-                           asp-action="Index"
-                           class="action-btn action-btn-outline">
-
-                            <i class="bi bi-graph-up"></i>
-                            Monitor Operations
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- DELIVERY QUEUE -->
-
-            <div class="col-md-6 col-xl-4">
-
-                <div class="card manager-card">
-
-                    <div class="card-body action-card">
-
-                        <div class="action-icon bg-orange-subtle text-warning">
-                            <i class="bi bi-box-seam"></i>
-                        </div>
-
-                        <h5 class="action-title">
-                            Customer Delivery
-                        </h5>
-
-                        <p class="action-description">
-                            Review completed repairs, enter final costs, and confirm device delivery to customers.
-                        </p>
-
-                        <a asp-controller="Manager"
-                           asp-action="DeliveryQueue"
-                           class="action-btn action-btn-warning">
-
-                            <i class="bi bi-truck"></i>
-                            Open Delivery Queue
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- MANAGER RESPONSIBILITIES -->
-
-        <div class="responsibility-card">
-
-            <div class="card-header">
-
-                <h5 class="section-title mb-1">
-                    <i class="bi bi-shield-check me-2"></i>
-                    Manager Responsibilities
-                </h5>
-
-                <p class="section-description mb-0">
-                    Key responsibilities for maintaining smooth repair shop operations.
-                </p>
-
-            </div>
-
-            <div class="card-body">
-
-                <ul class="responsibility-list">
-
-                    <li>
-                        <i class="bi bi-check-circle-fill"></i>
-                        <span>Monitor repair jobs and their progress.</span>
-                    </li>
-
-                    <li>
-                        <i class="bi bi-check-circle-fill"></i>
-                        <span>Assign repair jobs to technicians.</span>
-                    </li>
-
-                    <li>
-                        <i class="bi bi-check-circle-fill"></i>
-                        <span>Monitor employee activity.</span>
-                    </li>
-
-                    <li>
-                        <i class="bi bi-check-circle-fill"></i>
-                        <span>Coordinate daily shop operations.</span>
-                    </li>
-
-                    <li>
-                        <i class="bi bi-check-circle-fill"></i>
-                        <span>Review completed repairs and delivery status.</span>
-                    </li>
-
-                    <li>
-                        <i class="bi bi-check-circle-fill"></i>
-                        <span>Confirm customer delivery and final repair costs.</span>
-                    </li>
-
-                </ul>
-
-            </div>
-
-        </div>
-
     </div>
 
+    <!-- KPI ROW -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #6366F1;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">1. Total Staff</span>
+                    <span class="nf-kpi-badge indigo">Team</span>
+                </div>
+                <div class="nf-kpi-value nf-mono">@totalEmployees</div>
+                <div class="nf-kpi-sub">Registered shop personnel</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #10B981;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">2. Active Staff</span>
+                    <span class="nf-kpi-badge emerald">Online</span>
+                </div>
+                <div class="nf-kpi-value nf-mono">@activeEmployees</div>
+                <div class="nf-kpi-sub">Currently enabled team accounts</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #22D3EE;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">3. Inactive Accounts</span>
+                    <span class="nf-kpi-badge cyan">Status</span>
+                </div>
+                <div class="nf-kpi-value nf-mono">@inactiveEmployees</div>
+                <div class="nf-kpi-sub">Paused or disabled accounts</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTION BENTO GRID -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-4">
+            <div class="nf-bento-action">
+                <div class="nf-action-badge indigo"><i class="bi bi-clipboard-check"></i></div>
+                <h5 class="fw-bold mb-2" style="color: var(--nf-text);">Repair Job Directory</h5>
+                <p class="small flex-grow-1 mb-3" style="color: var(--nf-muted);">
+                    View all repair tickets, inspect live diagnostics, and track queue progression.
+                </p>
+                <a asp-controller="RepairJob" asp-action="Index" class="nf-cta-btn align-self-start">
+                    <i class="bi bi-arrow-right-circle"></i> Open Directory
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="nf-bento-action">
+                <div class="nf-action-badge emerald"><i class="bi bi-plus-circle"></i></div>
+                <h5 class="fw-bold mb-2" style="color: var(--nf-text);">Create Repair Job</h5>
+                <p class="small flex-grow-1 mb-3" style="color: var(--nf-muted);">
+                    Register a new repair request for an existing customer and device record.
+                </p>
+                <a asp-controller="RepairJob" asp-action="Create" class="btn btn-outline-primary align-self-start">
+                    <i class="bi bi-plus-lg me-1"></i> Create New Job
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="nf-bento-action">
+                <div class="nf-action-badge cyan"><i class="bi bi-person-gear"></i></div>
+                <h5 class="fw-bold mb-2" style="color: var(--nf-text);">Technician Assignment</h5>
+                <p class="small flex-grow-1 mb-3" style="color: var(--nf-muted);">
+                    Assign incoming tickets to available technicians and balance shop workload.
+                </p>
+                <a asp-controller="RepairJob" asp-action="Index" class="btn btn-outline-primary align-self-start">
+                    <i class="bi bi-person-check me-1"></i> Manage Assignments
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-6">
+            <div class="nf-bento-action">
+                <div class="nf-action-badge amber"><i class="bi bi-box-seam"></i></div>
+                <h5 class="fw-bold mb-2" style="color: var(--nf-text);">Customer Delivery Queue</h5>
+                <p class="small flex-grow-1 mb-3" style="color: var(--nf-muted);">
+                    Review completed repairs, finalize billing totals, and mark devices delivered to customers.
+                </p>
+                <a asp-controller="Manager" asp-action="DeliveryQueue" class="nf-cta-btn align-self-start">
+                    <i class="bi bi-truck"></i> Open Delivery Queue
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-6">
+            <div class="nf-bento-action">
+                <div class="nf-action-badge indigo"><i class="bi bi-credit-card-2-front"></i></div>
+                <h5 class="fw-bold mb-2" style="color: var(--nf-text);">Customer Payments</h5>
+                <p class="small flex-grow-1 mb-3" style="color: var(--nf-muted);">
+                    Audit payment settlements, print receipts, and reconcile collected balances.
+                </p>
+                <a asp-controller="Payment" asp-action="History" class="btn btn-outline-primary align-self-start">
+                    <i class="bi bi-receipt me-1"></i> Payment History
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MANAGER CHECKLIST -->
+    <div class="nf-bento-card p-4">
+        <h5 class="fw-bold mb-1" style="color: var(--nf-text);">
+            <i class="bi bi-shield-check me-2" style="color: var(--nf-primary);"></i>Daily Operations Checklist
+        </h5>
+        <p class="small mb-3" style="color: var(--nf-muted);">Core responsibilities for maintaining smooth turnaround times.</p>
+
+        <ul class="nf-checklist-grid">
+            <li><i class="bi bi-check-circle-fill"></i><span>Monitor active repair jobs and SLA targets</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Assign pending tickets to technicians</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Review waiting-for-parts bottlenecks</span></li>
+            <li><i class="bi bi-check-circle-fill"></i><span>Confirm final costs &amp; complete deliveries</span></li>
+        </ul>
+    </div>
 </div>

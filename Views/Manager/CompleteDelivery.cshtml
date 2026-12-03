@@ -7,566 +7,177 @@
     var diagnosis = string.IsNullOrWhiteSpace(Model.Diagnosis)
         ? "No diagnosis provided."
         : Model.Diagnosis;
+
+    var initialFinalCost = Model.FinalCost ?? Model.EstimatedCost;
+    var remainingBalance = Math.Max(0m, initialFinalCost - Model.TotalPaid);
+    var readyForDelivery = remainingBalance <= 0 && (Model.FinalCost.HasValue || initialFinalCost <= 0m);
 }
 
-<style>
-    .delivery-page {
-        max-width: 1050px;
-        margin: 0 auto;
-        padding: 10px 5px 30px;
+<div class="nf-entry-wrap">
+
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Complete Customer Delivery</h1>
+            <p class="nf-page-sub">Verify full payment settlement before releasing device for <span class="job-reference">@Model.JobNumber</span>.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <a asp-controller="Payment" asp-action="History" asp-route-id="@Model.RepairJobId" class="btn btn-clear">
+                <i class="bi bi-clock-history me-1"></i> Payment History
+            </a>
+            <a asp-controller="Manager" asp-action="DeliveryQueue" class="btn btn-clear">
+                <i class="bi bi-arrow-left me-1"></i> Delivery Queue
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-exclamation-octagon-fill"></i>
+            <span>@TempData["ErrorMessage"]</span>
+        </div>
     }
 
-    /* Page Heading */
-
-    .page-heading {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        margin-bottom: 25px;
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>@TempData["SuccessMessage"]</span>
+        </div>
     }
 
-    .page-icon {
-        width: 52px;
-        height: 52px;
-        min-width: 52px;
-        border-radius: 12px;
-        background: #e8efff;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 23px;
-    }
+    <div class="nf-entry-summary">
+        <div class="nf-summary-tile">
+            <span>Customer</span>
+            <strong>@Model.CustomerName</strong>
+        </div>
+        <div class="nf-summary-tile">
+            <span>Final Bill</span>
+            <strong class="nf-mono">৳@initialFinalCost.ToString("N2")</strong>
+        </div>
+        <div class="nf-summary-tile">
+            <span>Total Paid</span>
+            <strong class="nf-mono nf-val-emerald">৳@Model.TotalPaid.ToString("N2")</strong>
+        </div>
+        <div class="nf-summary-tile">
+            <span>Remaining Due</span>
+            <strong class="nf-mono @(remainingBalance > 0 ? "nf-val-amber" : "nf-val-emerald")">৳@remainingBalance.ToString("N2")</strong>
+        </div>
+    </div>
 
-    .page-heading h2 {
-        color: #172554;
-        font-size: 24px;
-        font-weight: 750;
-        margin: 0 0 5px;
-    }
-
-    .page-heading p {
-        color: #64748b;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    /* Cards */
-
-    .details-card,
-    .form-card {
-        background: #ffffff;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        padding: 25px;
-        box-shadow: 0 3px 15px rgba(15, 23, 42, .04);
-        margin-bottom: 20px;
-    }
-
-    .section-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-        .section-heading h5 {
-            color: #172554;
-            font-size: 16px;
-            font-weight: 750;
-            margin: 0;
-        }
-
-        .section-heading p {
-            color: #64748b;
-            font-size: 12px;
-            margin: 5px 0 0;
-        }
-
-    .section-icon {
-        width: 39px;
-        height: 39px;
-        min-width: 39px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 18px;
-    }
-
-    .section-divider {
-        border: 0;
-        border-top: 1px solid #e5eaf2;
-        margin: 20px 0 24px;
-        opacity: 1;
-    }
-
-    /* Repair Details */
-
-    .detail-item {
-        height: 100%;
-        min-width: 0;
-    }
-
-    .detail-label {
-        color: #94a3b8;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .6px;
-        margin-bottom: 6px;
-    }
-
-    .detail-value {
-        color: #172554;
-        font-size: 14px;
-        font-weight: 650;
-        line-height: 1.6;
-        overflow-wrap: anywhere;
-    }
-
-    .job-number {
-        color: #1d4ed8;
-        font-weight: 750;
-    }
-
-    .status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #dcfce7;
-        color: #15803d;
-        padding: 6px 11px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-    .cost-value {
-        color: #15803d;
-        font-size: 16px;
-        font-weight: 750;
-    }
-
-    .description-box {
-        background: #f8fafc;
-        border: 1px solid #e5eaf2;
-        border-radius: 9px;
-        padding: 14px 16px;
-        color: #475569;
-        font-size: 13px;
-        line-height: 1.7;
-        overflow-wrap: anywhere;
-    }
-
-    .diagnosis-box {
-        background: #f0fdf4;
-        border: 1px solid #dcfce7;
-        border-radius: 9px;
-        padding: 14px 16px;
-        color: #166534;
-        font-size: 13px;
-        line-height: 1.7;
-        overflow-wrap: anywhere;
-    }
-
-    /* Final Cost Form */
-
-    .form-label {
-        display: block;
-        color: #334155;
-        font-size: 13px;
-        font-weight: 650;
-        margin-bottom: 8px;
-    }
-
-    .required {
-        color: #dc3545;
-    }
-
-    .custom-input-group .input-group-text {
-        min-width: 48px;
-        justify-content: center;
-        background: #f8fafc;
-        border: 1px solid #dbe3ef;
-        color: #64748b;
-        border-radius: 8px 0 0 8px;
-        font-size: 15px;
-    }
-
-    .custom-input-group .form-control {
-        min-height: 46px;
-        border: 1px solid #dbe3ef;
-        border-left: 0;
-        border-radius: 0 8px 8px 0;
-        padding: 10px 13px;
-        color: #172554;
-        font-size: 14px;
-        box-shadow: none;
-    }
-
-    .custom-input-group:focus-within .input-group-text {
-        border-color: #3b82f6;
-        color: #2563eb;
-    }
-
-    .custom-input-group .form-control:focus {
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
-        position: relative;
-        z-index: 2;
-    }
-
-    .form-text {
-        color: #94a3b8;
-        font-size: 11px;
-        margin-top: 8px;
-        line-height: 1.5;
-    }
-
-    /* Warning Notice */
-
-    .notice-box {
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        border-radius: 9px;
-        padding: 15px 16px;
-        margin-bottom: 24px;
-        color: #92400e;
-        font-size: 12px;
-        line-height: 1.7;
-    }
-
-        .notice-box i {
-            font-size: 18px;
-            margin-top: 1px;
-        }
-
-    /* Actions */
-
-    .form-actions {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-top: 28px;
-        padding-top: 20px;
-        border-top: 1px solid #e5eaf2;
-    }
-
-    .btn-cancel,
-    .btn-confirm {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        border-radius: 8px;
-        padding: 10px 19px;
-        font-size: 13px;
-        font-weight: 650;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-    .btn-cancel {
-        background: #ffffff;
-        color: #475569;
-        border: 1px solid #dbe2ea;
-    }
-
-        .btn-cancel:hover {
-            background: #f1f5f9;
-            color: #172554;
-        }
-
-    .btn-confirm {
-        background: #15803d;
-        color: #ffffff;
-        border: 1px solid #15803d;
-    }
-
-        .btn-confirm:hover {
-            background: #166534;
-            color: #ffffff;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(21, 128, 61, .18);
-        }
-
-    /* Responsive */
-
-    @@media (max-width: 576px) {
-        .delivery-page {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading h2 {
-            font-size: 20px;
-        }
-
-        .details-card,
-        .form-card {
-            padding: 18px;
-        }
-
-        .section-heading h5 {
-            font-size: 14px;
-        }
-
-        .form-actions {
-            flex-direction: column-reverse;
-            align-items: stretch;
-        }
-
-            .form-actions a,
-            .form-actions button {
-                width: 100%;
-            }
-    }
-</style>
-
-<div class="container-fluid px-3 px-lg-4 py-4">
-
-    <div class="delivery-page">
-
-        <!-- Page Heading -->
-
-        <div class="page-heading">
-
-            <div class="page-icon">
+    <div class="nf-entry-card">
+        <div class="nf-entry-header">
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h5 class="mb-0">Final Cost &amp; Payment Gate</h5>
+                    @if (readyForDelivery)
+                    {
+                        <span class="nf-pill nf-pill-completed">
+                            <span class="nf-pill-dot"></span> Paid in Full
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="nf-pill nf-pill-pending">
+                            <span class="nf-pill-dot"></span> Payment Required
+                        </span>
+                    }
+                </div>
+                <p>@Model.DeviceName (@Model.DeviceType) · Phone: <span class="nf-mono">@Model.CustomerPhone</span></p>
+            </div>
+            <div class="nf-entry-icon">
                 <i class="bi bi-box-seam"></i>
             </div>
-
-            <div>
-                <h2>Complete Customer Delivery</h2>
-                <p>Review the repair details and confirm the final payment and device handover.</p>
-            </div>
-
         </div>
 
-        <!-- Repair Job Information -->
+        <form asp-controller="Manager" asp-action="CompleteDelivery" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="repairJobId" value="@Model.RepairJobId" />
 
-        <div class="details-card">
-
-            <div class="section-heading">
-
-                <div>
-                    <h5>
-                        <i class="bi bi-clipboard2-check me-2 text-primary"></i>
-                        Repair Job Information
-                    </h5>
-                    <p>Review the completed repair before confirming delivery.</p>
-                </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-tools"></i>
-                </div>
-
-            </div>
-
-            <hr class="section-divider" />
-
-            <div class="row g-4">
-
-                <div class="col-md-6">
-                    <div class="detail-item">
-                        <div class="detail-label">Job Number</div>
-                        <div class="detail-value job-number">
-                            @Model.JobNumber
+            <div class="nf-entry-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 h-100" style="background: var(--nf-surface-2); border: 1px solid var(--nf-border);">
+                            <div class="nf-entry-section-title mb-1"><i class="bi bi-chat-left-text"></i> Reported Problem</div>
+                            <p class="mb-0 small" style="color: var(--nf-text-secondary);">@Model.ProblemReported</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 h-100" style="background: var(--nf-surface-2); border: 1px solid var(--nf-border);">
+                            <div class="nf-entry-section-title mb-1"><i class="bi bi-check2-circle"></i> Technician Diagnosis</div>
+                            <p class="mb-0 small" style="color: var(--nf-text-secondary);">@diagnosis</p>
                         </div>
                     </div>
                 </div>
-
-                <div class="col-md-6">
-                    <div class="detail-item">
-                        <div class="detail-label">Current Status</div>
-                        <div class="detail-value">
-                            <span class="status-badge">
-                                <i class="bi bi-check-circle-fill"></i>
-                                @Model.Status
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <div class="detail-item">
-                        <div class="detail-label">Customer Name</div>
-                        <div class="detail-value">
-                            <i class="bi bi-person me-2 text-secondary"></i>
-                            @Model.CustomerName
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <div class="detail-item">
-                        <div class="detail-label">Customer Phone</div>
-                        <div class="detail-value">
-                            <i class="bi bi-telephone me-2 text-secondary"></i>
-                            @Model.CustomerPhone
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <div class="detail-item">
-                        <div class="detail-label">Device</div>
-                        <div class="detail-value">
-                            <i class="bi bi-laptop me-2 text-secondary"></i>
-                            @Model.DeviceName
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <div class="detail-item">
-                        <div class="detail-label">Device Type</div>
-                        <div class="detail-value">
-                            @Model.DeviceType
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <div class="detail-item">
-                        <div class="detail-label">Estimated Cost</div>
-                        <div class="detail-value cost-value">
-                            ৳@Model.EstimatedCost.ToString("N2")
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12">
-
-                    <div class="detail-label">Reported Problem</div>
-
-                    <div class="description-box">
-                        @Model.ProblemReported
-                    </div>
-
-                </div>
-
-                <div class="col-12">
-
-                    <div class="detail-label">Technician Diagnosis</div>
-
-                    <div class="diagnosis-box">
-                        <i class="bi bi-check-circle-fill me-2"></i>
-                        @diagnosis
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Confirm Delivery -->
-
-        <div class="form-card">
-
-            <div class="section-heading">
-
-                <div>
-                    <h5>
-                        <i class="bi bi-box-arrow-up-right me-2 text-primary"></i>
-                        Confirm Customer Delivery
-                    </h5>
-
-                    <p>Enter the final repair cost and confirm the device handover.</p>
-                </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-receipt"></i>
-                </div>
-
-            </div>
-
-            <hr class="section-divider" />
-
-            <div class="notice-box">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-
-                <div>
-                    <strong>Important:</strong>
-                    Confirm only after the customer has received the repaired device.
-                    Submitting this form changes the job status to Delivered.
-                </div>
-            </div>
-
-            <form asp-controller="Manager"
-                  asp-action="CompleteDelivery"
-                  method="post">
-
-                @Html.AntiForgeryToken()
-
-                <input type="hidden"
-                       name="repairJobId"
-                       value="@Model.RepairJobId" />
 
                 <div class="mb-3">
-
                     <label for="finalCost" class="form-label">
-                        Final Repair Cost (BDT)
-                        <span class="required">*</span>
+                        Final Repair Cost (BDT) <span class="text-danger">*</span>
                     </label>
-
-                    <div class="input-group custom-input-group">
-
-                        <span class="input-group-text">
-                            ৳
-                        </span>
-
+                    <div class="input-group">
+                        <span class="input-group-text fw-bold">৳</span>
                         <input type="number"
                                id="finalCost"
                                name="finalCost"
-                               class="form-control"
-                               min="0"
+                               class="form-control nf-mono"
+                               min="@Model.TotalPaid.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
                                max="9999999999.99"
                                step="0.01"
-                               value="@Model.EstimatedCost.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                               value="@initialFinalCost.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
                                required />
-
                     </div>
-
-                    <div class="form-text">
-                        <i class="bi bi-info-circle me-1"></i>
-                        Enter the final amount charged to the customer. You can adjust it if the actual repair cost differs from the estimate.
+                    <div class="nf-field-hint">
+                        Estimated cost: ৳@Model.EstimatedCost.ToString("N2"). Cannot be lowered below already collected payments (৳@Model.TotalPaid.ToString("N2")).
                     </div>
-
                 </div>
 
-                <!-- Form Actions -->
+                @if (readyForDelivery)
+                {
+                    <div class="nf-callout">
+                        <i class="bi bi-patch-check-fill"></i>
+                        <div>
+                            <strong>Payment Verified:</strong> Full invoice payment (৳@Model.TotalPaid.ToString("N2")) is settled. You can now release the device and mark this job as <strong>Delivered</strong>.
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="nf-callout warning">
+                        <i class="bi bi-lock-fill"></i>
+                        <div>
+                            <strong>Delivery Blocked Until Paid in Full:</strong> A remaining balance of <strong>৳@remainingBalance.ToString("N2")</strong> is unpaid. Save the final cost and collect full payment before releasing this device.
+                        </div>
+                    </div>
+                }
+            </div>
 
-                <div class="form-actions">
+            <div class="nf-entry-footer">
+                <a asp-controller="Manager" asp-action="DeliveryQueue" class="btn btn-clear">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </a>
 
-                    <a asp-controller="Manager"
-                       asp-action="DeliveryQueue"
-                       class="btn-cancel">
-
-                        <i class="bi bi-arrow-left"></i>
-                        Cancel
-
-                    </a>
-
-                    <button type="submit" class="btn-confirm">
-
-                        <i class="bi bi-check-circle"></i>
-                        Confirm Delivery
-
-                    </button>
-
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    @if (readyForDelivery)
+                    {
+                        <button type="submit" name="submitAction" value="saveCostOnly" class="btn btn-clear">
+                            <i class="bi bi-save me-1"></i> Update Cost
+                        </button>
+                        <button type="submit" name="submitAction" value="deliver" class="nf-cta-btn">
+                            <i class="bi bi-check-circle"></i> Confirm Delivery
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="submit" name="submitAction" value="saveCostOnly" class="btn btn-clear">
+                            <i class="bi bi-save me-1"></i> Save Final Cost
+                        </button>
+                        <button type="submit" name="submitAction" value="collectPayment" class="nf-cta-btn">
+                            <i class="bi bi-credit-card"></i> Save Cost &amp; Collect Payment
+                        </button>
+                    }
                 </div>
-
-            </form>
-
-        </div>
-
+            </div>
+        </form>
     </div>
-
 </div>

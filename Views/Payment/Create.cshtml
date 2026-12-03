@@ -5,707 +5,237 @@
     ViewData["Title"] = "Record Payment";
 }
 
-<style>
-    .payment-page {
-        max-width: 1050px;
-        margin: 0 auto;
-        padding: 10px 5px 30px;
+<div class="nf-entry-wrap">
+
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Record Customer Payment</h1>
+            <p class="nf-page-sub">Settle invoice balance manually or online via SSLCommerz before handover for <span class="job-reference">@Model.JobNumber</span>.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a asp-controller="Payment" asp-action="History" asp-route-id="@Model.RepairJobId" class="btn btn-clear">
+                <i class="bi bi-clock-history me-1"></i> Payment History
+            </a>
+            <a asp-controller="RepairJob" asp-action="Details" asp-route-id="@Model.RepairJobId" class="btn btn-clear">
+                <i class="bi bi-arrow-left me-1"></i> Back to Job
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-exclamation-octagon-fill"></i>
+            <span>@TempData["ErrorMessage"]</span>
+        </div>
     }
 
-    /* Page Heading */
-
-    .page-heading {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        margin-bottom: 25px;
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>@TempData["SuccessMessage"]</span>
+        </div>
     }
 
-    .page-icon {
-        width: 52px;
-        height: 52px;
-        min-width: 52px;
-        border-radius: 12px;
-        background: #e8efff;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 23px;
-    }
+    <!-- JOB BILLING SUMMARY -->
+    <div class="nf-entry-summary">
+        <div class="nf-summary-tile">
+            <span>Customer</span>
+            <strong>@Model.CustomerName</strong>
+        </div>
+        <div class="nf-summary-tile">
+            <span>Final Cost</span>
+            <strong class="nf-mono">৳@Model.FinalCost.ToString("N2")</strong>
+        </div>
+        <div class="nf-summary-tile">
+            <span>Total Paid</span>
+            <strong class="nf-mono nf-val-emerald">৳@Model.TotalPaid.ToString("N2")</strong>
+        </div>
+        <div class="nf-summary-tile">
+            <span>Remaining Due</span>
+            <strong class="nf-mono @(Model.RemainingBalance > 0 ? "nf-val-amber" : "nf-val-emerald")">৳@Model.RemainingBalance.ToString("N2")</strong>
+        </div>
+    </div>
 
-    .page-heading h2 {
-        color: #172554;
-        font-size: 24px;
-        font-weight: 750;
-        margin: 0 0 5px;
-    }
-
-    .page-heading p {
-        color: #64748b;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    /* Cards */
-
-    .summary-card,
-    .form-card {
-        background: #ffffff;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        padding: 25px;
-        box-shadow: 0 3px 15px rgba(15, 23, 42, .04);
-        margin-bottom: 20px;
-    }
-
-    .section-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-        .section-heading h5 {
-            color: #172554;
-            font-size: 16px;
-            font-weight: 750;
-            margin: 0;
-        }
-
-        .section-heading p {
-            color: #64748b;
-            font-size: 12px;
-            margin: 5px 0 0;
-        }
-
-    .section-icon {
-        width: 39px;
-        height: 39px;
-        min-width: 39px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 18px;
-    }
-
-    .section-divider {
-        border: 0;
-        border-top: 1px solid #e5eaf2;
-        margin: 20px 0 24px;
-        opacity: 1;
-    }
-
-    /* Payment Summary */
-
-    .summary-box {
-        height: 100%;
-        background: #f8fafc;
-        border: 1px solid #e5eaf2;
-        border-radius: 10px;
-        padding: 17px;
-        min-width: 0;
-    }
-
-    .summary-label {
-        color: #94a3b8;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .5px;
-        margin-bottom: 9px;
-    }
-
-    .summary-value {
-        color: #172554;
-        font-size: 18px;
-        font-weight: 750;
-        overflow-wrap: anywhere;
-    }
-
-    .job-value {
-        font-size: 15px;
-        color: #1d4ed8;
-    }
-
-    .customer-value {
-        font-size: 15px;
-    }
-
-    .final-cost {
-        color: #172554;
-    }
-
-    .paid-value {
-        color: #15803d;
-    }
-
-    .balance-value {
-        color: #dc2626;
-    }
-
-    /* Form Fields */
-
-    .form-label {
-        display: block;
-        color: #334155;
-        font-size: 13px;
-        font-weight: 650;
-        margin-bottom: 8px;
-    }
-
-    .required {
-        color: #dc3545;
-    }
-
-    .custom-input-group .input-group-text {
-        min-width: 44px;
-        justify-content: center;
-        background: #f8fafc;
-        border: 1px solid #dbe3ef;
-        color: #64748b;
-        border-radius: 8px 0 0 8px;
-        font-size: 15px;
-    }
-
-    .custom-input-group .form-control,
-    .custom-input-group .form-select {
-        min-height: 46px;
-        border: 1px solid #dbe3ef;
-        border-left: 0;
-        border-radius: 0 8px 8px 0;
-        padding: 10px 13px;
-        color: #172554;
-        font-size: 13px;
-        box-shadow: none;
-        transition: .2s;
-    }
-
-        .custom-input-group .form-control:focus,
-        .custom-input-group .form-select:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
-            position: relative;
-            z-index: 2;
-        }
-
-    .custom-input-group:focus-within .input-group-text {
-        border-color: #3b82f6;
-        color: #2563eb;
-    }
-
-    .custom-textarea {
-        min-height: 105px;
-        border: 1px solid #dbe3ef;
-        border-radius: 8px;
-        padding: 12px 14px;
-        color: #172554;
-        font-size: 13px;
-        resize: vertical;
-        box-shadow: none;
-    }
-
-        .custom-textarea:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
-        }
-
-    .form-text {
-        color: #94a3b8;
-        font-size: 11px;
-        margin-top: 8px;
-        line-height: 1.6;
-    }
-
-    .field-validation-error {
-        display: block;
-        margin-top: 5px;
-        font-size: 12px;
-    }
-
-    .validation-summary-valid {
-        display: none;
-    }
-
-    .validation-summary-errors {
-        border-radius: 8px;
-        font-size: 13px;
-        margin-bottom: 22px;
-    }
-
-    /* Payment Notice */
-
-    .payment-notice {
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-        background: #eff6ff;
-        border: 1px solid #dbeafe;
-        border-radius: 9px;
-        padding: 14px 16px;
-        margin-top: 22px;
-        color: #1e40af;
-        font-size: 12px;
-        line-height: 1.7;
-    }
-
-        .payment-notice i {
-            font-size: 17px;
-            margin-top: 1px;
-        }
-
-    /* Buttons */
-
-    .form-actions {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 28px;
-        padding-top: 20px;
-        border-top: 1px solid #e5eaf2;
-    }
-
-    .action-left,
-    .action-right {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .btn-action {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        border-radius: 8px;
-        padding: 10px 17px;
-        font-size: 13px;
-        font-weight: 650;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-    .btn-record {
-        background: #15803d;
-        color: #ffffff;
-        border: 1px solid #15803d;
-    }
-
-        .btn-record:hover {
-            background: #166534;
-            color: #ffffff;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(21, 128, 61, .18);
-        }
-
-    .btn-history {
-        background: #ffffff;
-        color: #1d4ed8;
-        border: 1px solid #bfdbfe;
-    }
-
-        .btn-history:hover {
-            background: #eff6ff;
-            color: #1e40af;
-        }
-
-    .btn-cancel {
-        background: #ffffff;
-        color: #475569;
-        border: 1px solid #dbe2ea;
-    }
-
-        .btn-cancel:hover {
-            background: #f1f5f9;
-            color: #172554;
-        }
-
-    /* Responsive */
-
-    @@media (max-width: 767px) {
-        .form-actions {
-            flex-direction: column-reverse;
-            align-items: stretch;
-        }
-
-        .action-left,
-        .action-right {
-            width: 100%;
-            flex-direction: column;
-        }
-
-        .btn-action {
-            width: 100%;
-        }
-    }
-
-    @@media (max-width: 576px) {
-        .payment-page {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading h2 {
-            font-size: 20px;
-        }
-
-        .summary-card,
-        .form-card {
-            padding: 18px;
-        }
-
-        .section-heading h5 {
-            font-size: 14px;
-        }
-
-        .summary-value {
-            font-size: 16px;
-        }
-    }
-</style>
-
-<div class="container-fluid px-3 px-lg-4 py-4">
-
-    <div class="payment-page">
-
-        <!-- Page Heading -->
-
-        <div class="page-heading">
-
-            <div class="page-icon">
-                <i class="bi bi-wallet2"></i>
-            </div>
-
+    <!-- ONLINE PAYMENT VIA SSLCOMMERZ -->
+    <div class="nf-entry-card mb-3">
+        <div class="nf-entry-header">
             <div>
-                <h2>Record Customer Payment</h2>
-                <p>Enter the amount received from the customer.</p>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                    <h5 class="mb-0">Online Payment · SSLCommerz</h5>
+                    @if (Model.IsSslCommerzConfigured)
+                    {
+                        <span class="nf-pill @(Model.IsSslCommerzSandbox ? "nf-pill-pending" : "nf-pill-completed")">
+                            <span class="nf-pill-dot"></span> @(Model.IsSslCommerzSandbox ? "Sandbox Mode" : "Live Gateway")
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="nf-pill nf-pill-neutral">
+                            <span class="nf-pill-dot"></span> Credentials Required
+                        </span>
+                    }
+                </div>
+                <p>Accept Cards, bKash, Nagad, Rocket, and Net Banking securely through SSLCommerz.</p>
             </div>
-
+            <div class="nf-entry-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
         </div>
 
-        <!-- Repair Job Payment Summary -->
+        <form asp-controller="Payment" asp-action="InitiateSslCommerz" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="repairJobId" value="@Model.RepairJobId" />
 
-        <div class="summary-card">
-
-            <div class="section-heading">
-
-                <div>
-                    <h5>
-                        <i class="bi bi-clipboard2-check me-2 text-primary"></i>
-                        Repair Job Information
-                    </h5>
-
-                    <p>Review the repair cost and current payment balance.</p>
-                </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-receipt"></i>
-                </div>
-
-            </div>
-
-            <hr class="section-divider" />
-
-            <div class="row g-3">
-
-                <!-- Job Number -->
-
-                <div class="col-md-6">
-
-                    <div class="summary-box">
-
-                        <div class="summary-label">Job Number</div>
-
-                        <div class="summary-value job-value">
-                            @Model.JobNumber
+            <div class="nf-entry-body">
+                @if (!Model.IsSslCommerzConfigured)
+                {
+                    <div class="nf-callout warning mb-3">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <div>
+                            <div class="fw-semibold">SSLCommerz Store credentials are not set</div>
+                            <div class="small mt-1">
+                                Add <code>SSLCommerz:StoreId</code> and <code>SSLCommerz:StorePassword</code> in <code>appsettings.json</code> (or User Secrets).
+                            </div>
                         </div>
-
                     </div>
+                }
 
-                </div>
-
-                <!-- Customer -->
-
-                <div class="col-md-6">
-
-                    <div class="summary-box">
-
-                        <div class="summary-label">Customer</div>
-
-                        <div class="summary-value customer-value">
-                            <i class="bi bi-person me-1 text-secondary"></i>
-                            @Model.CustomerName
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="sslcAmount" class="form-label">
+                            Online Checkout Amount (BDT) <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text fw-bold">৳</span>
+                            <input id="sslcAmount"
+                                   name="amount"
+                                   type="number"
+                                   class="form-control nf-mono"
+                                   min="1"
+                                   max="@Model.RemainingBalance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                   step="0.01"
+                                   value="@Model.RemainingBalance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                   required />
                         </div>
-
+                        <div class="nf-field-hint">Maximum payable due: ৳@Model.RemainingBalance.ToString("N2")</div>
                     </div>
-
-                </div>
-
-                <!-- Final Cost -->
-
-                <div class="col-md-4">
-
-                    <div class="summary-box">
-
-                        <div class="summary-label">Final Repair Cost</div>
-
-                        <div class="summary-value final-cost">
-                            ৳@Model.FinalCost.ToString("N2")
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Total Paid -->
-
-                <div class="col-md-4">
-
-                    <div class="summary-box">
-
-                        <div class="summary-label">Total Paid</div>
-
-                        <div class="summary-value paid-value">
-                            ৳@Model.TotalPaid.ToString("N2")
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Remaining Balance -->
-
-                <div class="col-md-4">
-
-                    <div class="summary-box">
-
-                        <div class="summary-label">Remaining Balance</div>
-
-                        <div class="summary-value balance-value">
-                            ৳@Model.RemainingBalance.ToString("N2")
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="payment-notice">
-
-                <i class="bi bi-info-circle-fill"></i>
-
-                <div>
-                    <strong>Payment information:</strong>
-                    Record only the amount actually received from the customer.
-                    The remaining balance should be updated according to the recorded payments.
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Payment Form -->
-
-        <div class="form-card">
-
-            <div class="section-heading">
-
-                <div>
-                    <h5>
-                        <i class="bi bi-credit-card me-2 text-primary"></i>
-                        Payment Information
-                    </h5>
-
-                    <p>Enter the payment details below.</p>
-                </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-cash-stack"></i>
-                </div>
-
-            </div>
-
-            <hr class="section-divider" />
-
-            <form asp-controller="Payment"
-                  asp-action="Create"
-                  method="post">
-
-                @Html.AntiForgeryToken()
-
-                <input type="hidden" asp-for="RepairJobId" />
-
-                <div asp-validation-summary="ModelOnly"
-                     class="alert alert-danger"
-                     role="alert">
-                </div>
-
-                <div class="row g-4">
-
-                    <!-- Payment Amount -->
 
                     <div class="col-md-6">
+                        <label class="form-label">Supported Channels</label>
+                        <div class="p-2 px-3 rounded-3 d-flex align-items-center flex-wrap gap-2"
+                             style="min-height: 36px; background: var(--nf-surface-2); border: 1px solid var(--nf-border);">
+                            <span class="nf-pill nf-pill-neutral"><i class="bi bi-credit-card"></i> Visa / MC</span>
+                            <span class="nf-pill nf-pill-neutral"><i class="bi bi-phone"></i> bKash / Nagad</span>
+                            <span class="nf-pill nf-pill-neutral"><i class="bi bi-bank"></i> NetBanking</span>
+                        </div>
+                        <div class="nf-field-hint">Receipt generates automatically after gateway verification.</div>
+                    </div>
+                </div>
+            </div>
 
+            <div class="nf-entry-footer">
+                <span class="small" style="color: var(--nf-muted);">
+                    <i class="bi bi-shield-lock me-1"></i> Encrypted checkout verified via SSLCommerz validation API
+                </span>
+                <button type="submit"
+                        class="nf-cta-btn"
+                        disabled="@(!Model.IsSslCommerzConfigured)">
+                    <i class="bi bi-lock-fill"></i> Pay Online via SSLCommerz
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- MANUAL PAYMENT ENTRY -->
+    <div class="nf-entry-card">
+        <div class="nf-entry-header">
+            <div>
+                <h5>Manual Payment Entry</h5>
+                <p>Record cash or manually verified transfers received at the service counter.</p>
+            </div>
+            <div class="nf-entry-icon">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+        </div>
+
+        <form asp-controller="Payment" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="RepairJobId" />
+
+            <div class="nf-entry-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
                         <label asp-for="Amount" class="form-label">
-                            Payment Amount (BDT)
-                            <span class="required">*</span>
+                            Payment Amount (BDT) <span class="text-danger">*</span>
                         </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text">
-                                ৳
-                            </span>
-
+                        <div class="input-group">
+                            <span class="input-group-text fw-bold">৳</span>
                             <input asp-for="Amount"
                                    type="number"
-                                   class="form-control"
+                                   class="form-control nf-mono"
                                    min="0.01"
                                    max="9999999999.99"
                                    step="0.01"
-                                   placeholder="Enter payment amount" />
-
+                                   placeholder="0.00" />
                         </div>
-
-                        <span asp-validation-for="Amount"
-                              class="text-danger field-validation-error">
-                        </span>
-
+                        <span asp-validation-for="Amount" class="text-danger small"></span>
                     </div>
-
-                    <!-- Payment Method -->
 
                     <div class="col-md-6">
-
                         <label asp-for="PaymentMethod" class="form-label">
-                            Payment Method
-                            <span class="required">*</span>
+                            Payment Method <span class="text-danger">*</span>
                         </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text">
-                                <i class="bi bi-credit-card-2-front"></i>
-                            </span>
-
-                            <select asp-for="PaymentMethod"
-                                    asp-items="Model.PaymentMethods"
-                                    class="form-select">
-                            </select>
-
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-credit-card-2-front"></i></span>
+                            <select asp-for="PaymentMethod" asp-items="Model.PaymentMethods" class="form-select"></select>
                         </div>
-
-                        <span asp-validation-for="PaymentMethod"
-                              class="text-danger field-validation-error">
-                        </span>
-
+                        <span asp-validation-for="PaymentMethod" class="text-danger small"></span>
                     </div>
 
-                    <!-- Transaction Reference -->
-
                     <div class="col-12">
-
-                        <label asp-for="TransactionReference" class="form-label">
-                            Transaction Reference
-                        </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text">
-                                <i class="bi bi-upc-scan"></i>
-                            </span>
-
+                        <label asp-for="TransactionReference" class="form-label">Transaction Reference</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
                             <input asp-for="TransactionReference"
-                                   class="form-control"
+                                   class="form-control nf-mono"
                                    maxlength="100"
                                    placeholder="Enter transaction ID (if applicable)" />
-
                         </div>
-
-                        <span asp-validation-for="TransactionReference"
-                              class="text-danger field-validation-error">
-                        </span>
-
-                        <div class="form-text">
-                            Required for bKash, Nagad, Bank Transfer and Card.
-                            Leave blank for Cash.
-                        </div>
-
+                        <span asp-validation-for="TransactionReference" class="text-danger small"></span>
+                        <div class="nf-field-hint">Required for bKash, Nagad, Bank Transfer, and Card. Leave blank for Cash.</div>
                     </div>
-
-                    <!-- Notes -->
 
                     <div class="col-12">
-
                         <label asp-for="Notes" class="form-label">
-                            Notes (Optional)
+                            Notes <span class="text-muted fw-normal">(Optional)</span>
                         </label>
-
                         <textarea asp-for="Notes"
-                                  class="form-control custom-textarea"
+                                  class="form-control"
                                   rows="3"
                                   maxlength="500"
-                                  placeholder="Add additional payment information..."></textarea>
-
-                        <span asp-validation-for="Notes"
-                              class="text-danger field-validation-error">
-                        </span>
-
+                                  placeholder="Add any payment notes..."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger small"></span>
                     </div>
-
                 </div>
+            </div>
 
-                <!-- Form Actions -->
-
-                <div class="form-actions">
-
-                    <div class="action-left">
-
-                        <a asp-controller="Payment"
-                           asp-action="History"
-                           asp-route-id="@Model.RepairJobId"
-                           class="btn-action btn-history">
-
-                            <i class="bi bi-clock-history"></i>
-                            Payment History
-
-                        </a>
-
-                        <a asp-controller="RepairJob"
-                           asp-action="Details"
-                           asp-route-id="@Model.RepairJobId"
-                           class="btn-action btn-cancel">
-
-                            <i class="bi bi-arrow-left"></i>
-                            Cancel
-
-                        </a>
-
-                    </div>
-
-                    <div class="action-right">
-
-                        <button type="submit" class="btn-action btn-record">
-
-                            <i class="bi bi-check-circle"></i>
-                            Record Payment
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </form>
-
-        </div>
-
+            <div class="nf-entry-footer">
+                <a asp-controller="RepairJob" asp-action="Details" asp-route-id="@Model.RepairJobId" class="btn btn-clear">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </a>
+                <button type="submit" class="nf-cta-btn">
+                    <i class="bi bi-check-circle"></i> Record Payment
+                </button>
+            </div>
+        </form>
     </div>
-
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

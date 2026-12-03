@@ -2,9 +2,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using NEXFIX.Data;
 using NEXFIX.Models;
+using NEXFIX.Services;
 using NEXFIX.ViewModels;
+using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
 
@@ -14,6 +17,14 @@ namespace NEXFIX.Controllers
     public class PaymentController : Controller
     {
         private readonly ApplicationDbContext _db;
+        private readonly ISslCommerzService _sslCommerz;
+        private readonly IMemoryCache _cache;
+
+        private sealed record PendingSslCheckout(
+            int CompanyId,
+            int RepairJobId,
+            int UserId,
+            decimal Amount);
 
         private static readonly string[] AllowedPaymentMethods =
         {
@@ -24,9 +35,14 @@ namespace NEXFIX.Controllers
             "Card"
         };
 
-        public PaymentController(ApplicationDbContext db)
+        public PaymentController(
+            ApplicationDbContext db,
+            ISslCommerzService sslCommerz,
+            IMemoryCache cache)
         {
             _db = db;
+            _sslCommerz = sslCommerz;
+            _cache = cache;
         }
 
         // GET: Payment/Create/5
@@ -43,15 +59,17 @@ namespace NEXFIX.Controllers
                 .FirstOrDefaultAsync(r =>
                     r.RepairJobId == id &&
                     r.CompanyId == companyId.Value &&
-                    r.Status == "Delivered");
+                    (r.Status == "Completed" || r.Status == "Delivered"));
 
             if (job == null)
                 return NotFound();
 
-            if (job.FinalCost == null)
+            decimal effectiveFinalCost = job.FinalCost ?? job.EstimatedCost;
+
+            if (effectiveFinalCost <= 0)
             {
                 TempData["ErrorMessage"] =
-                    "The final repair cost has not been recorded.";
+                    "Please confirm a final repair cost before recording payment.";
 
                 return RedirectToAction("Details", "RepairJob", new { id });
             }
@@ -62,7 +80,7 @@ namespace NEXFIX.Controllers
                     p.CompanyId == companyId.Value)
                 .SumAsync(p => (decimal?)p.Amount) ?? 0m;
 
-            var remainingBalance = job.FinalCost.Value - totalPaid;
+            var remainingBalance = effectiveFinalCost - totalPaid;
 
             if (remainingBalance <= 0)
             {
@@ -77,12 +95,14 @@ namespace NEXFIX.Controllers
                 RepairJobId = job.RepairJobId,
                 JobNumber = job.JobNumber,
                 CustomerName = job.Customer?.FullName ?? "Unknown",
-                FinalCost = job.FinalCost.Value,
+                FinalCost = effectiveFinalCost,
                 TotalPaid = totalPaid,
                 RemainingBalance = remainingBalance,
                 Amount = remainingBalance,
                 PaymentMethod = "Cash",
-                PaymentMethods = GetPaymentMethods()
+                PaymentMethods = GetPaymentMethods(),
+                IsSslCommerzConfigured = _sslCommerz.IsConfigured,
+                IsSslCommerzSandbox = _sslCommerz.IsSandbox
             };
 
             return View(model);
@@ -109,12 +129,14 @@ namespace NEXFIX.Controllers
                 .FirstOrDefaultAsync(r =>
                     r.RepairJobId == model.RepairJobId &&
                     r.CompanyId == companyId.Value &&
-                    r.Status == "Delivered");
+                    (r.Status == "Completed" || r.Status == "Delivered"));
 
             if (job == null)
                 return NotFound();
 
-            if (job.FinalCost == null)
+            decimal effectiveFinalCost = job.FinalCost ?? job.EstimatedCost;
+
+            if (effectiveFinalCost <= 0)
             {
                 return BadRequest(
                     "The final repair cost has not been recorded.");
@@ -126,7 +148,7 @@ namespace NEXFIX.Controllers
                     p.CompanyId == companyId.Value)
                 .SumAsync(p => (decimal?)p.Amount) ?? 0m;
 
-            var remainingBalance = job.FinalCost.Value - totalPaid;
+            var remainingBalance = effectiveFinalCost - totalPaid;
 
             if (model.Amount <= 0 || model.Amount > remainingBalance)
             {
@@ -154,12 +176,19 @@ namespace NEXFIX.Controllers
             {
                 model.JobNumber = job.JobNumber;
                 model.CustomerName = job.Customer?.FullName ?? "Unknown";
-                model.FinalCost = job.FinalCost.Value;
+                model.FinalCost = effectiveFinalCost;
                 model.TotalPaid = totalPaid;
                 model.RemainingBalance = remainingBalance;
                 model.PaymentMethods = GetPaymentMethods();
+                model.IsSslCommerzConfigured = _sslCommerz.IsConfigured;
+                model.IsSslCommerzSandbox = _sslCommerz.IsSandbox;
 
                 return View(model);
+            }
+
+            if (job.FinalCost == null)
+            {
+                job.FinalCost = effectiveFinalCost;
             }
 
             var payment = new Payment
@@ -183,8 +212,10 @@ namespace NEXFIX.Controllers
 
             await _db.SaveChangesAsync();
 
-            TempData["SuccessMessage"] =
-                "Payment recorded successfully.";
+            var balanceAfterPayment = remainingBalance - model.Amount;
+            TempData["SuccessMessage"] = balanceAfterPayment <= 0 && job.Status == "Completed"
+                ? "Full payment recorded. This repair job is now ready for customer delivery."
+                : "Payment recorded successfully.";
 
             return RedirectToAction("History", new { id = job.RepairJobId });
         }
@@ -466,6 +497,300 @@ namespace NEXFIX.Controllers
                 return NotFound();
 
             return View(payment);
+        }
+
+        // POST: Payment/InitiateSslCommerz
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> InitiateSslCommerz(int repairJobId, decimal amount)
+        {
+            var companyId = await GetCurrentCompanyIdAsync();
+            if (companyId == null)
+                return Forbid();
+
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdClaim, out int userId))
+                return Forbid();
+
+            if (!_sslCommerz.IsConfigured)
+            {
+                TempData["ErrorMessage"] =
+                    "SSLCommerz is not configured yet. Set SSLCommerz:StoreId and SSLCommerz:StorePassword in appsettings.json.";
+                return RedirectToAction("Create", new { id = repairJobId });
+            }
+
+            var job = await _db.RepairJobs
+                .Include(r => r.Customer)
+                .Include(r => r.Device)
+                .FirstOrDefaultAsync(r =>
+                    r.RepairJobId == repairJobId &&
+                    r.CompanyId == companyId.Value &&
+                    (r.Status == "Completed" || r.Status == "Delivered"));
+
+            if (job == null)
+                return NotFound();
+
+            decimal effectiveFinalCost = job.FinalCost ?? job.EstimatedCost;
+            if (effectiveFinalCost <= 0)
+            {
+                TempData["ErrorMessage"] = "The final repair cost has not been recorded.";
+                return RedirectToAction("Details", "RepairJob", new { id = repairJobId });
+            }
+
+            var totalPaid = await _db.Payments
+                .Where(p => p.RepairJobId == job.RepairJobId && p.CompanyId == companyId.Value)
+                .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+
+            var remainingBalance = effectiveFinalCost - totalPaid;
+
+            if (amount <= 0 || amount > remainingBalance)
+            {
+                TempData["ErrorMessage"] =
+                    "Online payment amount must be greater than zero and cannot exceed the remaining balance.";
+                return RedirectToAction("Create", new { id = repairJobId });
+            }
+
+            var tranId =
+                $"NFX{companyId.Value}J{job.RepairJobId}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}_{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
+
+            _cache.Set(
+                $"sslc:{tranId}",
+                new PendingSslCheckout(companyId.Value, job.RepairJobId, userId, amount),
+                TimeSpan.FromMinutes(30));
+
+            var scheme = Request.Scheme;
+            var sessionResult = await _sslCommerz.CreateSessionAsync(new SslCommerzSessionRequest
+            {
+                TransactionId = tranId,
+                Amount = amount,
+                SuccessUrl = Url.Action("SslCommerzSuccess", "Payment", null, scheme) ?? string.Empty,
+                FailUrl = Url.Action("SslCommerzFail", "Payment", null, scheme) ?? string.Empty,
+                CancelUrl = Url.Action("SslCommerzCancel", "Payment", null, scheme) ?? string.Empty,
+                IpnUrl = Url.Action("SslCommerzIpn", "Payment", null, scheme) ?? string.Empty,
+                CustomerName = job.Customer?.FullName ?? "Walk-in Customer",
+                CustomerEmail = string.IsNullOrWhiteSpace(job.Customer?.Email) ? "customer@nexfix.local" : job.Customer.Email,
+                CustomerPhone = string.IsNullOrWhiteSpace(job.Customer?.Phone) ? "01700000000" : job.Customer.Phone,
+                CustomerAddress = string.IsNullOrWhiteSpace(job.Customer?.Address) ? "Dhaka" : job.Customer.Address,
+                ProductName = $"Repair {job.JobNumber} ({job.Device?.Brand} {job.Device?.Model})".Trim(),
+                CompanyId = companyId.Value,
+                RepairJobId = job.RepairJobId,
+                UserId = userId
+            });
+
+            if (!sessionResult.Succeeded || string.IsNullOrWhiteSpace(sessionResult.GatewayUrl))
+            {
+                TempData["ErrorMessage"] = sessionResult.ErrorMessage ?? "Unable to launch SSLCommerz checkout.";
+                return RedirectToAction("Create", new { id = repairJobId });
+            }
+
+            return Redirect(sessionResult.GatewayUrl);
+        }
+
+        // POST: Payment/SslCommerzSuccess
+        [AllowAnonymous]
+        [IgnoreAntiforgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> SslCommerzSuccess()
+        {
+            var form = await Request.ReadFormAsync();
+            var tranId = form["tran_id"].ToString();
+            var valId = form["val_id"].ToString();
+
+            var checkout = ResolvePendingCheckout(
+                tranId,
+                form["value_a"].ToString(),
+                form["value_b"].ToString(),
+                form["value_c"].ToString());
+
+            if (checkout == null || string.IsNullOrWhiteSpace(valId))
+            {
+                TempData["ErrorMessage"] = "Invalid or expired SSLCommerz transaction callback.";
+                return RedirectToAction("History");
+            }
+
+            var validation = await _sslCommerz.ValidateTransactionAsync(valId);
+            if (!validation.IsValid ||
+                !string.Equals(validation.TransactionId, tranId, StringComparison.Ordinal) ||
+                Math.Abs(validation.Amount - checkout.Amount) > 0.01m)
+            {
+                TempData["ErrorMessage"] = validation.ErrorMessage ?? "SSLCommerz transaction validation failed.";
+                return RedirectToAction("Create", new { id = checkout.RepairJobId });
+            }
+
+            var payment = await RecordSslCommerzPaymentAsync(tranId, validation, checkout);
+            if (payment == null)
+            {
+                TempData["ErrorMessage"] = "Unable to record verified SSLCommerz payment.";
+                return RedirectToAction("History", new { id = checkout.RepairJobId });
+            }
+
+            _cache.Remove($"sslc:{tranId}");
+            TempData["SuccessMessage"] = "Payment completed and verified via SSLCommerz.";
+            return RedirectToAction("Receipt", new { id = payment.PaymentId });
+        }
+
+        // POST: Payment/SslCommerzFail
+        [AllowAnonymous]
+        [IgnoreAntiforgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> SslCommerzFail()
+        {
+            var form = await Request.ReadFormAsync();
+            var checkout = ResolvePendingCheckout(
+                form["tran_id"].ToString(),
+                form["value_a"].ToString(),
+                form["value_b"].ToString(),
+                form["value_c"].ToString());
+
+            TempData["ErrorMessage"] = "SSLCommerz payment failed or was declined.";
+            return checkout != null
+                ? RedirectToAction("Create", new { id = checkout.RepairJobId })
+                : RedirectToAction("History");
+        }
+
+        // POST: Payment/SslCommerzCancel
+        [AllowAnonymous]
+        [IgnoreAntiforgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> SslCommerzCancel()
+        {
+            var form = await Request.ReadFormAsync();
+            var checkout = ResolvePendingCheckout(
+                form["tran_id"].ToString(),
+                form["value_a"].ToString(),
+                form["value_b"].ToString(),
+                form["value_c"].ToString());
+
+            TempData["ErrorMessage"] = "SSLCommerz payment was cancelled.";
+            return checkout != null
+                ? RedirectToAction("Create", new { id = checkout.RepairJobId })
+                : RedirectToAction("History");
+        }
+
+        // POST: Payment/SslCommerzIpn
+        [AllowAnonymous]
+        [IgnoreAntiforgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> SslCommerzIpn()
+        {
+            var form = await Request.ReadFormAsync();
+            var tranId = form["tran_id"].ToString();
+            var valId = form["val_id"].ToString();
+
+            var checkout = ResolvePendingCheckout(
+                tranId,
+                form["value_a"].ToString(),
+                form["value_b"].ToString(),
+                form["value_c"].ToString());
+
+            if (checkout == null || string.IsNullOrWhiteSpace(valId))
+                return BadRequest();
+
+            var validation = await _sslCommerz.ValidateTransactionAsync(valId);
+            if (!validation.IsValid ||
+                !string.Equals(validation.TransactionId, tranId, StringComparison.Ordinal) ||
+                Math.Abs(validation.Amount - checkout.Amount) > 0.01m)
+            {
+                return BadRequest();
+            }
+
+            var payment = await RecordSslCommerzPaymentAsync(tranId, validation, checkout);
+            return payment != null ? Ok() : BadRequest();
+        }
+
+        private PendingSslCheckout? ResolvePendingCheckout(
+            string? tranId,
+            string? valueA,
+            string? valueB,
+            string? valueC)
+        {
+            if (string.IsNullOrWhiteSpace(tranId))
+                return null;
+
+            if (_cache.TryGetValue($"sslc:{tranId}", out PendingSslCheckout? cached) && cached != null)
+                return cached;
+
+            if (string.IsNullOrWhiteSpace(valueA) ||
+                string.IsNullOrWhiteSpace(valueB) ||
+                string.IsNullOrWhiteSpace(valueC))
+            {
+                return null;
+            }
+
+            var parts = valueA.Split(':');
+            if (parts.Length != 3 ||
+                !int.TryParse(parts[0], out int companyId) ||
+                !int.TryParse(parts[1], out int repairJobId) ||
+                !int.TryParse(parts[2], out int userId) ||
+                !decimal.TryParse(valueB, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal amount))
+            {
+                return null;
+            }
+
+            if (!_sslCommerz.VerifyCallbackSignature(tranId, companyId, repairJobId, userId, amount, valueC))
+                return null;
+
+            return new PendingSslCheckout(companyId, repairJobId, userId, amount);
+        }
+
+        private async Task<Payment?> RecordSslCommerzPaymentAsync(
+            string tranId,
+            SslCommerzValidationResult validation,
+            PendingSslCheckout checkout)
+        {
+            var reference = tranId.Length <= 100 ? tranId : tranId[..100];
+
+            var existing = await _db.Payments.FirstOrDefaultAsync(p =>
+                p.CompanyId == checkout.CompanyId &&
+                p.RepairJobId == checkout.RepairJobId &&
+                p.TransactionReference == reference);
+
+            if (existing != null)
+                return existing;
+
+            var job = await _db.RepairJobs.FirstOrDefaultAsync(r =>
+                r.RepairJobId == checkout.RepairJobId &&
+                r.CompanyId == checkout.CompanyId &&
+                (r.Status == "Completed" || r.Status == "Delivered"));
+
+            if (job == null)
+                return null;
+
+            decimal effectiveFinalCost = job.FinalCost ?? job.EstimatedCost;
+            if (effectiveFinalCost <= 0)
+                return null;
+
+            var totalPaid = await _db.Payments
+                .Where(p => p.RepairJobId == job.RepairJobId && p.CompanyId == checkout.CompanyId)
+                .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+
+            var remainingBalance = effectiveFinalCost - totalPaid;
+            if (checkout.Amount <= 0 || checkout.Amount > remainingBalance + 0.01m)
+                return null;
+
+            if (job.FinalCost == null)
+                job.FinalCost = effectiveFinalCost;
+
+            var channel = string.IsNullOrWhiteSpace(validation.CardType) ? "Online" : validation.CardType.Trim();
+            var notes = $"Paid via SSLCommerz ({channel}). ValID: {validation.ValidationId}";
+            if (!string.IsNullOrWhiteSpace(validation.BankTransactionId))
+                notes += $" · BankRef: {validation.BankTransactionId}";
+
+            var payment = new Payment
+            {
+                CompanyId = checkout.CompanyId,
+                RepairJobId = checkout.RepairJobId,
+                Amount = checkout.Amount,
+                PaymentMethod = "SSLCommerz",
+                TransactionReference = reference,
+                ReceivedByUserId = checkout.UserId,
+                PaidAt = DateTimeOffset.UtcNow,
+                Notes = notes.Length <= 500 ? notes : notes[..500]
+            };
+
+            _db.Payments.Add(payment);
+            await _db.SaveChangesAsync();
+            return payment;
         }
 
         private List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>

@@ -5,510 +5,125 @@
     ViewData["Title"] = "Register Company";
 }
 
-<style>
-    .company-create-page {
-        max-width: 1100px;
-        margin: auto;
-        padding: 5px 0 30px;
-    }
+<div class="nf-entry-wrap">
 
-    .page-heading {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 22px;
-    }
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Register New Company</h1>
+            <p class="nf-page-sub">Provision a new repair shop tenant and its primary administrator account.</p>
+        </div>
 
-    .heading-icon {
-        width: 52px;
-        height: 52px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 12px;
-        background: #e8efff;
-        color: #1d4ed8;
-        font-size: 23px;
-        flex-shrink: 0;
-    }
+        <a asp-controller="Company" asp-action="Index" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Back to Companies
+        </a>
+    </div>
 
-    .page-title {
-        color: #172554;
-        font-size: 23px;
-        font-weight: 750;
-    }
-
-    .page-description {
-        color: #64748b;
-        font-size: 12px;
-    }
-
-    .form-card {
-        background: #fff;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, .04);
-        overflow: hidden;
-    }
-
-    .form-card-header {
-        padding: 17px 22px;
-        background: #fbfcfe;
-        border-bottom: 1px solid #e5eaf2;
-    }
-
-        .form-card-header h5 {
-            color: #172554;
-            font-size: 15px;
-            font-weight: 750;
-            margin-bottom: 4px;
-        }
-
-        .form-card-header p {
-            color: #64748b;
-            font-size: 11px;
-            margin-bottom: 0;
-        }
-
-    .form-card-body {
-        padding: 22px;
-    }
-
-    .form-section {
-        margin-bottom: 23px;
-    }
-
-    .section-heading {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-        padding-bottom: 11px;
-        margin-bottom: 17px;
-        border-bottom: 1px solid #edf0f5;
-    }
-
-    .section-icon {
-        width: 35px;
-        height: 35px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #e8efff;
-        color: #1d4ed8;
-        border-radius: 9px;
-        font-size: 16px;
-        flex-shrink: 0;
-    }
-
-    .section-heading h6 {
-        color: #172554;
-        font-size: 13px;
-        font-weight: 750;
-        margin-bottom: 2px;
-    }
-
-    .section-heading p {
-        color: #94a3b8;
-        font-size: 10px;
-        margin-bottom: 0;
-    }
-
-    .form-label {
-        color: #334155;
-        font-size: 11px;
-        font-weight: 650;
-        margin-bottom: 6px;
-    }
-
-    .required-mark {
-        color: #dc2626;
-    }
-
-    .form-control {
-        min-height: 42px;
-        padding: 9px 11px;
-        border: 1px solid #dce3ed;
-        border-radius: 8px;
-        color: #172554;
-        font-size: 12px;
-        background: #fff;
-    }
-
-        .form-control:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
-        }
-
-        .form-control::placeholder {
-            color: #a0aec0;
-            font-size: 11px;
-        }
-
-    textarea.form-control {
-        min-height: 75px;
-        resize: vertical;
-    }
-
-    .field-validation-error {
-        display: block;
-        margin-top: 4px;
-        font-size: 10px;
-    }
-
-    .validation-summary-errors {
-        color: #b91c1c;
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        border-radius: 8px;
-        padding: 10px 14px;
-        font-size: 11px;
-        margin-bottom: 18px;
-    }
-
-        .validation-summary-errors ul {
-            margin: 4px 0 0;
-            padding-left: 18px;
-        }
-
-    .validation-summary-valid {
-        display: none;
-    }
-
-    .form-help {
-        color: #94a3b8;
-        font-size: 10px;
-        margin-top: 5px;
-        margin-bottom: 0;
-    }
-
-    .security-note {
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-        padding: 12px 14px;
-        margin: 3px 0 19px;
-        background: #eff6ff;
-        border: 1px solid #dbeafe;
-        border-radius: 9px;
-    }
-
-        .security-note i {
-            color: #2563eb;
-            font-size: 17px;
-        }
-
-        .security-note h6 {
-            color: #1e40af;
-            font-size: 11px;
-            font-weight: 750;
-            margin-bottom: 3px;
-        }
-
-        .security-note p {
-            color: #475569;
-            font-size: 10px;
-            line-height: 1.5;
-            margin-bottom: 0;
-        }
-
-    .form-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 10px;
-        padding-top: 17px;
-        border-top: 1px solid #edf0f5;
-    }
-
-    .primary-btn,
-    .secondary-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        padding: 9px 17px;
-        border-radius: 8px;
-        font-size: 11px;
-        font-weight: 650;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-    .primary-btn {
-        background: #1d4ed8;
-        color: #fff;
-        border: 1px solid #1d4ed8;
-    }
-
-        .primary-btn:hover {
-            background: #1e40af;
-            border-color: #1e40af;
-            color: #fff;
-        }
-
-    .secondary-btn {
-        background: #fff;
-        color: #475569;
-        border: 1px solid #dce3ed;
-    }
-
-        .secondary-btn:hover {
-            background: #f8fafc;
-            border-color: #94a3b8;
-            color: #172554;
-        }
-
-    @@media (max-width: 576px) {
-        .company-create-page {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading {
-            gap: 10px;
-            margin-bottom: 17px;
-        }
-
-        .heading-icon {
-            width: 45px;
-            height: 45px;
-            font-size: 20px;
-        }
-
-        .page-title {
-            font-size: 20px;
-        }
-
-        .form-card-header {
-            padding: 15px 16px;
-        }
-
-        .form-card-body {
-            padding: 16px;
-        }
-
-        .form-section {
-            margin-bottom: 20px;
-        }
-
-        .form-footer {
-            flex-direction: column-reverse;
-            align-items: stretch;
-        }
-
-        .primary-btn,
-        .secondary-btn {
-            width: 100%;
-            padding: 10px;
-        }
-    }
-</style>
-
-<div class="container-fluid px-3 px-lg-4 py-3">
-    <div class="company-create-page">
-
-        <div class="page-heading">
-            <div class="heading-icon">
+    <div class="nf-entry-card">
+        <div class="nf-entry-header">
+            <div>
+                <h5>Company Onboarding</h5>
+                <p>Complete organization details and initial administrator credentials.</p>
+            </div>
+            <div class="nf-entry-icon">
                 <i class="bi bi-building-add"></i>
             </div>
-
-            <div>
-                <h2 class="page-title mb-1">Register New Company</h2>
-                <p class="page-description mb-0">
-                    Register a repair shop and create its first administrator account.
-                </p>
-            </div>
         </div>
 
-        <div class="form-card">
+        <form asp-controller="Company" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
 
-            <div class="form-card-header">
-                <h5>
-                    <i class="bi bi-clipboard2-plus me-2"></i>
-                    Company Registration Form
-                </h5>
-                <p>Complete the information below to add a new company to NEXFIX.</p>
+            <div class="nf-entry-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+                <div class="nf-entry-section-title">
+                    <i class="bi bi-building"></i> Company Details
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="CompanyName" class="form-label">
+                            Company Name <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="CompanyName" class="form-control" placeholder="Enter repair shop name" />
+                        <span asp-validation-for="CompanyName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label">Phone Number</label>
+                        <input asp-for="Phone" class="form-control" placeholder="Enter company phone number" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label">Company Email</label>
+                        <input asp-for="Email" class="form-control" placeholder="Enter company email address" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Address" class="form-label">Company Address</label>
+                        <textarea asp-for="Address" class="form-control" rows="2" placeholder="Enter complete company address"></textarea>
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <hr class="nf-entry-divider" />
+
+                <div class="nf-entry-section-title">
+                    <i class="bi bi-person-badge"></i> First Administrator Account
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="AdminFullName" class="form-label">
+                            Administrator Full Name <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="AdminFullName" class="form-control" placeholder="Enter administrator's full name" />
+                        <span asp-validation-for="AdminFullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="AdminEmail" class="form-label">
+                            Administrator Email <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="AdminEmail" class="form-control" placeholder="Enter administrator's login email" />
+                        <span asp-validation-for="AdminEmail" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="AdminPassword" class="form-label">
+                            Password <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="AdminPassword" type="password" class="form-control" placeholder="Minimum 12 characters" autocomplete="new-password" />
+                        <span asp-validation-for="AdminPassword" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ConfirmPassword" class="form-label">
+                            Confirm Password <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Re-enter password" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="nf-callout">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    <div>
+                        <strong>Tenant Isolation:</strong> This administrator account will manage the new company's isolated workspace, team, and repair operations.
+                    </div>
+                </div>
             </div>
 
-            <div class="form-card-body">
-
-                <form asp-controller="Company"
-                      asp-action="Create"
-                      method="post">
-
-                    @Html.AntiForgeryToken()
-
-                    <div asp-validation-summary="ModelOnly"
-                         class="validation-summary-errors">
-                    </div>
-
-                    <!-- COMPANY INFORMATION -->
-
-                    <div class="form-section">
-
-                        <div class="section-heading">
-                            <div class="section-icon">
-                                <i class="bi bi-building"></i>
-                            </div>
-                            <div>
-                                <h6>Company Information</h6>
-                                <p>Enter the repair shop's basic business details.</p>
-                            </div>
-                        </div>
-
-                        <div class="row g-3">
-
-                            <div class="col-12">
-                                <label asp-for="CompanyName" class="form-label">
-                                    Company Name <span class="required-mark">*</span>
-                                </label>
-                                <input asp-for="CompanyName"
-                                       class="form-control"
-                                       placeholder="Enter repair shop name" />
-                                <span asp-validation-for="CompanyName"
-                                      class="text-danger field-validation-error"></span>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label asp-for="Phone" class="form-label">
-                                    Phone Number
-                                </label>
-                                <input asp-for="Phone"
-                                       class="form-control"
-                                       placeholder="Enter company phone number" />
-                                <span asp-validation-for="Phone"
-                                      class="text-danger field-validation-error"></span>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label asp-for="Email" class="form-label">
-                                    Company Email
-                                </label>
-                                <input asp-for="Email"
-                                       class="form-control"
-                                       placeholder="Enter company email address" />
-                                <span asp-validation-for="Email"
-                                      class="text-danger field-validation-error"></span>
-                            </div>
-
-                            <div class="col-12">
-                                <label asp-for="Address" class="form-label">
-                                    Company Address
-                                </label>
-                                <textarea asp-for="Address"
-                                          class="form-control"
-                                          rows="2"
-                                          placeholder="Enter complete company address"></textarea>
-                                <span asp-validation-for="Address"
-                                      class="text-danger field-validation-error"></span>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <!-- FIRST ADMINISTRATOR INFORMATION -->
-
-                    <div class="form-section">
-
-                        <div class="section-heading">
-                            <div class="section-icon">
-                                <i class="bi bi-person-badge"></i>
-                            </div>
-                            <div>
-                                <h6>First Administrator Information</h6>
-                                <p>Create the initial administrator account for this company.</p>
-                            </div>
-                        </div>
-
-                        <div class="row g-3">
-
-                            <div class="col-12">
-                                <label asp-for="AdminFullName" class="form-label">
-                                    Administrator Full Name <span class="required-mark">*</span>
-                                </label>
-                                <input asp-for="AdminFullName"
-                                       class="form-control"
-                                       placeholder="Enter administrator's full name" />
-                                <span asp-validation-for="AdminFullName"
-                                      class="text-danger field-validation-error"></span>
-                            </div>
-
-                            <div class="col-12">
-                                <label asp-for="AdminEmail" class="form-label">
-                                    Administrator Email <span class="required-mark">*</span>
-                                </label>
-                                <input asp-for="AdminEmail"
-                                       class="form-control"
-                                       placeholder="Enter administrator's login email" />
-                                <span asp-validation-for="AdminEmail"
-                                      class="text-danger field-validation-error"></span>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label asp-for="AdminPassword" class="form-label">
-                                    Password <span class="required-mark">*</span>
-                                </label>
-                                <input asp-for="AdminPassword"
-                                       class="form-control"
-                                       placeholder="Minimum 12 characters"
-                                       autocomplete="new-password" />
-                                <span asp-validation-for="AdminPassword"
-                                      class="text-danger field-validation-error"></span>
-                                <p class="form-help">
-                                    Use a strong password for the administrator account.
-                                </p>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label asp-for="ConfirmPassword" class="form-label">
-                                    Confirm Password <span class="required-mark">*</span>
-                                </label>
-                                <input asp-for="ConfirmPassword"
-                                       class="form-control"
-                                       placeholder="Re-enter administrator password"
-                                       autocomplete="new-password" />
-                                <span asp-validation-for="ConfirmPassword"
-                                      class="text-danger field-validation-error"></span>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <!-- SECURITY NOTE -->
-
-                    <div class="security-note">
-                        <i class="bi bi-shield-lock-fill"></i>
-                        <div>
-                            <h6>Administrator Account Security</h6>
-                            <p>
-                                The administrator account will provide access to this company's
-                                management dashboard. Keep the login credentials secure and share
-                                them only with the authorized administrator.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- FORM ACTIONS -->
-
-                    <div class="form-footer">
-
-                        <a asp-controller="SuperAdmin"
-                           asp-action="Index"
-                           class="secondary-btn">
-                            <i class="bi bi-arrow-left"></i>
-                            Cancel
-                        </a>
-
-                        <button type="submit" class="primary-btn">
-                            <i class="bi bi-check-circle"></i>
-                            Register Company
-                        </button>
-
-                    </div>
-
-                </form>
+            <div class="nf-entry-footer">
+                <a asp-controller="SuperAdmin" asp-action="Index" class="btn btn-clear">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </a>
+                <button type="submit" class="nf-cta-btn">
+                    <i class="bi bi-check-circle"></i> Register Company
+                </button>
             </div>
-        </div>
+        </form>
     </div>
 </div>
 

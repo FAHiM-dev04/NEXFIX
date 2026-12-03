@@ -61,6 +61,7 @@ public class ManagerController : Controller
     [HttpGet]
     public async Task<IActionResult> DeliveryQueue(
         string? search,
+        string? paymentFilter = null,
         int page = 1,
         int size = 20,
         string? sorters = null)
@@ -106,6 +107,24 @@ public class ManagerController : Controller
                 EF.Functions.ILike(j.Priority, pattern) ||
 
                 EF.Functions.ILike(j.Status, pattern));
+        }
+
+        // OPTIONAL PAYMENT GATE FILTER
+        if (string.Equals(paymentFilter, "ready", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(j =>
+                (j.FinalCost.HasValue || j.EstimatedCost <= 0m) &&
+                (_db.Payments
+                    .Where(p => p.CompanyId == companyId.Value && p.RepairJobId == j.RepairJobId)
+                    .Sum(p => (decimal?)p.Amount) ?? 0m) >= (j.FinalCost ?? j.EstimatedCost));
+        }
+        else if (string.Equals(paymentFilter, "unpaid", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(j =>
+                !(j.FinalCost.HasValue || j.EstimatedCost <= 0m) ||
+                (_db.Payments
+                    .Where(p => p.CompanyId == companyId.Value && p.RepairJobId == j.RepairJobId)
+                    .Sum(p => (decimal?)p.Amount) ?? 0m) < (j.FinalCost ?? j.EstimatedCost));
         }
 
         // COUNT ALL MATCHING RECORDS BEFORE PAGINATION
@@ -162,25 +181,80 @@ public class ManagerController : Controller
 
         if (isTabulatorRequest)
         {
-            var data = jobs.Select(j => new
+            var jobIds = jobs.Select(j => j.RepairJobId).ToList();
+
+            var pagePaidLookup = await _db.Payments
+                .AsNoTracking()
+                .Where(p => p.CompanyId == companyId.Value && jobIds.Contains(p.RepairJobId))
+                .GroupBy(p => p.RepairJobId)
+                .Select(g => new { RepairJobId = g.Key, Paid = g.Sum(p => p.Amount) })
+                .ToDictionaryAsync(x => x.RepairJobId, x => x.Paid);
+
+            var allCompletedStats = await _db.RepairJobs
+                .AsNoTracking()
+                .Where(j => j.CompanyId == companyId.Value && j.Status == "Completed")
+                .Select(j => new
+                {
+                    j.RepairJobId,
+                    Cost = j.FinalCost ?? j.EstimatedCost,
+                    HasFinalCost = j.FinalCost.HasValue
+                })
+                .ToListAsync();
+
+            var allPaidLookup = await _db.Payments
+                .AsNoTracking()
+                .Where(p =>
+                    p.CompanyId == companyId.Value &&
+                    p.RepairJob != null &&
+                    p.RepairJob.Status == "Completed")
+                .GroupBy(p => p.RepairJobId)
+                .Select(g => new { RepairJobId = g.Key, Paid = g.Sum(p => p.Amount) })
+                .ToDictionaryAsync(x => x.RepairJobId, x => x.Paid);
+
+            int readyForDeliveryCount = allCompletedStats.Count(x =>
             {
-                repairJobId = j.RepairJobId,
-                jobNumber = j.JobNumber,
-                customerName = j.CustomerName,
-                customerPhone = j.CustomerPhone,
-                deviceName = j.DeviceName,
-                deviceType = j.DeviceType,
-                priority = j.Priority,
-                estimatedCost = j.EstimatedCost,
-                status = j.Status,
-                receivedAt = j.ReceivedAt
+                decimal paid = allPaidLookup.GetValueOrDefault(x.RepairJobId, 0m);
+                return (x.HasFinalCost || x.Cost <= 0m) && paid >= x.Cost;
+            });
+
+            int awaitingPaymentCount = allCompletedStats.Count - readyForDeliveryCount;
+
+            var data = jobs.Select(j =>
+            {
+                decimal effectiveCost = j.FinalCost ?? j.EstimatedCost;
+                decimal totalPaid = pagePaidLookup.GetValueOrDefault(j.RepairJobId, 0m);
+                decimal remainingBalance = Math.Max(0m, effectiveCost - totalPaid);
+                bool isFullyPaid =
+                    totalPaid >= effectiveCost &&
+                    (j.FinalCost.HasValue || effectiveCost <= 0m);
+
+                return new
+                {
+                    repairJobId = j.RepairJobId,
+                    jobNumber = j.JobNumber,
+                    customerName = j.CustomerName,
+                    customerPhone = j.CustomerPhone,
+                    deviceName = j.DeviceName,
+                    deviceType = j.DeviceType,
+                    priority = j.Priority,
+                    estimatedCost = j.EstimatedCost,
+                    finalCost = j.FinalCost,
+                    effectiveCost,
+                    totalPaid,
+                    remainingBalance,
+                    isFullyPaid,
+                    status = j.Status,
+                    receivedAt = j.ReceivedAt
+                };
             }).ToList();
 
             return Json(new
             {
                 last_page = totalPages,
                 data,
-                totalRecords
+                totalRecords,
+                readyForDeliveryCount,
+                awaitingPaymentCount
             });
         }
 
@@ -384,18 +458,24 @@ public class ManagerController : Controller
         if (job == null)
             return NotFound();
 
+        job.TotalPaid = await _db.Payments
+            .AsNoTracking()
+            .Where(p => p.RepairJobId == job.RepairJobId && p.CompanyId == companyId.Value)
+            .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+
         return View(job);
     }
 
     // =========================================================
-    // SAVE FINAL COST AND MARK JOB AS DELIVERED
+    // SAVE FINAL COST AND MARK JOB AS DELIVERED (PAID IN FULL ONLY)
     // =========================================================
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CompleteDelivery(
         int repairJobId,
-        decimal finalCost)
+        decimal finalCost,
+        string? submitAction = null)
     {
         var companyId = await GetCurrentCompanyIdAsync();
 
@@ -421,7 +501,62 @@ public class ManagerController : Controller
         if (job == null)
             return NotFound();
 
+        var totalPaid = await _db.Payments
+            .Where(p => p.RepairJobId == job.RepairJobId && p.CompanyId == companyId.Value)
+            .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+
+        if (finalCost < totalPaid)
+        {
+            TempData["ErrorMessage"] =
+                $"Final cost cannot be less than the amount already paid (৳{totalPaid:N2}).";
+
+            return RedirectToAction(
+                nameof(CompleteDelivery),
+                new { id = repairJobId });
+        }
+
         job.FinalCost = finalCost;
+        decimal remainingBalance = finalCost - totalPaid;
+
+        if (string.Equals(submitAction, "saveCostOnly", StringComparison.OrdinalIgnoreCase))
+        {
+            await _db.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = remainingBalance > 0
+                ? $"Final cost (৳{finalCost:N2}) saved for {job.JobNumber}. Collect ৳{remainingBalance:N2} before handover."
+                : $"Final cost (৳{finalCost:N2}) confirmed. {job.JobNumber} is paid in full and ready for delivery.";
+
+            return RedirectToAction(nameof(CompleteDelivery), new { id = job.RepairJobId });
+        }
+
+        if (string.Equals(submitAction, "collectPayment", StringComparison.OrdinalIgnoreCase))
+        {
+            await _db.SaveChangesAsync();
+
+            if (remainingBalance > 0)
+            {
+                TempData["SuccessMessage"] =
+                    $"Final cost (৳{finalCost:N2}) saved. Please complete the remaining ৳{remainingBalance:N2} payment before delivery.";
+
+                return RedirectToAction("Create", "Payment", new { id = job.RepairJobId });
+            }
+
+            TempData["SuccessMessage"] =
+                $"Repair job {job.JobNumber} is already paid in full and ready for delivery.";
+
+            return RedirectToAction(nameof(CompleteDelivery), new { id = job.RepairJobId });
+        }
+
+        if (remainingBalance > 0)
+        {
+            await _db.SaveChangesAsync();
+
+            TempData["ErrorMessage"] =
+                $"Cannot deliver {job.JobNumber} yet. Full payment of ৳{remainingBalance:N2} must be completed first.";
+
+            return RedirectToAction("Create", "Payment", new { id = job.RepairJobId });
+        }
+
         job.Status = "Delivered";
         job.DeliveredAt = DateTimeOffset.UtcNow;
 

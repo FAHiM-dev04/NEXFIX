@@ -5,466 +5,122 @@
     ViewData["Title"] = "Expense Details";
 }
 
-<style>
-    .expense-page {
-        max-width: 1000px;
-        margin: 0 auto;
-        padding: 5px 0 30px;
-    }
+<div class="nf-detail-wrap">
 
-    .page-icon {
-        width: 52px;
-        height: 52px;
-        background: #e8efff;
-        color: #1d4ed8;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 23px;
-        flex-shrink: 0;
-    }
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Expense Details</h1>
+            <p class="nf-page-sub">Audit recorded operating expense amount, category, and metadata.</p>
+        </div>
 
-    .page-heading {
-        color: #172554;
-        font-size: 23px;
-        font-weight: 750;
-        margin-bottom: 4px;
-    }
+        <a asp-action="Index" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Back to Expenses
+        </a>
+    </div>
 
-    .page-subtitle {
-        color: #64748b;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    .expense-summary-card,
-    .details-card {
-        background: #fff;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        padding: 21px 24px;
-        box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
-    }
-
-    .expense-avatar {
-        width: 55px;
-        height: 55px;
-        background: #fff1f2;
-        color: #dc2626;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 25px;
-        flex-shrink: 0;
-    }
-
-    .expense-name {
-        color: #172554;
-        font-size: 17px;
-        font-weight: 750;
-        margin-bottom: 4px;
-    }
-
-    .expense-meta {
-        color: #64748b;
-        font-size: 12px;
-    }
-
-    .expense-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        background: #fff1f2;
-        color: #dc2626;
-        padding: 5px 11px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 650;
-    }
-
-    .section-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-    }
-
-        .section-heading h5 {
-            color: #172554;
-            font-size: 16px;
-            font-weight: 750;
-            margin-bottom: 4px;
-        }
-
-        .section-heading p {
-            color: #64748b;
-            font-size: 12px;
-            margin: 0;
-        }
-
-    .section-icon {
-        width: 38px;
-        height: 38px;
-        background: #e8efff;
-        color: #1d4ed8;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 17px;
-        flex-shrink: 0;
-    }
-
-    .section-divider {
-        border-color: #e5eaf2;
-        margin: 17px 0 20px;
-        opacity: 1;
-    }
-
-    .detail-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        min-height: 45px;
-    }
-
-    .detail-icon {
-        width: 38px;
-        height: 38px;
-        background: #f1f5f9;
-        color: #1d4ed8;
-        border-radius: 9px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
-        flex-shrink: 0;
-    }
-
-    .detail-label {
-        color: #64748b;
-        font-size: 12px;
-        font-weight: 500;
-        margin-bottom: 4px;
-    }
-
-    .detail-value {
-        color: #172554;
-        font-size: 14px;
-        font-weight: 650;
-        overflow-wrap: anywhere;
-        margin: 0;
-    }
-
-    .amount-value {
-        color: #dc2626;
-        font-size: 21px;
-        font-weight: 750;
-    }
-
-    .notes-box {
-        background: #f8fafc;
-        border: 1px solid #e5eaf2;
-        border-radius: 9px;
-        padding: 13px 15px;
-        color: #334155;
-        font-size: 13px;
-        line-height: 1.6;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-
-    .btn-outline-secondary {
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        padding: 9px 15px;
-    }
-
-    @@media (max-width: 576px) {
-        .expense-summary-card,
-        .details-card {
-            padding: 17px;
-        }
-
-        .page-heading {
-            font-size: 20px;
-        }
-
-        .header-back-button {
-            width: 100%;
-            text-align: center;
-        }
-    }
-</style>
-
-<div class="container-fluid px-3 px-lg-4 py-4">
-
-    <div class="expense-page">
-
-        <!-- Page Header -->
-
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-
-            <div class="d-flex align-items-center gap-3">
-
-                <div class="page-icon">
-                    <i class="bi bi-receipt"></i>
-                </div>
-
-                <div>
-                    <h2 class="page-heading">Expense Details</h2>
-                    <p class="page-subtitle">
-                        Review the recorded business expense.
-                    </p>
-                </div>
-
+    <!-- HERO BANNER -->
+    <div class="nf-hero-banner">
+        <div class="d-flex align-items-center gap-3">
+            <div class="nf-hero-avatar">
+                <i class="bi bi-wallet2"></i>
             </div>
+            <div>
+                <div class="nf-hero-eyebrow">Expense Record · #@Model.ExpenseId</div>
+                <h2 class="nf-hero-title nf-mono">৳@Model.Amount.ToString("N2")</h2>
+                <div class="nf-hero-sub">
+                    @Model.Category · @Model.ExpenseDate.ToString("dd MMM yyyy")
+                </div>
+            </div>
+        </div>
 
-            <a asp-action="Index"
-               class="btn btn-outline-secondary header-back-button">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="nf-pill nf-pill-cancelled">
+                <i class="bi bi-arrow-down-circle"></i>Business Expense
+            </span>
+            <span class="nf-pill nf-pill-progress">
+                @Model.PaymentMethod
+            </span>
+        </div>
+    </div>
 
-                <i class="bi bi-arrow-left me-1"></i>
-                Back to Expense History
+    <div class="row g-3 mb-3">
+        <!-- EXPENSE DETAILS -->
+        <div class="col-lg-7">
+            <div class="nf-detail-card">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-receipt"></i> Expense Information</h6>
+                    <span>Ledger breakdown</span>
+                </div>
+                <div class="nf-detail-card-body">
+                    <div class="nf-kv-grid">
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Category</span>
+                            <span class="nf-kv-value">@Model.Category</span>
+                        </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Expense Amount</span>
+                            <span class="nf-kv-value nf-mono nf-val-rose">৳@Model.Amount.ToString("N2")</span>
+                        </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Payment Method</span>
+                            <span class="nf-kv-value">@Model.PaymentMethod</span>
+                        </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Expense Date</span>
+                            <span class="nf-kv-value nf-mono">@Model.ExpenseDate.ToString("dd MMMM yyyy")</span>
+                        </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Recorded By</span>
+                            <span class="nf-kv-value">@(Model.RecordedByUser?.FullName ?? "Unknown")</span>
+                        </div>
+                        <div class="nf-kv-item">
+                            <span class="nf-kv-label">Record Created</span>
+                            <span class="nf-kv-value nf-mono">@Model.CreatedAt.ToString("dd MMMM yyyy, hh:mm tt")</span>
+                        </div>
+                        <div class="nf-kv-item full">
+                            <span class="nf-kv-label">Description</span>
+                            <div class="nf-prose-box mt-1">
+                                @(string.IsNullOrWhiteSpace(Model.Description) ? "Not provided" : Model.Description)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
+        <!-- ADDITIONAL NOTES -->
+        <div class="col-lg-5">
+            <div class="nf-detail-card">
+                <div class="nf-detail-card-head">
+                    <h6><i class="bi bi-chat-left-text"></i> Additional Notes</h6>
+                    <span>Audit remarks</span>
+                </div>
+                <div class="nf-detail-card-body">
+                    <div class="nf-prose-box" style="min-height: 180px;">
+                        @(string.IsNullOrWhiteSpace(Model.Notes) ? "No additional notes." : Model.Notes)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="nf-action-bar">
+        <div>
+            <div class="fw-bold small" style="color: var(--nf-text);">
+                <i class="bi bi-receipt-cutoff me-1" style="color: var(--nf-primary);"></i>Expense Ledger
+            </div>
+            <div style="font-size:11.5px; color: var(--nf-muted);">Return to expense history or log another expense.</div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a asp-action="Index" class="btn btn-clear">
+                <i class="bi bi-arrow-left me-1"></i> Back to Expenses
             </a>
-
+            <a asp-action="Create" class="nf-cta-btn">
+                <i class="bi bi-plus-lg"></i> Add Expense
+            </a>
         </div>
-
-        <!-- Expense Summary -->
-
-        <div class="expense-summary-card mb-3">
-
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-
-                <div class="d-flex align-items-center gap-3">
-
-                    <div class="expense-avatar">
-                        <i class="bi bi-wallet2"></i>
-                    </div>
-
-                    <div>
-                        <h5 class="expense-name">
-                            Expense #@Model.ExpenseId
-                        </h5>
-
-                        <div class="expense-meta">
-                            @Model.Category
-                            <span class="mx-1">•</span>
-                            @Model.ExpenseDate.ToString("dd MMM yyyy")
-                        </div>
-                    </div>
-
-                </div>
-
-                <span class="expense-badge">
-                    <i class="bi bi-arrow-down-circle"></i>
-                    Business Expense
-                </span>
-
-            </div>
-
-        </div>
-
-        <!-- Expense Information -->
-
-        <div class="details-card mb-3">
-
-            <div class="section-heading">
-
-                <div>
-                    <h5>Expense Information</h5>
-                    <p>Details of the recorded business expense</p>
-                </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-info-circle"></i>
-                </div>
-
-            </div>
-
-            <hr class="section-divider" />
-
-            <div class="row g-3">
-
-                <!-- Category -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-grid"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Category</div>
-                            <p class="detail-value">@Model.Category</p>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Description -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-card-text"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Description</div>
-                            <p class="detail-value">
-                                @(string.IsNullOrWhiteSpace(Model.Description)
-                                    ? "Not provided"
-                                    : Model.Description)
-                            </p>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Amount -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-currency-exchange"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Expense Amount</div>
-                            <p class="detail-value amount-value">
-                                ৳@Model.Amount.ToString("N2")
-                            </p>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Payment Method -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-credit-card"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Payment Method</div>
-                            <p class="detail-value">@Model.PaymentMethod</p>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Expense Date -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-calendar3"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Expense Date</div>
-                            <p class="detail-value">
-                                @Model.ExpenseDate.ToString("dd MMMM yyyy")
-                            </p>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Recorded By -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-person"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Recorded By</div>
-                            <p class="detail-value">
-                                @(Model.RecordedByUser?.FullName ?? "Unknown")
-                            </p>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Record Created -->
-
-                <div class="col-md-6">
-
-                    <div class="detail-item">
-
-                        <div class="detail-icon">
-                            <i class="bi bi-clock-history"></i>
-                        </div>
-
-                        <div>
-                            <div class="detail-label">Record Created</div>
-                            <p class="detail-value">
-                                @Model.CreatedAt.ToString("dd MMMM yyyy, hh:mm tt")
-                            </p>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Additional Notes -->
-
-        <div class="details-card">
-
-            <div class="section-heading">
-
-                <div>
-                    <h5>Additional Notes</h5>
-                    <p>Extra information associated with this expense</p>
-                </div>
-
-                <div class="section-icon">
-                    <i class="bi bi-chat-left-text"></i>
-                </div>
-
-            </div>
-
-            <hr class="section-divider" />
-
-            <div class="notes-box">
-                @(string.IsNullOrWhiteSpace(Model.Notes)
-                    ? "No additional notes."
-                    : Model.Notes)
-            </div>
-
-        </div>
-
     </div>
 
 </div>

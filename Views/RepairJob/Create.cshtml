@@ -2,601 +2,139 @@
 
 @{
     Layout = "_DashboardLayout";
-    ViewData["Title"] = "Register Repair Job";
+    ViewData["Title"] = "New Repair Job";
 }
 
-<style>
-    .repair-page {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 10px 5px 30px;
-    }
+<div class="nf-entry-wrap">
 
-    /* Page Heading */
-
-    .page-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        margin-bottom: 25px;
-        flex-wrap: wrap;
-    }
-
-    .heading-left {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .page-icon {
-        width: 52px;
-        height: 52px;
-        min-width: 52px;
-        border-radius: 12px;
-        background: #e8efff;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 23px;
-    }
-
-    .page-heading h2 {
-        color: #172554;
-        font-size: 24px;
-        font-weight: 750;
-        margin: 0 0 5px;
-    }
-
-    .page-heading p {
-        color: #64748b;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    /* Form Card */
-
-    .form-card {
-        background: #ffffff;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        padding: 25px;
-        box-shadow: 0 3px 15px rgba(15, 23, 42, 0.04);
-    }
-
-    .section-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 7px;
-    }
-
-        .section-heading h5 {
-            color: #172554;
-            font-size: 16px;
-            font-weight: 750;
-            margin: 0;
-        }
-
-        .section-heading p {
-            color: #64748b;
-            font-size: 12px;
-            margin: 5px 0 0;
-        }
-
-    .section-icon {
-        width: 39px;
-        height: 39px;
-        min-width: 39px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 18px;
-    }
-
-    .section-divider {
-        border: 0;
-        border-top: 1px solid #e5eaf2;
-        margin: 24px 0;
-        opacity: 1;
-    }
-
-    .form-label {
-        display: block;
-        color: #334155;
-        font-size: 13px;
-        font-weight: 650;
-        margin-bottom: 8px;
-    }
-
-    .required {
-        color: #dc3545;
-    }
-
-    .optional {
-        color: #94a3b8;
-        font-size: 11px;
-        font-weight: 500;
-        margin-left: 4px;
-    }
-
-    /* Input Groups */
-
-    .custom-input-group .input-group-text {
-        min-width: 44px;
-        justify-content: center;
-        background: #f8fafc;
-        border: 1px solid #dbe3ef;
-        color: #64748b;
-        border-radius: 8px 0 0 8px;
-        font-size: 15px;
-    }
-
-    .custom-input-group .form-control,
-    .custom-input-group .form-select {
-        min-height: 45px;
-        border: 1px solid #dbe3ef;
-        border-left: 0;
-        border-radius: 0 8px 8px 0;
-        padding: 10px 12px;
-        color: #172554;
-        font-size: 13px;
-        box-shadow: none;
-        transition: .2s;
-    }
-
-    .custom-input-group textarea.form-control {
-        min-height: 125px;
-        resize: vertical;
-        line-height: 1.6;
-    }
-
-    .custom-input-group .form-control::placeholder {
-        color: #a0aaba;
-    }
-
-    .custom-input-group:focus-within .input-group-text {
-        border-color: #3b82f6;
-        color: #2563eb;
-    }
-
-    .custom-input-group .form-control:focus,
-    .custom-input-group .form-select:focus {
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
-        position: relative;
-        z-index: 2;
-    }
-
-    .custom-input-group textarea.form-control {
-        border-radius: 0 8px 8px 0;
-    }
-
-    .form-text {
-        color: #94a3b8;
-        font-size: 11px;
-        margin-top: 7px;
-        line-height: 1.5;
-    }
-
-    /* Validation */
-
-    .validation-summary-valid {
-        display: none;
-    }
-
-    .validation-summary-errors {
-        border-radius: 8px;
-        font-size: 13px;
-        margin-bottom: 22px;
-    }
-
-    .field-validation-error {
-        display: block;
-        margin-top: 5px;
-        font-size: 12px;
-    }
-
-    /* Form Actions */
-
-    .form-actions {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-top: 28px;
-        padding-top: 20px;
-        border-top: 1px solid #e5eaf2;
-    }
-
-    .btn-cancel {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        background: #ffffff;
-        color: #475569;
-        border: 1px solid #dbe2ea;
-        border-radius: 8px;
-        padding: 10px 18px;
-        font-size: 13px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-        .btn-cancel:hover {
-            background: #f1f5f9;
-            color: #172554;
-            border-color: #cbd5e1;
-        }
-
-    .btn-register {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        background: #1d4ed8;
-        color: #ffffff;
-        border: 1px solid #1d4ed8;
-        border-radius: 8px;
-        padding: 10px 20px;
-        font-size: 13px;
-        font-weight: 650;
-        transition: .2s;
-    }
-
-        .btn-register:hover {
-            background: #1e40af;
-            border-color: #1e40af;
-            color: #ffffff;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(29, 78, 216, .18);
-        }
-
-    @@media (max-width: 576px) {
-        .repair-page {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading h2 {
-            font-size: 20px;
-        }
-
-        .page-heading p {
-            font-size: 12px;
-        }
-
-        .form-card {
-            padding: 18px;
-        }
-
-        .section-heading h5 {
-            font-size: 14px;
-        }
-
-        .form-actions {
-            flex-direction: column-reverse;
-            align-items: stretch;
-        }
-
-            .form-actions a,
-            .form-actions button {
-                width: 100%;
-            }
-    }
-</style>
-
-<div class="container-fluid px-3 px-lg-4 py-4">
-
-    <div class="repair-page">
-
-        <!-- Page Heading -->
-
-        <div class="page-heading">
-
-            <div class="heading-left">
-
-                <div class="page-icon">
-                    <i class="bi bi-tools"></i>
-                </div>
-
-                <div>
-                    <h2>Register Repair Job</h2>
-                    <p>Create a new repair request for a customer's device.</p>
-                </div>
-
-            </div>
-
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Register Repair Job</h1>
+            <p class="nf-page-sub">Open a new repair ticket for a customer's device.</p>
         </div>
 
-        <!-- Form Card -->
+        <a asp-controller="RepairJob" asp-action="Index" class="btn btn-clear">
+            <i class="bi bi-arrow-left me-1"></i> Back to Jobs
+        </a>
+    </div>
 
-        <div class="form-card">
+    <div class="nf-entry-card">
+        <div class="nf-entry-header">
+            <div>
+                <h5>Ticket Intake Details</h5>
+                <p>Select customer &amp; device, then log the reported problem and estimates.</p>
+            </div>
+            <div class="nf-entry-icon">
+                <i class="bi bi-tools"></i>
+            </div>
+        </div>
 
-            <form asp-controller="RepairJob"
-                  asp-action="Create"
-                  method="post">
+        <form asp-controller="RepairJob" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
 
-                @Html.AntiForgeryToken()
+            <div class="nf-entry-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
 
-                <div asp-validation-summary="ModelOnly"
-                     class="alert alert-danger">
+                <div class="nf-entry-section-title">
+                    <i class="bi bi-person-lines-fill"></i> Customer &amp; Device
                 </div>
 
-                <!-- Customer and Device Information -->
-
-                <div class="section-heading">
-
-                    <div>
-                        <h5>
-                            <i class="bi bi-person-lines-fill me-2 text-primary"></i>
-                            Customer and Device Information
-                        </h5>
-
-                        <p>Select the customer and the device submitted for repair.</p>
-                    </div>
-
-                    <div class="section-icon">
-                        <i class="bi bi-laptop"></i>
-                    </div>
-
-                </div>
-
-                <hr class="section-divider" />
-
-                <div class="row g-4">
-
-                    <!-- Customer -->
-
+                <div class="row g-3">
                     <div class="col-md-6">
-
                         <label asp-for="CustomerId" class="form-label">
-                            Select Customer <span class="required">*</span>
+                            Customer <span class="text-danger">*</span>
                         </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text">
-                                <i class="bi bi-person"></i>
-                            </span>
-
-                            <select asp-for="CustomerId"
-                                    asp-items="Model.Customers"
-                                    class="form-select">
-
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <select asp-for="CustomerId" asp-items="Model.Customers" class="form-select">
                                 <option value="">-- Select Customer --</option>
-
                             </select>
-
                         </div>
-
-                        <span asp-validation-for="CustomerId"
-                              class="text-danger">
-                        </span>
-
+                        <span asp-validation-for="CustomerId" class="text-danger small"></span>
                     </div>
 
-                    <!-- Device -->
-
                     <div class="col-md-6">
-
                         <label asp-for="DeviceId" class="form-label">
-                            Select Device <span class="required">*</span>
+                            Device <span class="text-danger">*</span>
                         </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text">
-                                <i class="bi bi-laptop"></i>
-                            </span>
-
-                            <select asp-for="DeviceId"
-                                    asp-items="Model.Devices"
-                                    class="form-select">
-
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-laptop"></i></span>
+                            <select asp-for="DeviceId" asp-items="Model.Devices" class="form-select">
                                 <option value="">-- Select Device --</option>
-
                             </select>
-
                         </div>
-
-                        <span asp-validation-for="DeviceId"
-                              class="text-danger">
-                        </span>
-
-                        <div class="form-text">
-                            Device names include their registered customer's name.
-                            Make sure you select a device belonging to the customer above.
-                        </div>
-
+                        <span asp-validation-for="DeviceId" class="text-danger small"></span>
+                        <div class="nf-field-hint">Select the device belonging to the customer above.</div>
                     </div>
-
                 </div>
 
-                <!-- Repair Information -->
+                <hr class="nf-entry-divider" />
 
-                <hr class="section-divider" />
-
-                <div class="section-heading">
-
-                    <div>
-                        <h5>
-                            <i class="bi bi-wrench-adjustable-circle me-2 text-primary"></i>
-                            Repair Information
-                        </h5>
-
-                        <p>Describe the reported issue and provide repair estimates.</p>
-                    </div>
-
-                    <div class="section-icon">
-                        <i class="bi bi-clipboard2-check"></i>
-                    </div>
-
+                <div class="nf-entry-section-title">
+                    <i class="bi bi-wrench-adjustable-circle"></i> Diagnostics &amp; Estimates
                 </div>
 
-                <hr class="section-divider" />
-
-                <div class="row g-4">
-
-                    <!-- Problem Reported -->
-
+                <div class="row g-3">
                     <div class="col-12">
-
                         <label asp-for="ProblemReported" class="form-label">
-                            Reported Problem <span class="required">*</span>
+                            Reported Problem <span class="text-danger">*</span>
                         </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text align-items-start pt-3">
-                                <i class="bi bi-chat-left-text"></i>
-                            </span>
-
-                            <textarea asp-for="ProblemReported"
-                                      class="form-control"
-                                      rows="5"
-                                      maxlength="2000"
-                                      placeholder="Describe the problem reported by the customer..."></textarea>
-
-                        </div>
-
-                        <span asp-validation-for="ProblemReported"
-                              class="text-danger">
-                        </span>
-
-                        <div class="form-text">
-                            Include the symptoms and any specific issues reported by the customer.
-                        </div>
-
+                        <textarea asp-for="ProblemReported"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="2000"
+                                  placeholder="Describe the symptoms and issues reported by the customer..."></textarea>
+                        <span asp-validation-for="ProblemReported" class="text-danger small"></span>
                     </div>
 
-                    <!-- Priority -->
-
-                    <div class="col-md-6">
-
-                        <label asp-for="Priority" class="form-label">
-                            Priority
-                        </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text">
-                                <i class="bi bi-flag"></i>
-                            </span>
-
+                    <div class="col-md-4">
+                        <label asp-for="Priority" class="form-label">Priority</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-flag"></i></span>
                             <select asp-for="Priority" class="form-select">
-
                                 <option value="Normal">Normal</option>
                                 <option value="High">High</option>
                                 <option value="Urgent">Urgent</option>
-
                             </select>
-
                         </div>
-
-                        <span asp-validation-for="Priority"
-                              class="text-danger">
-                        </span>
-
+                        <span asp-validation-for="Priority" class="text-danger small"></span>
                     </div>
 
-                    <!-- Estimated Cost -->
-
-                    <div class="col-md-6">
-
-                        <label asp-for="EstimatedCost" class="form-label">
-                            Estimated Cost (৳)
-                        </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text">
-                                <i class="bi bi-currency-exchange"></i>
-                            </span>
-
+                    <div class="col-md-4">
+                        <label asp-for="EstimatedCost" class="form-label">Estimated Cost (৳)</label>
+                        <div class="input-group">
+                            <span class="input-group-text fw-bold">৳</span>
                             <input asp-for="EstimatedCost"
                                    type="number"
                                    min="0"
                                    max="999999999.99"
                                    step="0.01"
                                    class="form-control"
-                                   placeholder="Enter estimated repair cost" />
-
+                                   placeholder="0.00" />
                         </div>
-
-                        <span asp-validation-for="EstimatedCost"
-                              class="text-danger">
-                        </span>
-
+                        <span asp-validation-for="EstimatedCost" class="text-danger small"></span>
                     </div>
 
-                    <!-- Expected Delivery -->
-
-                    <div class="col-md-6">
-
+                    <div class="col-md-4">
                         <label asp-for="ExpectedDeliveryAt" class="form-label">
-                            Expected Delivery Date
-                            <span class="optional">(Optional)</span>
+                            Expected Delivery <span class="text-muted fw-normal">(Optional)</span>
                         </label>
-
-                        <div class="input-group custom-input-group">
-
-                            <span class="input-group-text">
-                                <i class="bi bi-calendar-event"></i>
-                            </span>
-
-                            <input asp-for="ExpectedDeliveryAt"
-                                   type="datetime-local"
-                                   class="form-control" />
-
-                        </div>
-
-                        <span asp-validation-for="ExpectedDeliveryAt"
-                              class="text-danger">
-                        </span>
-
-                        <div class="form-text">
-                            Set the expected date and time when the repaired device should be ready for delivery.
-                        </div>
-
+                        <input asp-for="ExpectedDeliveryAt" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="ExpectedDeliveryAt" class="text-danger small"></span>
                     </div>
-
                 </div>
+            </div>
 
-                <!-- Form Actions -->
-
-                <div class="form-actions">
-
-                    <a asp-controller="RepairJob"
-                       asp-action="Index"
-                       class="btn-cancel">
-
-                        <i class="bi bi-arrow-left"></i>
-                        Cancel
-
-                    </a>
-
-                    <button type="submit" class="btn-register">
-
-                        <i class="bi bi-clipboard-check"></i>
-                        Register Repair Job
-
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-
+            <div class="nf-entry-footer">
+                <a asp-controller="RepairJob" asp-action="Index" class="btn btn-clear">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </a>
+                <button type="submit" class="nf-cta-btn">
+                    <i class="bi bi-clipboard-check"></i> Register Repair Job
+                </button>
+            </div>
+        </form>
     </div>
-
 </div>
 
 @section Scripts {

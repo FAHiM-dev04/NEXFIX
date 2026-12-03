@@ -30,12 +30,16 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // ========================================
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddMemoryCache();
 
 // ========================================
-// 2.1 REGISTER EXPORT SERVICE
+// 2.1 REGISTER APPLICATION SERVICES
 // ========================================
 
 builder.Services.AddScoped<ExportService>();
+builder.Services.Configure<SslCommerzOptions>(
+    builder.Configuration.GetSection("SSLCommerz"));
+builder.Services.AddHttpClient<ISslCommerzService, SslCommerzService>();
 
 // ========================================
 // 3. CONFIGURE COOKIE AUTHENTICATION

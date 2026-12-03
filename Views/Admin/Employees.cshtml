@@ -2,782 +2,156 @@
 
 @{
     Layout = "_DashboardLayout";
-    ViewData["Title"] = "Employee Management";
+    ViewData["Title"] = "Team";
 
     int totalEmployees = ViewBag.TotalEmployees ?? 0;
     int activeEmployees = ViewBag.ActiveEmployees ?? 0;
     int inactiveEmployees = ViewBag.InactiveEmployees ?? 0;
 }
 
-<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css"
-      rel="stylesheet" />
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet" />
 
 <style>
-    .employees-page {
-        padding: 10px 5px 30px;
-    }
-
-    .page-heading {
+    .nf-emp-info {
         display: flex;
         align-items: center;
-        gap: 15px;
+        gap: 10px;
     }
 
-    .heading-icon {
-        width: 52px;
-        height: 52px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 13px;
-        background: #e8efff;
-        color: #1d4ed8;
-        font-size: 24px;
-        flex-shrink: 0;
-    }
-
-    .page-title {
-        font-size: 25px;
-        font-weight: 750;
-        color: #172554;
-    }
-
-    .page-description {
-        color: #64748b;
+    .nf-emp-avatar {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        border-radius: 8px;
+        background: var(--nf-primary-soft);
+        border: 1px solid var(--nf-primary-border);
+        color: #818CF8;
         font-size: 13px;
-    }
-
-    .section-title {
-        font-size: 16px;
-        font-weight: 750;
-        color: #172554;
-    }
-
-    .employee-card {
-        background: white;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
-        height: 100%;
-        overflow: hidden;
-    }
-
-        .employee-card .card-body {
-            padding: 22px;
-        }
-
-    .stat-icon {
-        width: 46px;
-        height: 46px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 12px;
-        font-size: 20px;
-        flex-shrink: 0;
-    }
-
-    .stat-label {
-        color: #64748b;
-        font-size: 13px;
-        margin-bottom: 5px;
-    }
-
-    .stat-value {
-        color: #172554;
-        font-size: 25px;
-        font-weight: 750;
-        margin-bottom: 0;
-    }
-
-    .employee-table-wrapper {
-        border: 1px solid #edf0f5;
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    .employee-avatar {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #e8efff;
-        color: #1d4ed8;
-        font-size: 16px;
-        flex-shrink: 0;
-    }
-
-    .employee-name {
-        color: #172554;
         font-weight: 700;
-        font-size: 13px;
-    }
-
-    .employee-email {
-        color: #64748b;
-        font-size: 12px;
-    }
-
-    .role-badge {
-        display: inline-block;
-        padding: 6px 10px;
-        border-radius: 6px;
-        background: #eff6ff;
-        color: #1d4ed8;
-        border: 1px solid #dbeafe;
-        font-size: 11px;
-        font-weight: 650;
-    }
-
-    .status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 10px;
-        border-radius: 6px;
-        font-size: 11px;
-        font-weight: 650;
-        white-space: nowrap;
-    }
-
-    .status-active {
-        background: #dcfce7;
-        color: #15803d;
-        border: 1px solid #bbf7d0;
-    }
-
-    .status-inactive {
-        background: #fee2e2;
-        color: #b91c1c;
-        border: 1px solid #fecaca;
-    }
-
-    .action-btn {
-        width: 34px;
-        height: 34px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 7px;
-        text-decoration: none;
-        border: 1px solid #dbeafe;
-        background: #eff6ff;
-        color: #1d4ed8;
-        transition: .2s;
-    }
-
-        .action-btn:hover {
-            background: #1d4ed8;
-            color: white;
-        }
-
-    .toggle-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 7px 11px;
-        border-radius: 7px;
-        font-size: 11px;
-        font-weight: 650;
-        border: 1px solid;
-        transition: .2s;
-        white-space: nowrap;
-        cursor: pointer;
-    }
-
-    .deactivate-btn {
-        color: #dc2626;
-        background: #fff1f2;
-        border-color: #fecdd3;
-    }
-
-        .deactivate-btn:hover {
-            color: white;
-            background: #dc2626;
-            border-color: #dc2626;
-        }
-
-    .activate-btn {
-        color: #15803d;
-        background: #f0fdf4;
-        border-color: #bbf7d0;
-    }
-
-        .activate-btn:hover {
-            color: white;
-            background: #15803d;
-            border-color: #15803d;
-        }
-
-    .primary-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 11px 18px;
-        background: #1d4ed8;
-        color: white;
-        text-decoration: none;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 650;
-        border: 1px solid #1d4ed8;
-        transition: .2s;
-    }
-
-        .primary-btn:hover {
-            background: #1e40af;
-            border-color: #1e40af;
-            color: white;
-        }
-
-    .empty-state {
-        padding: 55px 20px;
-        text-align: center;
-    }
-
-    .empty-state-icon {
-        width: 70px;
-        height: 70px;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #e8efff;
-        color: #1d4ed8;
-        border-radius: 18px;
-        font-size: 30px;
-        margin: 0 auto 18px;
     }
 
-    .empty-state h5 {
-        color: #172554;
-        font-weight: 750;
-        font-size: 16px;
-    }
+    [data-theme="light"] .nf-emp-avatar { color: #4338CA; }
 
-    .empty-state p {
-        color: #64748b;
-        font-size: 13px;
-    }
-
-    .employee-card .card-header {
-        background: #fbfcfe;
-        border-bottom: 1px solid #e5eaf2;
-        padding: 20px 22px;
-    }
-
-        .employee-card .card-header p {
-            color: #64748b;
-            font-size: 12px;
-            margin-bottom: 0;
-        }
-
-    .employee-search {
-        min-height: 46px;
-        border: 1px solid #dbe2ea;
-        border-radius: 8px;
-        font-size: 13px;
-        padding: 10px 14px;
-        box-shadow: none;
-    }
-
-        .employee-search:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
-        }
-
-    .search-btn,
-    .clear-btn {
-        min-height: 46px;
-        border-radius: 8px;
-        padding: 9px 17px;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .search-btn {
-        background: #172554;
-        color: white;
-        border: 1px solid #172554;
-    }
-
-        .search-btn:hover {
-            background: #243b75;
-            color: white;
-        }
-
-    .clear-btn {
-        background: white;
-        color: #475569;
-        border: 1px solid #dbe2ea;
-    }
-
-        .clear-btn:hover {
-            background: #f1f5f9;
-            color: #172554;
-        }
-
-    /* PDF AND EXCEL EXPORT BUTTONS */
-
-    .export-btn {
-        min-height: 46px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        padding: 9px 15px;
-        border-radius: 8px;
-        font-size: 12px;
-        font-weight: 650;
-        text-decoration: none;
-        transition: .2s;
-        white-space: nowrap;
-    }
-
-    .export-pdf {
-        background: #fff1f2;
-        color: #dc2626;
-        border: 1px solid #fecdd3;
-    }
-
-        .export-pdf:hover {
-            background: #dc2626;
-            color: white;
-            border-color: #dc2626;
-        }
-
-    .export-excel {
-        background: #f0fdf4;
-        color: #15803d;
-        border: 1px solid #bbf7d0;
-    }
-
-        .export-excel:hover {
-            background: #15803d;
-            color: white;
-            border-color: #15803d;
-        }
-
-    .tabulator {
-        border: none;
-        background: white;
-        font-family: inherit;
-        font-size: 13px;
-    }
-
-        .tabulator .tabulator-header {
-            background: #172554;
-            color: white;
-            border-bottom: none;
-        }
-
-            .tabulator .tabulator-header .tabulator-col {
-                background: #172554;
-                color: white;
-                border-right: none;
-            }
-
-                .tabulator .tabulator-header .tabulator-col:hover {
-                    background: #243b75;
-                }
-
-                .tabulator .tabulator-header .tabulator-col .tabulator-col-content {
-                    padding: 16px 15px;
-                }
-
-                .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
-                    font-size: 12px;
-                    font-weight: 650;
-                    white-space: nowrap;
-                }
-
-                .tabulator .tabulator-header .tabulator-col .tabulator-arrow {
-                    border-bottom-color: white;
-                }
-
-    .tabulator-row {
-        background: white;
-        border-bottom: 1px solid #edf0f5;
-        min-height: 62px;
-        transition: background .2s;
-    }
-
-        .tabulator-row:hover {
-            background: #f8faff !important;
-        }
-
-        .tabulator-row .tabulator-cell {
-            padding: 13px 15px;
-            color: #475569;
-            font-size: 13px;
-            border-right: none;
-            vertical-align: middle;
-        }
-
-    .tabulator .tabulator-footer {
-        background: #fbfcfe;
-        border-top: 1px solid #edf0f5;
-        padding: 10px 12px;
-    }
-
-        .tabulator .tabulator-footer .tabulator-page {
-            border: 1px solid #dbe2ea;
-            border-radius: 6px;
-            padding: 5px 9px;
-            margin: 0 2px;
-            background: white;
-            color: #475569;
-        }
-
-            .tabulator .tabulator-footer .tabulator-page.active {
-                background: #172554;
-                border-color: #172554;
-                color: white;
-            }
-
-        .tabulator .tabulator-footer .tabulator-page-size {
-            border: 1px solid #dbe2ea;
-            border-radius: 6px;
-            padding: 6px 9px;
-            color: #475569;
-            background: white;
-        }
-
-    .table-error {
-        display: none;
-        background: #fef2f2;
-        color: #b91c1c;
-        padding: 12px;
-        border-radius: 8px;
-        font-size: 13px;
-        margin-bottom: 15px;
-    }
-
-    .record-count {
-        color: #64748b;
-        font-size: 12px;
-        margin-top: 17px;
-    }
-
-    .alert {
-        border-radius: 9px;
-        font-size: 13px;
-    }
-
-    .anti-forgery-container {
-        display: none;
-    }
-
-    @@media (max-width: 768px) {
-        .page-title {
-            font-size: 22px;
-        }
-
-        .employee-card .card-body {
-            padding: 17px;
-        }
-    }
-
-    @@media (max-width: 576px) {
-        .employees-page {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading {
-            gap: 11px;
-        }
-
-        .page-title {
-            font-size: 21px;
-        }
-
-        .heading-icon {
-            width: 46px;
-            height: 46px;
-            font-size: 21px;
-        }
-
-        .primary-btn {
-            width: 100%;
-        }
-
-        .export-btn {
-            padding: 9px 11px;
-            font-size: 11px;
-        }
+    .nf-emp-email {
+        font-size: 11.5px;
+        color: var(--nf-muted);
     }
 </style>
 
-<div class="employees-page">
+<div class="container-fluid px-0">
 
-    <div class="container-fluid px-0">
+    <!-- UNIFIED PAGE HEADER -->
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Team &amp; Employees</h1>
+            <p class="nf-page-sub">Manage shop staff accounts, assigned roles, and active access.</p>
+        </div>
 
-        <!-- PAGE HEADING -->
-
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-
-            <div class="page-heading">
-
-                <div class="heading-icon">
-                    <i class="bi bi-people"></i>
-                </div>
-
-                <div>
-                    <h2 class="page-title mb-1">Employee Management</h2>
-
-                    <p class="page-description mb-0">
-                        Manage your shop employees, roles and account status.
-                    </p>
-                </div>
-
-            </div>
-
-            <a asp-controller="Admin"
-               asp-action="CreateEmployee"
-               class="primary-btn">
-
-                <i class="bi bi-person-plus"></i>
-                Add New Employee
-
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a href="@Url.Action("Pdf", "EmployeeExport")" id="exportPdfButton" class="btn-export btn-export-pdf btn btn-sm">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
             </a>
-
-        </div>
-
-        <!-- SUCCESS MESSAGE -->
-        @if (TempData["Success"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show mb-4">
-                <i class="bi bi-check-circle-fill me-2"></i>
-                @TempData["Success"]
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert">
-                </button>
-            </div>
-        }
-
-        <!-- EMPLOYEE STATISTICS -->
-
-        <div class="row g-3 mb-4">
-
-            <div class="col-md-4">
-                <div class="card employee-card">
-                    <div class="card-body">
-
-                        <div class="d-flex justify-content-between align-items-center">
-
-                            <div>
-                                <p class="stat-label">Total Employees</p>
-                                <h3 class="stat-value">@totalEmployees</h3>
-                            </div>
-
-                            <div class="stat-icon bg-primary-subtle text-primary">
-                                <i class="bi bi-people"></i>
-                            </div>
-
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card employee-card">
-                    <div class="card-body">
-
-                        <div class="d-flex justify-content-between align-items-center">
-
-                            <div>
-                                <p class="stat-label">Active Employees</p>
-                                <h3 class="stat-value text-success">@activeEmployees</h3>
-                            </div>
-
-                            <div class="stat-icon bg-success-subtle text-success">
-                                <i class="bi bi-person-check"></i>
-                            </div>
-
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card employee-card">
-                    <div class="card-body">
-
-                        <div class="d-flex justify-content-between align-items-center">
-
-                            <div>
-                                <p class="stat-label">Inactive Employees</p>
-                                <h3 class="stat-value text-danger">@inactiveEmployees</h3>
-                            </div>
-
-                            <div class="stat-icon bg-danger-subtle text-danger">
-                                <i class="bi bi-person-x"></i>
-                            </div>
-
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- EMPLOYEE TABLE -->
-
-        <div class="card employee-card">
-
-            <div class="card-header">
-
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-
-                    <div>
-                        <h5 class="section-title mb-1">
-                            <i class="bi bi-person-lines-fill me-2"></i>
-                            Employee Directory
-                        </h5>
-
-                        <p>
-                            View and manage all employees registered under your shop.
-                        </p>
-                    </div>
-
-                    <span class="role-badge">
-                        <i class="bi bi-people me-1"></i>
-                        @totalEmployees Employees
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="card-body">
-
-                <!-- SEARCH AND EXPORT CONTROLS -->
-
-                <div class="row g-2 mb-4 align-items-center">
-
-                    <div class="col-md-6">
-
-                        <input type="text"
-                               id="employeeSearch"
-                               class="form-control employee-search"
-                               placeholder="Search by name, email, role or status..." />
-
-                    </div>
-
-                    <div class="col-auto">
-
-                        <button type="button"
-                                class="search-btn"
-                                id="searchButton">
-
-                            <i class="bi bi-search me-1"></i>
-                            Search
-
-                        </button>
-
-                    </div>
-
-                    <div class="col-auto">
-
-                        <button type="button"
-                                class="clear-btn"
-                                id="clearButton">
-
-                            <i class="bi bi-x-circle me-1"></i>
-                            Clear
-
-                        </button>
-
-                    </div>
-
-                    <!-- EXPORT PDF BUTTON -->
-
-                    <div class="col-auto">
-
-                        <a href="@Url.Action("Pdf", "EmployeeExport")"
-                           id="exportPdfButton"
-                           class="export-btn export-pdf">
-
-                            <i class="bi bi-file-earmark-pdf-fill"></i>
-                            Export PDF
-
-                        </a>
-
-                    </div>
-
-                    <!-- EXPORT EXCEL BUTTON -->
-
-                    <div class="col-auto">
-
-                        <a href="@Url.Action("Excel", "EmployeeExport")"
-                           id="exportExcelButton"
-                           class="export-btn export-excel">
-
-                            <i class="bi bi-file-earmark-excel-fill"></i>
-                            Export Excel
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-                <div class="table-error" id="tableError">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                    Unable to load employees. Please refresh the page and try again.
-                </div>
-
-                <!-- ANTI-FORGERY TOKEN -->
-
-                <div class="anti-forgery-container" id="antiForgeryContainer">
-                    @Html.AntiForgeryToken()
-                </div>
-
-                <div class="employee-table-wrapper">
-                    <div id="employeesTable"></div>
-                </div>
-
-                <div class="record-count" id="recordCount">
-                    <i class="bi bi-people me-1"></i>
-                    Loading employees...
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- BACK TO DASHBOARD -->
-
-        <div class="mt-4">
-
-            <a asp-controller="Admin"
-               asp-action="Index"
-               class="btn btn-outline-primary btn-sm">
-
-                <i class="bi bi-arrow-left me-1"></i>
-                Back to Admin Dashboard
-
+            <a href="@Url.Action("Excel", "EmployeeExport")" id="exportExcelButton" class="btn-export btn-export-excel btn btn-sm">
+                <i class="bi bi-file-earmark-excel-fill me-1"></i> Excel
             </a>
-
+            <a asp-controller="Admin" asp-action="CreateEmployee" class="nf-cta-btn">
+                <i class="bi bi-person-plus-fill"></i>
+                <span>Add Employee</span>
+            </a>
         </div>
-
     </div>
 
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- SUMMARY KPI ROW -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #6366F1;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Total Employees</span>
+                    <span class="nf-kpi-badge indigo">Team</span>
+                </div>
+                <div class="nf-kpi-value nf-mono">@totalEmployees</div>
+                <div class="nf-kpi-sub">Registered staff accounts</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #10B981;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Active Employees</span>
+                    <span class="nf-kpi-badge emerald">Enabled</span>
+                </div>
+                <div class="nf-kpi-value nf-mono nf-val-emerald">@activeEmployees</div>
+                <div class="nf-kpi-sub">Accounts with active sign-in</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #EF4444;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Inactive Employees</span>
+                    <span class="nf-kpi-badge rose">Disabled</span>
+                </div>
+                <div class="nf-kpi-value nf-mono nf-val-rose">@inactiveEmployees</div>
+                <div class="nf-kpi-sub">Suspended or deactivated staff</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UNIFIED WORKSPACE CARD -->
+    <div class="nf-workspace-card">
+        <div class="nf-workspace-toolbar">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text"
+                               id="employeeSearch"
+                               class="form-control search-input"
+                               placeholder="Search by name, email, role or status..." />
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-search" id="searchButton">Search</button>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-clear" id="clearButton">Reset</button>
+                </div>
+                <div class="col ms-auto text-md-end">
+                    <span class="small" id="recordCount" style="color: var(--nf-muted);">Loading employees...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nf-workspace-body">
+            <div class="alert alert-danger mb-3" id="tableError" style="display:none;">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                Unable to load employees. Please refresh the page and try again.
+            </div>
+
+            <div class="d-none" id="antiForgeryContainer">
+                @Html.AntiForgeryToken()
+            </div>
+
+            <div class="table-responsive">
+                <div id="employeesTable"></div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-
         const dataUrl = '@Url.Action("Employees", "Admin")';
         const editUrl = '@Url.Action("EditEmployee", "Admin")';
         const toggleUrl = '@Url.Action("ToggleEmployeeStatus", "Admin")';
@@ -785,413 +159,174 @@
         const searchInput = document.getElementById("employeeSearch");
         const recordCount = document.getElementById("recordCount");
         const tableError = document.getElementById("tableError");
-
         const exportPdfButton = document.getElementById("exportPdfButton");
         const exportExcelButton = document.getElementById("exportExcelButton");
 
-        const antiForgeryToken = document.querySelector(
-            '#antiForgeryContainer input[name="__RequestVerificationToken"]'
-        )?.value ?? "";
+        const antiForgeryToken = document.querySelector('#antiForgeryContainer input[name="__RequestVerificationToken"]')?.value ?? "";
 
         let currentSearch = "";
         let table = null;
 
-        // =================================================
-        // UPDATE EXPORT LINKS
-        // =================================================
-
         function updateExportLinks() {
-
-            const pdfUrl = new URL(
-                '@Url.Action("Pdf", "EmployeeExport")',
-                window.location.origin
-            );
-
-            const excelUrl = new URL(
-                '@Url.Action("Excel", "EmployeeExport")',
-                window.location.origin
-            );
-
+            const pdfUrl = new URL('@Url.Action("Pdf", "EmployeeExport")', window.location.origin);
+            const excelUrl = new URL('@Url.Action("Excel", "EmployeeExport")', window.location.origin);
             if (currentSearch) {
                 pdfUrl.searchParams.set("search", currentSearch);
                 excelUrl.searchParams.set("search", currentSearch);
             }
-
             exportPdfButton.href = pdfUrl.toString();
             exportExcelButton.href = excelUrl.toString();
         }
 
         updateExportLinks();
 
-        // =================================================
-        // HTML ENCODING
-        // =================================================
-
         function escapeHtml(value) {
-            return String(value ?? "").replace(/[&<>"']/g, function (character) {
-                return {
-                    "&": "&amp;",
-                    "<": "&lt;",
-                    ">": "&gt;",
-                    '"': "&quot;",
-                    "'": "&#39;"
-                }[character];
-            });
+            return String(value ?? "").replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
         }
-
-        // =================================================
-        // EMPLOYEE FORMATTER
-        // =================================================
-
-        function employeeFormatter(cell) {
-
-            const row = cell.getRow().getData();
-
-            return `
-                    <div class="d-flex align-items-center gap-3">
-
-                        <div class="employee-avatar">
-                            <i class="bi bi-person-fill"></i>
-                        </div>
-
-                        <div>
-                            <div class="employee-name">
-                                ${escapeHtml(row.fullName)}
-                            </div>
-
-                            <div class="employee-email">
-                                ${escapeHtml(row.email)}
-                            </div>
-                        </div>
-
-                    </div>`;
-        }
-
-        // =================================================
-        // ROLE FORMATTER
-        // =================================================
-
-        function roleFormatter(cell) {
-
-            return `
-                    <span class="role-badge">
-                        <i class="bi bi-shield-check me-1"></i>
-                        ${escapeHtml(cell.getValue())}
-                    </span>`;
-        }
-
-        // =================================================
-        // STATUS FORMATTER
-        // =================================================
-
-        function statusFormatter(cell) {
-
-            const isActive = cell.getValue();
-
-            if (isActive) {
-                return `
-                        <span class="status-badge status-active">
-                            <i class="bi bi-check-circle-fill"></i>
-                            Active
-                        </span>`;
-            }
-
-            return `
-                    <span class="status-badge status-inactive">
-                        <i class="bi bi-x-circle-fill"></i>
-                        Inactive
-                    </span>`;
-        }
-
-        // =================================================
-        // DATE FORMATTER
-        // =================================================
-
-        function dateFormatter(cell) {
-
-            const value = cell.getValue();
-
-            if (!value) {
-                return `<span class="text-muted">-</span>`;
-            }
-
-            const date = new Date(value);
-
-            if (Number.isNaN(date.getTime())) {
-                return escapeHtml(value);
-            }
-
-            return `
-                    <span>
-                        <i class="bi bi-calendar3 me-1 text-muted"></i>
-                        ${escapeHtml(date.toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric"
-            }))}
-                    </span>`;
-        }
-
-        // =================================================
-        // ACTION FORMATTER
-        // =================================================
-
-        function actionFormatter(cell) {
-
-            const row = cell.getRow().getData();
-            const id = Number(row.userId);
-
-            const editLink = `${editUrl}?id=${encodeURIComponent(id)}`;
-
-            const buttonClass = row.isActive
-                ? "deactivate-btn"
-                : "activate-btn";
-
-            const buttonIcon = row.isActive
-                ? "bi-person-x"
-                : "bi-person-check";
-
-            const buttonText = row.isActive
-                ? "Deactivate"
-                : "Activate";
-
-            const confirmation = row.isActive
-                ? "Are you sure you want to deactivate this employee?"
-                : "Are you sure you want to activate this employee?";
-
-            return `
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-
-                        <a href="${editLink}"
-                           class="action-btn"
-                           title="Edit Employee">
-
-                            <i class="bi bi-pencil-square"></i>
-
-                        </a>
-
-                        <form action="${toggleUrl}?id=${encodeURIComponent(id)}"
-                              method="post"
-                              class="d-inline"
-                              onsubmit="return confirm('${confirmation}');">
-
-                            <input type="hidden"
-                                   name="__RequestVerificationToken"
-                                   value="${escapeHtml(antiForgeryToken)}" />
-
-                            <button type="submit"
-                                    class="toggle-btn ${buttonClass}"
-                                    title="${buttonText} Employee">
-
-                                <i class="bi ${buttonIcon}"></i>
-                                ${buttonText}
-
-                            </button>
-
-                        </form>
-
-                    </div>`;
-        }
-
-        // =================================================
-        // TABULATOR
-        // =================================================
 
         table = new Tabulator("#employeesTable", {
-
             ajaxURL: dataUrl,
             ajaxConfig: "GET",
-
-            // SERVER-SIDE SORTING
-
             sortMode: "remote",
             columnHeaderSortMulti: false,
             headerSortClickElement: "header",
-
-            // SERVER-SIDE PAGINATION
-
             pagination: true,
             paginationMode: "remote",
             paginationSize: 20,
             paginationSizeSelector: [10, 20, 50, 100],
-
-            // SERVER-SIDE FILTERING
-
             filterMode: "remote",
-
             layout: "fitColumns",
             responsiveLayout: "collapse",
-
-            placeholder: `
-                    <div class="empty-state">
-
-                        <div class="empty-state-icon">
-                            <i class="bi bi-people"></i>
-                        </div>
-
-                        <h5>No Employees Found</h5>
-
-                        <p>
-                            Your shop does not have any employees matching your search.
-                        </p>
-
-                    </div>`,
-
-            // REQUEST URL GENERATOR
-
+            placeholder: `<div class="empty-state"><div class="empty-icon mx-auto mb-2 d-flex align-items-center justify-content-center"><i class="bi bi-people"></i></div><h5>No Employees Found</h5><p>Add an employee account to get started.</p></div>`,
             ajaxURLGenerator: function (url, config, params) {
-
                 const query = new URLSearchParams();
-
                 query.set("data", "true");
                 query.set("page", params.page ?? 1);
                 query.set("size", params.size ?? 20);
                 query.set("search", currentSearch);
-
                 const activeSorters = table
-                    ? table.getSorters().map(function (sorter) {
-                        return {
-                            field: sorter.field,
-                            dir: sorter.dir
-                        };
-                    })
+                    ? table.getSorters().map(s => ({ field: s.field, dir: s.dir }))
                     : [];
-
                 query.set("sorters", JSON.stringify(activeSorters));
-
-                const requestUrl = `${url}?${query.toString()}`;
-
-                console.log("Employee sorters:", activeSorters);
-                console.log("Employee request:", requestUrl);
-
-                return requestUrl;
+                return `${url}?${query.toString()}`;
             },
-
-            // SERVER RESPONSE
-
             ajaxResponse: function (url, params, response) {
-
                 tableError.style.display = "none";
-
                 const total = response.totalRecords ?? 0;
-
-                recordCount.innerHTML = `
-                        <i class="bi bi-people me-1"></i>
-                        Total employee records:
-                        <strong>${Number(total).toLocaleString()}</strong>
-                    `;
-
+                recordCount.innerHTML = `<i class="bi bi-people me-1"></i><strong>${Number(total).toLocaleString()}</strong> employees`;
                 return response;
             },
-
-            ajaxError: function (error) {
-
-                console.error("Employee table error:", error);
-
+            ajaxError: function () {
                 tableError.style.display = "block";
                 recordCount.textContent = "Unable to load employees.";
             },
-
             columns: [
-
                 {
-                    title: "EMPLOYEE",
+                    title: "Employee",
                     field: "fullName",
-                    minWidth: 230,
+                    minWidth: 220,
                     headerSort: true,
                     sorter: "string",
-                    formatter: employeeFormatter
+                    formatter: function (cell) {
+                        const row = cell.getRow().getData();
+                        const name = row.fullName || "";
+                        const initial = name.trim() ? name.trim().charAt(0).toUpperCase() : "?";
+                        return `<div class="nf-emp-info">
+                            <div class="nf-emp-avatar">${escapeHtml(initial)}</div>
+                            <div>
+                                <div class="employee-name fw-semibold">${escapeHtml(name)}</div>
+                                <div class="nf-emp-email">${escapeHtml(row.email)}</div>
+                            </div>
+                        </div>`;
+                    }
                 },
-
                 {
-                    title: "ROLE",
+                    title: "Role",
                     field: "roleName",
-                    minWidth: 145,
+                    minWidth: 130,
                     headerSort: true,
                     sorter: "string",
-                    formatter: roleFormatter
+                    formatter: cell => `<span class="method-badge"><i class="bi bi-shield-check me-1"></i>${escapeHtml(cell.getValue())}</span>`
                 },
-
                 {
-                    title: "STATUS",
+                    title: "Status",
                     field: "isActive",
-                    minWidth: 120,
+                    minWidth: 115,
                     headerSort: true,
                     sorter: "boolean",
-                    formatter: statusFormatter
+                    formatter: cell => cell.getValue()
+                        ? `<span class="nf-pill nf-pill-completed"><span class="nf-pill-dot"></span>Active</span>`
+                        : `<span class="nf-pill nf-pill-cancelled"><span class="nf-pill-dot"></span>Inactive</span>`
                 },
-
                 {
-                    title: "JOINED DATE",
+                    title: "Joined",
                     field: "createdAt",
-                    minWidth: 145,
+                    minWidth: 120,
                     headerSort: true,
                     sorter: "datetime",
-                    formatter: dateFormatter
+                    formatter: cell => {
+                        const v = cell.getValue();
+                        if (!v) return `<span class="not-provided">—</span>`;
+                        const d = new Date(v);
+                        if (Number.isNaN(d.getTime())) return escapeHtml(v);
+                        return `<span class="nf-mono date-value" style="font-size:12px;">${escapeHtml(d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }))}</span>`;
+                    }
                 },
-
                 {
-                    title: "ACTIONS",
+                    title: "Actions",
                     field: "userId",
-                    minWidth: 190,
-                    width: 205,
+                    minWidth: 180,
+                    width: 190,
                     headerSort: false,
-                    formatter: actionFormatter
+                    hozAlign: "center",
+                    formatter: function (cell) {
+                        const row = cell.getRow().getData();
+                        const id = Number(row.userId);
+                        const editLink = `${editUrl}?id=${encodeURIComponent(id)}`;
+                        const btnClass = row.isActive ? "btn-deactivate" : "btn-assign";
+                        const btnIcon = row.isActive ? "bi-person-x" : "bi-person-check";
+                        const btnText = row.isActive ? "Deactivate" : "Activate";
+                        const confirmMsg = row.isActive
+                            ? "Are you sure you want to deactivate this employee?"
+                            : "Are you sure you want to activate this employee?";
+
+                        return `<div class="d-flex align-items-center justify-content-center gap-1">
+                            <a href="${editLink}" class="action-btn btn-edit" title="Edit Employee">
+                                <i class="bi bi-pencil-square me-1"></i>Edit
+                            </a>
+                            <form action="${toggleUrl}?id=${encodeURIComponent(id)}" method="post" class="d-inline m-0"
+                                  onsubmit="return confirm('${confirmMsg}');">
+                                <input type="hidden" name="__RequestVerificationToken" value="${escapeHtml(antiForgeryToken)}" />
+                                <button type="submit" class="action-btn ${btnClass}" title="${btnText} Employee">
+                                    <i class="bi ${btnIcon} me-1"></i>${btnText}
+                                </button>
+                            </form>
+                        </div>`;
+                    }
                 }
-
             ]
-
         });
-
-        // =================================================
-        // SEARCH
-        // =================================================
 
         function performSearch() {
-
             currentSearch = searchInput.value.trim();
-
             updateExportLinks();
-
-            if (table.getPage() === 1) {
-                table.setData();
-            }
-            else {
-                table.setPage(1);
-            }
+            if (table.getPage() === 1) table.setData();
+            else table.setPage(1);
         }
 
-        document.getElementById("searchButton")
-            .addEventListener("click", performSearch);
-
-        searchInput.addEventListener("keydown", function (event) {
-
-            if (event.key === "Enter") {
-                performSearch();
-            }
-
+        document.getElementById("searchButton").addEventListener("click", performSearch);
+        searchInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") { e.preventDefault(); performSearch(); }
         });
 
-        // =================================================
-        // CLEAR SEARCH
-        // =================================================
-
-        document.getElementById("clearButton")
-            .addEventListener("click", function () {
-
-                searchInput.value = "";
-                currentSearch = "";
-
-                updateExportLinks();
-
-                if (table.getPage() === 1) {
-                    table.setData();
-                }
-                else {
-                    table.setPage(1);
-                }
-
-            });
-
+        document.getElementById("clearButton").addEventListener("click", function () {
+            searchInput.value = "";
+            currentSearch = "";
+            updateExportLinks();
+            if (table.getPage() === 1) table.setData();
+            else table.setPage(1);
+        });
     });
 </script>

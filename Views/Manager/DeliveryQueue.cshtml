@@ -8,577 +8,123 @@
     string search = ViewBag.Search as string ?? "";
 }
 
-<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css"
-      rel="stylesheet" />
+<link href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator.min.css" rel="stylesheet" />
 
-<style>
-    .delivery-management {
-        padding: 10px 5px 30px;
-    }
+<div class="container-fluid px-0">
 
-    .page-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 18px;
-        margin-bottom: 28px;
-    }
-
-    .heading-content {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .heading-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 13px;
-        background: #e8efff;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-        flex-shrink: 0;
-    }
-
-    .page-heading h2 {
-        color: #172554;
-        font-size: 25px;
-        font-weight: 750;
-        margin-bottom: 5px;
-    }
-
-    .page-heading p {
-        color: #64748b;
-        font-size: 14px;
-        margin: 0;
-    }
-
-    .btn-back {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        background: white;
-        color: #475569;
-        border: 1px solid #dbe2ea;
-        border-radius: 8px;
-        padding: 11px 16px;
-        font-size: 13px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-        .btn-back:hover {
-            background: #f1f5f9;
-            color: #172554;
-        }
-
-    .summary-card {
-        background: white;
-        border: 1px solid #e5eaf2;
-        border-radius: 13px;
-        box-shadow: 0 5px 20px rgba(15, 23, 42, .04);
-        height: 100%;
-        padding: 20px;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .summary-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background: #eff6ff;
-        color: #2563eb;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 21px;
-        flex-shrink: 0;
-    }
-
-    .summary-label {
-        color: #64748b;
-        font-size: 12px;
-        font-weight: 550;
-        margin-bottom: 5px;
-    }
-
-    .summary-value {
-        color: #172554;
-        font-size: 22px;
-        font-weight: 750;
-        margin: 0;
-    }
-
-    .queue-card {
-        background: white;
-        border: 1px solid #e5eaf2;
-        border-radius: 14px;
-        box-shadow: 0 5px 22px rgba(15, 23, 42, .05);
-        overflow: hidden;
-    }
-
-    .card-top {
-        padding: 22px 25px;
-        border-bottom: 1px solid #edf0f5;
-        background: #fbfcfe;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-
-        .card-top h5 {
-            color: #172554;
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .card-top p {
-            color: #64748b;
-            font-size: 12px;
-            margin: 0;
-        }
-
-    .job-count {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 7px 11px;
-        background: #eff6ff;
-        color: #1d4ed8;
-        border: 1px solid #dbeafe;
-        border-radius: 7px;
-        font-size: 12px;
-        font-weight: 650;
-        white-space: nowrap;
-    }
-
-    .card-content {
-        padding: 24px 25px;
-    }
-
-    .delivery-toolbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 18px;
-    }
-
-    .delivery-search {
-        position: relative;
-        width: 100%;
-        max-width: 360px;
-    }
-
-        .delivery-search i {
-            position: absolute;
-            left: 13px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-            pointer-events: none;
-        }
-
-        .delivery-search input {
-            width: 100%;
-            height: 42px;
-            padding: 9px 13px 9px 38px;
-            border: 1px solid #dbe2ea;
-            border-radius: 8px;
-            outline: none;
-            font-size: 13px;
-            color: #334155;
-            transition: .2s;
-        }
-
-            .delivery-search input:focus {
-                border-color: #3b82f6;
-                box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
-            }
-
-    .delivery-table-wrapper {
-        border: 1px solid #edf0f5;
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    /* TABULATOR CUSTOM DESIGN */
-
-    #deliveryTable {
-        border: none;
-        background: white;
-        font-size: 13px;
-    }
-
-        #deliveryTable .tabulator-header {
-            background: #172554;
-            border-bottom: none;
-        }
-
-            #deliveryTable .tabulator-header .tabulator-col {
-                background: #172554;
-                color: white;
-                border-right: 1px solid rgba(255,255,255,.10);
-            }
-
-            #deliveryTable .tabulator-header .tabulator-col-title {
-                font-size: 12px;
-                font-weight: 650;
-                padding: 5px 0;
-            }
-
-            #deliveryTable .tabulator-header .tabulator-col.tabulator-sortable:hover {
-                background: #1e3a70;
-            }
-
-        #deliveryTable .tabulator-tableholder {
-            background: white;
-        }
-
-        #deliveryTable .tabulator-row {
-            background: white;
-            border-bottom: 1px solid #edf0f5;
-            min-height: 68px;
-        }
-
-            #deliveryTable .tabulator-row:hover {
-                background: #f8faff;
-            }
-
-        #deliveryTable .tabulator-cell {
-            padding: 13px 15px;
-            color: #475569;
-            border-right: none;
-            display: inline-flex;
-            align-items: center;
-        }
-
-        #deliveryTable .tabulator-footer {
-            background: #fbfcfe;
-            border-top: 1px solid #edf0f5;
-            padding: 10px;
-        }
-
-        #deliveryTable .tabulator-page {
-            border: 1px solid #dbe2ea;
-            border-radius: 6px;
-            margin: 0 2px;
-            color: #475569;
-            background: white;
-            padding: 5px 10px;
-            font-size: 12px;
-        }
-
-            #deliveryTable .tabulator-page.active {
-                background: #1d4ed8;
-                border-color: #1d4ed8;
-                color: white;
-            }
-
-            #deliveryTable .tabulator-page:disabled {
-                opacity: .45;
-            }
-
-        #deliveryTable .tabulator-placeholder {
-            padding: 45px 15px;
-            color: #94a3b8;
-            font-size: 13px;
-        }
-
-    .job-number {
-        color: #1d4ed8;
-        font-weight: 750;
-        white-space: nowrap;
-    }
-
-    .customer-info,
-    .device-info {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 150px;
-    }
-
-    .info-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 9px;
-        background: #eff6ff;
-        color: #2563eb;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 15px;
-        flex-shrink: 0;
-    }
-
-    .customer-name,
-    .device-name {
-        color: #172554;
-        font-size: 13px;
-        font-weight: 650;
-        margin-bottom: 3px;
-    }
-
-    .customer-phone,
-    .device-type {
-        color: #94a3b8;
-        font-size: 11px;
-    }
-
-    .priority-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 6px 9px;
-        border-radius: 6px;
-        font-size: 11px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .priority-normal {
-        color: #475569;
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
-    }
-
-    .priority-high {
-        color: #c2410c;
-        background: #fff7ed;
-        border: 1px solid #fed7aa;
-    }
-
-    .priority-urgent {
-        color: #dc2626;
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-    }
-
-    .estimated-cost {
-        color: #15803d;
-        font-weight: 750;
-        white-space: nowrap;
-    }
-
-    .completed-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 7px 10px;
-        background: #f0fdf4;
-        color: #15803d;
-        border: 1px solid #bbf7d0;
-        border-radius: 7px;
-        font-size: 11px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .btn-deliver {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        color: white;
-        background: #1d4ed8;
-        border: 1px solid #1d4ed8;
-        border-radius: 7px;
-        padding: 9px 12px;
-        font-size: 12px;
-        font-weight: 650;
-        text-decoration: none;
-        white-space: nowrap;
-        transition: .2s;
-    }
-
-        .btn-deliver:hover {
-            background: #1e40af;
-            border-color: #1e40af;
-            color: white;
-            transform: translateY(-1px);
-        }
-
-    .delivery-alert {
-        border-radius: 9px;
-        font-size: 13px;
-    }
-
-    @@media (max-width: 576px) {
-        .delivery-management {
-            padding: 5px 0 25px;
-        }
-
-        .page-heading h2 {
-            font-size: 21px;
-        }
-
-        .heading-content {
-            gap: 11px;
-        }
-
-        .btn-back {
-            width: 100%;
-            justify-content: center;
-        }
-
-        .card-content {
-            padding: 17px;
-        }
-
-        .card-top {
-            padding: 18px;
-        }
-
-        .delivery-search {
-            max-width: 100%;
-        }
-    }
-</style>
-
-<div class="delivery-management">
-
-    <!-- PAGE HEADER -->
-    <div class="page-heading">
-        <div class="heading-content">
-            <div class="heading-icon">
-                <i class="bi bi-truck"></i>
-            </div>
-
-            <div>
-                <h2>Delivery Queue</h2>
-                <p>
-                    Review completed repair jobs and prepare them for customer delivery.
-                </p>
-            </div>
+    <!-- UNIFIED PAGE HEADER -->
+    <div class="nf-page-header">
+        <div>
+            <h1 class="nf-page-title">Delivery Queue</h1>
+            <p class="nf-page-sub">Completed repairs require full payment settlement before customer handover.</p>
         </div>
 
-        <a asp-controller="Manager"
-           asp-action="Index"
-           class="btn-back">
-            <i class="bi bi-arrow-left"></i>
-            Back to Dashboard
-        </a>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a asp-controller="Payment" asp-action="History" class="btn btn-clear">
+                <i class="bi bi-credit-card me-1"></i> Payments
+            </a>
+            <a asp-controller="RepairJob" asp-action="Index" class="btn btn-clear">
+                <i class="bi bi-arrow-left me-1"></i> Repair Jobs
+            </a>
+        </div>
     </div>
 
-    <!-- SUMMARY -->
-    <div class="row g-3 mb-4">
-
-        <div class="col-md-6">
-            <div class="summary-card">
-                <div class="summary-icon">
-                    <i class="bi bi-box-seam"></i>
-                </div>
-
-                <div>
-                    <div class="summary-label">Jobs Awaiting Delivery</div>
-                    <h4 class="summary-value" id="summaryTotal">
-                        @totalRecords
-                    </h4>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="summary-card">
-                <div class="summary-icon">
-                    <i class="bi bi-check-circle"></i>
-                </div>
-
-                <div>
-                    <div class="summary-label">Queue Status</div>
-                    <h4 class="summary-value"
-                        id="queueStatus"
-                        style="font-size: 18px;">
-                        @(totalRecords > 0 ? "Ready for Review" : "Queue Empty")
-                    </h4>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- SUCCESS MESSAGE -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show delivery-alert"
-             role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>
-            @TempData["SuccessMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert">
-            </button>
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
 
-    <!-- ERROR MESSAGE -->
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show delivery-alert"
-             role="alert">
-            <i class="bi bi-exclamation-circle-fill me-2"></i>
-            @TempData["ErrorMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert">
-            </button>
+        <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
 
-    <!-- DELIVERY QUEUE -->
-    <div class="queue-card">
-
-        <div class="card-top">
-            <div>
-                <h5>
-                    <i class="bi bi-clipboard-check me-2"></i>
-                    Completed Repair Jobs
-                </h5>
-
-                <p>
-                    Review completed jobs before handing devices back to customers.
-                </p>
+    <!-- SUMMARY KPI ROW (MATCHING PAYMENTS & OTHER INDEX PAGES) -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #6366F1;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Completed Queue</span>
+                    <span class="nf-kpi-badge indigo">Queue</span>
+                </div>
+                <div class="nf-kpi-value nf-mono" id="summaryTotal">@totalRecords.ToString("N0")</div>
+                <div class="nf-kpi-sub">Completed tickets in queue</div>
             </div>
-
-            <span class="job-count">
-                <i class="bi bi-list-check"></i>
-                <span id="jobCount">@totalRecords</span> Jobs
-            </span>
         </div>
 
-        <div class="card-content">
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #10B981;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Ready for Handover</span>
+                    <span class="nf-kpi-badge emerald">Paid</span>
+                </div>
+                <div class="nf-kpi-value nf-mono nf-val-emerald" id="readyCount">0</div>
+                <div class="nf-kpi-sub">Settled &amp; cleared for delivery</div>
+            </div>
+        </div>
 
-            <!-- SEARCH -->
-            <div class="delivery-toolbar">
-                <div class="delivery-search">
-                    <i class="bi bi-search"></i>
+        <div class="col-md-4">
+            <div class="nf-kpi-card" style="--nf-kpi-accent: #F59E0B;">
+                <div class="nf-kpi-header">
+                    <span class="nf-kpi-label">Payment Pending</span>
+                    <span class="nf-kpi-badge amber">Due</span>
+                </div>
+                <div class="nf-kpi-value nf-mono nf-val-amber" id="awaitingPayCount">0</div>
+                <div class="nf-kpi-sub">Full payment required first</div>
+            </div>
+        </div>
+    </div>
 
-                    <input type="text"
-                           id="deliverySearch"
-                           value="@search"
-                           placeholder="Search job, customer, device, priority..." />
+    <!-- FILTER CHIPS -->
+    <div class="nf-filter-chips" id="deliveryFilterChips">
+        <button type="button" class="nf-chip active" data-filter="">All Completed</button>
+        <button type="button" class="nf-chip" data-filter="ready">Ready for Delivery</button>
+        <button type="button" class="nf-chip" data-filter="unpaid">Payment Due</button>
+    </div>
+
+    <!-- UNIFIED WORKSPACE CARD -->
+    <div class="nf-workspace-card">
+        <div class="nf-workspace-toolbar">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-6 col-lg-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text"
+                               id="deliverySearch"
+                               class="form-control search-input"
+                               value="@search"
+                               placeholder="Search by job #, customer, phone, device, or priority..." />
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-search" id="searchButton">Search</button>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-clear" id="clearButton">Reset</button>
+                </div>
+                <div class="col ms-auto text-md-end">
+                    <span class="small" id="recordCount" style="color: var(--nf-muted);">
+                        Loading delivery queue...
+                    </span>
                 </div>
             </div>
+        </div>
 
-            <!-- TABULATOR TABLE -->
-            <div class="delivery-table-wrapper">
-                <div id="deliveryTable"></div>
+        <div class="nf-workspace-body">
+            <div class="alert alert-danger mb-3" id="tableError" style="display:none;">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                Unable to load delivery queue. Please refresh the page and try again.
             </div>
 
+            <div class="table-responsive">
+                <div id="deliveryTable"></div>
+            </div>
         </div>
     </div>
 
@@ -588,296 +134,237 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-
-        const tableElement = document.getElementById("deliveryTable");
-        const searchInput = document.getElementById("deliverySearch");
-
-        const summaryTotal = document.getElementById("summaryTotal");
-        const queueStatus = document.getElementById("queueStatus");
-        const jobCount = document.getElementById("jobCount");
-
         const deliveryUrl = '@Url.Action("DeliveryQueue", "Manager")';
         const completeDeliveryUrl = '@Url.Action("CompleteDelivery", "Manager")';
+        const paymentCreateUrl = '@Url.Action("Create", "Payment")';
+        const jobDetailsUrl = '@Url.Action("Details", "RepairJob")';
 
+        const searchInput = document.getElementById("deliverySearch");
+        const searchButton = document.getElementById("searchButton");
+        const clearButton = document.getElementById("clearButton");
+        const filterChipsContainer = document.getElementById("deliveryFilterChips");
+        const tableError = document.getElementById("tableError");
+        const recordCount = document.getElementById("recordCount");
+
+        const summaryTotal = document.getElementById("summaryTotal");
+        const readyCountEl = document.getElementById("readyCount");
+        const awaitingPayCountEl = document.getElementById("awaitingPayCount");
+
+        let currentSearch = searchInput.value.trim();
+        let activePaymentFilter = "";
         let searchTimer = null;
-        let deliveryTable;
+        let table = null;
 
-        // Safely create text-based HTML elements.
-        function createElement(tag, className, text) {
-            const element = document.createElement(tag);
-
-            if (className) {
-                element.className = className;
-            }
-
-            if (text !== undefined && text !== null) {
-                element.textContent = text;
-            }
-
-            return element;
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
         }
 
-        // CUSTOMER / DEVICE INFORMATION FORMATTER
-        function createInfoCell(iconClass, primary, secondary, primaryClass, secondaryClass) {
-            const container = createElement("div", "customer-info");
-
-            const iconContainer = createElement("div", "info-icon");
-            const icon = document.createElement("i");
-            icon.className = iconClass;
-
-            iconContainer.appendChild(icon);
-
-            const content = createElement("div");
-
-            content.appendChild(
-                createElement("div", primaryClass, primary || "N/A")
-            );
-
-            content.appendChild(
-                createElement("div", secondaryClass, secondary || "")
-            );
-
-            container.appendChild(iconContainer);
-            container.appendChild(content);
-
-            return container;
+        function formatMoney(amount) {
+            return "৳" + Number(amount || 0).toLocaleString("en-BD", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
         }
 
-        // PRIORITY FORMATTER
-        function priorityFormatter(cell) {
-            const value = cell.getValue() || "Normal";
-            const normalized = value.toLowerCase();
-
-            let badgeClass = "priority-normal";
-            let iconClass = "bi-dash-circle";
-
-            if (normalized === "urgent") {
-                badgeClass = "priority-urgent";
-                iconClass = "bi-exclamation-triangle-fill";
-            }
-            else if (normalized === "high") {
-                badgeClass = "priority-high";
-                iconClass = "bi-arrow-up-circle-fill";
-            }
-
-            const badge = createElement(
-                "span",
-                "priority-badge " + badgeClass
-            );
-
-            const icon = document.createElement("i");
-            icon.className = "bi " + iconClass;
-
-            badge.appendChild(icon);
-            badge.appendChild(document.createTextNode(" " + value));
-
-            return badge;
+        function getPriorityPillClass(priority) {
+            const p = (priority || "").toLowerCase();
+            if (p === "urgent") return "priority-urgent";
+            if (p === "high") return "priority-high";
+            return "priority-normal";
         }
 
-        // STATUS FORMATTER
-        function statusFormatter() {
-            const badge = createElement(
-                "span",
-                "completed-badge"
-            );
-
-            const icon = document.createElement("i");
-            icon.className = "bi bi-check-circle-fill";
-
-            badge.appendChild(icon);
-            badge.appendChild(document.createTextNode(" Completed"));
-
-            return badge;
-        }
-
-        // ACTION BUTTON FORMATTER
-        function actionFormatter(cell) {
-            const row = cell.getRow().getData();
-
-            const link = createElement(
-                "a",
-                "btn-deliver"
-            );
-
-            link.href = completeDeliveryUrl +
-                "?id=" + encodeURIComponent(row.repairJobId);
-
-            const icon = document.createElement("i");
-            icon.className = "bi bi-box-arrow-up-right";
-
-            link.appendChild(icon);
-            link.appendChild(
-                document.createTextNode(" Review & Deliver")
-            );
-
-            return link;
-        }
-
-        // INITIALIZE TABULATOR
-        deliveryTable = new Tabulator(tableElement, {
-
+        table = new Tabulator("#deliveryTable", {
             ajaxURL: deliveryUrl,
-
-            ajaxURLGenerator: function (url, config, params) {
-
-                const query = new URLSearchParams();
-
-                query.set("page", params.page || 1);
-                query.set("size", params.size || 20);
-
-                const searchValue = searchInput.value.trim();
-
-                if (searchValue) {
-                    query.set("search", searchValue);
-                }
-
-                const activeSorters = deliveryTable
-                    ? deliveryTable.getSorters().map(sorter => ({
-                        field: sorter.field,
-                        dir: sorter.dir
-                    }))
-                    : [];
-
-                query.set("sorters", JSON.stringify(activeSorters));
-
-                return url + "?" + query.toString();
-            },
-
-            ajaxResponse: function (url, params, response) {
-
-                const total = response.totalRecords || 0;
-
-                summaryTotal.textContent = total;
-                jobCount.textContent = total;
-
-                queueStatus.textContent = total > 0
-                    ? "Ready for Review"
-                    : "Queue Empty";
-
-                return response;
-            },
-
+            ajaxConfig: "GET",
+            sortMode: "remote",
+            columnHeaderSortMulti: false,
+            headerSortClickElement: "header",
             pagination: true,
             paginationMode: "remote",
             paginationSize: 20,
             paginationSizeSelector: [10, 20, 50, 100],
-
-            sortMode: "remote",
-
-            layout: "fitDataStretch",
+            filterMode: "remote",
+            layout: "fitColumns",
             responsiveLayout: "collapse",
+            placeholder: `<div class="empty-state"><div class="empty-icon mx-auto mb-2 d-flex align-items-center justify-content-center"><i class="bi bi-box-seam"></i></div><h5>No Jobs in Delivery Queue</h5><p>Completed repair jobs ready for payment or handover will appear here.</p></div>`,
+            ajaxURLGenerator: function (url, config, params) {
+                const query = new URLSearchParams();
+                query.set("page", params.page ?? 1);
+                query.set("size", params.size ?? 20);
+                if (currentSearch) query.set("search", currentSearch);
+                if (activePaymentFilter) query.set("paymentFilter", activePaymentFilter);
 
-            placeholder: "No completed repair jobs found.",
+                const activeSorters = table
+                    ? table.getSorters().map(s => ({ field: s.field, dir: s.dir }))
+                    : [];
+                query.set("sorters", JSON.stringify(activeSorters));
 
+                return `${url}?${query.toString()}`;
+            },
+            ajaxResponse: function (url, params, response) {
+                tableError.style.display = "none";
+                const total = Number(response.totalRecords ?? 0);
+                recordCount.innerHTML = `<i class="bi bi-box-seam me-1"></i><strong>${total.toLocaleString()}</strong> jobs`;
+                if (summaryTotal) summaryTotal.textContent = total.toLocaleString();
+                if (readyCountEl) readyCountEl.textContent = Number(response.readyForDeliveryCount ?? 0).toLocaleString();
+                if (awaitingPayCountEl) awaitingPayCountEl.textContent = Number(response.awaitingPaymentCount ?? 0).toLocaleString();
+                return response;
+            },
+            ajaxError: function () {
+                tableError.style.display = "block";
+                recordCount.textContent = "Unable to load delivery queue.";
+            },
             columns: [
-
                 {
-                    title: "Job Number",
+                    title: "Job ID",
                     field: "jobNumber",
+                    minWidth: 135,
+                    headerSort: true,
                     sorter: "string",
-                    minWidth: 130,
-                    formatter: function (cell) {
-                        return createElement(
-                            "span",
-                            "job-number",
-                            cell.getValue()
-                        );
+                    formatter: cell => {
+                        const row = cell.getRow().getData();
+                        return `<a href="${jobDetailsUrl}?id=${encodeURIComponent(row.repairJobId)}" class="job-number-link">${escapeHtml(cell.getValue())}</a>`;
                     }
                 },
-
                 {
                     title: "Customer",
                     field: "customerName",
+                    minWidth: 165,
+                    headerSort: true,
                     sorter: "string",
-                    minWidth: 210,
-                    formatter: function (cell) {
+                    formatter: cell => {
                         const row = cell.getRow().getData();
-
-                        return createInfoCell(
-                            "bi bi-person",
-                            row.customerName,
-                            row.customerPhone,
-                            "customer-name",
-                            "customer-phone"
-                        );
+                        return row.customerName
+                            ? `<div><div class="customer-value fw-semibold">${escapeHtml(row.customerName)}</div><div class="small nf-mono" style="color:var(--nf-muted);font-size:11px;">${escapeHtml(row.customerPhone)}</div></div>`
+                            : `<span class="not-provided">Not provided</span>`;
                     }
                 },
-
                 {
                     title: "Device",
                     field: "deviceName",
+                    minWidth: 165,
+                    headerSort: true,
                     sorter: "string",
-                    minWidth: 200,
-                    formatter: function (cell) {
+                    formatter: cell => {
                         const row = cell.getRow().getData();
-
-                        return createInfoCell(
-                            "bi bi-laptop",
-                            row.deviceName,
-                            row.deviceType,
-                            "device-name",
-                            "device-type"
-                        );
+                        return row.deviceName
+                            ? `<div><div class="device-value">${escapeHtml(row.deviceName)}</div><div class="small" style="color:var(--nf-muted);font-size:11px;">${escapeHtml(row.deviceType)}</div></div>`
+                            : `<span class="not-provided">Not provided</span>`;
                     }
                 },
-
                 {
                     title: "Priority",
                     field: "priority",
+                    minWidth: 105,
+                    headerSort: true,
                     sorter: "string",
-                    minWidth: 115,
-                    formatter: priorityFormatter
-                },
-
-                {
-                    title: "Estimated Cost",
-                    field: "estimatedCost",
-                    sorter: "number",
-                    minWidth: 135,
-                    hozAlign: "left",
-                    formatter: function (cell) {
-                        const value = Number(cell.getValue() || 0);
-
-                        return createElement(
-                            "span",
-                            "estimated-cost",
-                            "৳" + value.toLocaleString("en-BD", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                            })
-                        );
+                    formatter: cell => {
+                        const val = cell.getValue() || "Normal";
+                        return `<span class="priority-badge ${getPriorityPillClass(val)}">${escapeHtml(val)}</span>`;
                     }
                 },
-
                 {
-                    title: "Status",
-                    field: "status",
-                    headerSort: false,
-                    minWidth: 115,
-                    formatter: statusFormatter
+                    title: "Billing",
+                    field: "estimatedCost",
+                    minWidth: 140,
+                    headerSort: true,
+                    sorter: "number",
+                    formatter: cell => {
+                        const row = cell.getRow().getData();
+                        const effectiveCost = row.effectiveCost ?? row.estimatedCost ?? 0;
+                        const paid = row.totalPaid ?? 0;
+                        return `<div><div class="payment-amount nf-mono">${formatMoney(effectiveCost)}</div><div class="small nf-mono" style="color:var(--nf-muted);font-size:11px;">Paid: ${formatMoney(paid)}</div></div>`;
+                    }
                 },
-
                 {
-                    title: "Action",
-                    field: "repairJobId",
+                    title: "Payment Gate",
+                    field: "isFullyPaid",
+                    minWidth: 145,
                     headerSort: false,
-                    minWidth: 155,
-                    formatter: actionFormatter
-                }
+                    formatter: cell => {
+                        const row = cell.getRow().getData();
+                        if (row.isFullyPaid) {
+                            return `<span class="nf-pill nf-pill-completed"><span class="nf-pill-dot"></span>Paid in Full</span>`;
+                        }
+                        return `<span class="nf-pill nf-pill-pending"><span class="nf-pill-dot"></span>Due ${formatMoney(row.remainingBalance ?? 0)}</span>`;
+                    }
+                },
+                {
+                    title: "Actions",
+                    field: "repairJobId",
+                    minWidth: 170,
+                    hozAlign: "center",
+                    headerHozAlign: "center",
+                    headerSort: false,
+                    formatter: cell => {
+                        const row = cell.getRow().getData();
+                        const id = encodeURIComponent(row.repairJobId);
 
+                        if (row.isFullyPaid) {
+                            return `
+                                <div class="d-flex align-items-center justify-content-center gap-1">
+                                    <a href="${completeDeliveryUrl}?id=${id}" class="action-btn btn-view">
+                                        <i class="bi bi-box-seam me-1"></i>Deliver
+                                    </a>
+                                    <a href="${jobDetailsUrl}?id=${id}" class="action-btn btn-clear" title="View Job">
+                                        <i class="bi bi-arrow-up-right"></i>
+                                    </a>
+                                </div>`;
+                        }
+
+                        return `
+                            <div class="d-flex align-items-center justify-content-center gap-1">
+                                <a href="${paymentCreateUrl}/${id}" class="action-btn btn-assign">
+                                    <i class="bi bi-credit-card me-1"></i>Pay
+                                </a>
+                                <a href="${completeDeliveryUrl}?id=${id}" class="action-btn btn-clear" title="Review Cost">
+                                    <i class="bi bi-sliders"></i>
+                                </a>
+                            </div>`;
+                    }
+                }
             ]
         });
 
-        // GLOBAL SEARCH WITH DEBOUNCE
+        function applySearch() {
+            currentSearch = searchInput.value.trim();
+            table.setPage(1);
+        }
+
+        searchButton.addEventListener("click", applySearch);
+
         searchInput.addEventListener("input", function () {
-
             clearTimeout(searchTimer);
-
-            searchTimer = setTimeout(function () {
-                deliveryTable.setPage(1);
-            }, 350);
-
+            searchTimer = setTimeout(applySearch, 350);
         });
 
+        searchInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                clearTimeout(searchTimer);
+                applySearch();
+            }
+        });
+
+        clearButton.addEventListener("click", function () {
+            searchInput.value = "";
+            currentSearch = "";
+            activePaymentFilter = "";
+            filterChipsContainer.querySelectorAll(".nf-chip").forEach(c => c.classList.remove("active"));
+            filterChipsContainer.querySelector('[data-filter=""]').classList.add("active");
+            table.clearSort();
+            table.setPage(1);
+        });
+
+        filterChipsContainer.addEventListener("click", function (e) {
+            const chip = e.target.closest(".nf-chip");
+            if (!chip) return;
+            filterChipsContainer.querySelectorAll(".nf-chip").forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
+            activePaymentFilter = chip.dataset.filter ?? "";
+            table.setPage(1);
+        });
     });
 </script>

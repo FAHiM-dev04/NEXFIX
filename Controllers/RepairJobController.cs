@@ -594,7 +594,56 @@ namespace NEXFIX.Controllers
             if (repairJob == null)
                 return NotFound();
 
+            ViewBag.TotalPaid = await _db.Payments
+                .AsNoTracking()
+                .Where(p => p.RepairJobId == repairJob.RepairJobId && p.CompanyId == companyId.Value)
+                .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+
             return View(repairJob);
+        }
+
+        // =========================================================
+        // REPAIR JOB QUICK VIEW (SLIDE-OVER INSPECTOR)
+        // =========================================================
+
+        [HttpGet]
+        public async Task<IActionResult> QuickView(int id)
+        {
+            int? companyId = await GetCurrentCompanyIdAsync();
+
+            if (companyId == null)
+                return Forbid();
+
+            var job = await _db.RepairJobs
+                .AsNoTracking()
+                .Where(r => r.RepairJobId == id && r.CompanyId == companyId.Value)
+                .Select(r => new
+                {
+                    repairJobId = r.RepairJobId,
+                    jobNumber = r.JobNumber,
+                    status = r.Status,
+                    priority = r.Priority,
+                    problemReported = r.ProblemReported,
+                    diagnosis = r.Diagnosis,
+                    estimatedCost = r.EstimatedCost,
+                    finalCost = r.FinalCost,
+                    receivedAt = r.ReceivedAt,
+                    expectedDeliveryAt = r.ExpectedDeliveryAt,
+                    completedAt = r.CompletedAt,
+                    deliveredAt = r.DeliveredAt,
+                    customerName = r.Customer != null ? r.Customer.FullName : "N/A",
+                    customerPhone = r.Customer != null ? r.Customer.Phone : null,
+                    deviceName = r.Device != null ? r.Device.Brand + " " + r.Device.Model : "N/A",
+                    deviceType = r.Device != null ? r.Device.DeviceType : null,
+                    assignedTechnicianName = r.AssignedTechnician != null ? r.AssignedTechnician.FullName : "Not Assigned",
+                    createdByName = r.CreatedByUser != null ? r.CreatedByUser.FullName : "System"
+                })
+                .FirstOrDefaultAsync();
+
+            if (job == null)
+                return NotFound();
+
+            return Json(job);
         }
 
         // =========================================================

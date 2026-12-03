@@ -27,6 +27,16 @@ namespace NEXFIX.ViewModels
 
         public decimal? FinalCost { get; set; }
 
+        public decimal TotalPaid { get; set; }
+
+        public decimal EffectiveCost => FinalCost ?? EstimatedCost;
+
+        public decimal RemainingBalance => Math.Max(0m, EffectiveCost - TotalPaid);
+
+        public bool IsFullyPaid =>
+            TotalPaid >= EffectiveCost &&
+            (FinalCost.HasValue || EstimatedCost <= 0m);
+
         public DateTimeOffset ReceivedAt { get; set; }
 
         public DateTimeOffset? ExpectedDeliveryAt { get; set; }

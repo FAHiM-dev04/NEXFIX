@@ -1,0 +1,953 @@
+/* ==========================================================================
+   NEXFIX 2026 - UNIFIED INNER-VIEW THEME ADAPTER
+   Loaded after @RenderBody() so every view shares consistent sizing,
+   high-contrast dark/light typography, and zero unwanted white hover states.
+   ========================================================================== */
+
+/* Headings & Page Icons */
+.nf-content .page-heading {
+    margin-bottom: 18px !important;
+}
+
+.nf-content .page-heading h2,
+.nf-content .page-title,
+.nf-content .section-title,
+.nf-content .section-heading h5,
+.nf-content .management-title,
+.nf-content .action-title,
+.nf-content .empty-state h5 {
+    color: var(--nf-text) !important;
+}
+
+.nf-content .page-heading h2,
+.nf-content .page-title {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.4px;
+}
+
+.nf-content .page-heading p,
+.nf-content .page-description,
+.nf-content .section-description,
+.nf-content .section-heading p,
+.nf-content .chart-subtitle,
+.nf-content .stat-label,
+.nf-content .summary-label,
+.nf-content .action-description,
+.nf-content .management-description,
+.nf-content .total-records,
+.nf-content .text-muted {
+    color: var(--nf-muted) !important;
+}
+
+.nf-content .stat-description,
+.nf-content .not-provided {
+    color: var(--nf-subtle) !important;
+}
+
+.nf-content .heading-icon,
+.nf-content .page-icon,
+.nf-content .dashboard-heading-icon,
+.nf-content .management-icon,
+.nf-content .section-icon,
+.nf-content .empty-icon,
+.nf-content .summary-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px !important;
+    background: var(--nf-primary-soft) !important;
+    color: #818CF8 !important;
+    border: 1px solid var(--nf-primary-border) !important;
+    font-size: 18px;
+}
+
+/* Cards & Bento Surfaces */
+.nf-content .card,
+.nf-content .dashboard-card,
+.nf-content .chart-card,
+.nf-content .repair-card,
+.nf-content .customer-card,
+.nf-content .device-card,
+.nf-content .expense-card,
+.nf-content .payment-card,
+.nf-content .employee-card,
+.nf-content .company-card,
+.nf-content .delivery-card,
+.nf-content .form-card,
+.nf-content .detail-card,
+.nf-content .details-card,
+.nf-content .summary-card,
+.nf-content .info-card,
+.nf-content .management-card,
+.nf-content .system-card,
+.nf-content .manager-card,
+.nf-content .reception-card,
+.nf-content .dashboard-stat,
+.nf-content .quick-link,
+.nf-content .nexfix-card,
+.nf-content .nexfix-stat-card {
+    background: var(--nf-surface) !important;
+    border: 1px solid var(--nf-border) !important;
+    box-shadow: var(--nf-shadow) !important;
+    color: var(--nf-text) !important;
+    border-radius: var(--nf-radius-lg) !important;
+}
+
+.nf-content .card-body,
+.nf-content .card-content {
+    padding: 16px 18px !important;
+}
+
+.nf-content .card-top,
+.nf-content .management-card .card-header,
+.nf-content .card-header {
+    background: var(--nf-surface-2) !important;
+    border-bottom: 1px solid var(--nf-border) !important;
+    color: var(--nf-text) !important;
+    padding: 13px 18px !important;
+}
+
+.nf-content .card-top h5,
+.nf-content .card-header h5,
+.nf-content .card-header h4 {
+    color: var(--nf-text) !important;
+    font-size: 14px !important;
+}
+
+.nf-content .card-top p {
+    color: var(--nf-muted) !important;
+    font-size: 12px !important;
+}
+
+.nf-content .quick-link:hover,
+.nf-content .manager-card:hover,
+.nf-content .reception-card:hover,
+.nf-content .system-card:hover,
+.nf-content .dashboard-stat:hover {
+    border-color: var(--nf-primary-border) !important;
+    background: var(--nf-surface-2) !important;
+}
+
+/* Text & Cell Value Contrast in Dark/Light Mode */
+.nf-content .quick-link strong,
+.nf-content .stat-value,
+.nf-content .summary-value,
+.nf-content .dashboard-card h3,
+.nf-content .nexfix-stat-value,
+.nf-content .customer-value,
+.nf-content .customer-name,
+.nf-content .brand-value,
+.nf-content .expense-category,
+.nf-content .expense-amount,
+.nf-content .received-name,
+.nf-content .employee-name,
+.nf-content .company-name {
+    color: var(--nf-text) !important;
+}
+
+.nf-content .summary-value.green-text,
+.nf-content .payment-amount {
+    color: #34D399 !important;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.nf-content .summary-value.orange-text {
+    color: #FBBF24 !important;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.nf-content .contact-value,
+.nf-content .email-value,
+.nf-content .date-value,
+.nf-content .model-value,
+.nf-content .device-value,
+.nf-content .technician-value,
+.nf-content .expense-description,
+.nf-content .expense-date,
+.nf-content .expense-notes,
+.nf-content .payment-date,
+.nf-content .reference-value,
+.nf-content .serial-number,
+.nf-content .customer-number {
+    color: var(--nf-text-secondary) !important;
+}
+
+.nf-content .job-reference,
+.nf-content .job-number,
+.nf-content .device-id,
+.nf-content .payment-id {
+    color: #818CF8 !important;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+}
+
+[data-theme="light"] .nf-content .job-reference,
+[data-theme="light"] .nf-content .job-number,
+[data-theme="light"] .nf-content .device-id,
+[data-theme="light"] .nf-content .payment-id {
+    color: #4F46E5 !important;
+}
+
+[data-theme="light"] .nf-content .summary-value.green-text,
+[data-theme="light"] .nf-content .payment-amount {
+    color: #059669 !important;
+}
+
+[data-theme="light"] .nf-content .summary-value.orange-text {
+    color: #D97706 !important;
+}
+
+.nf-content .customer-avatar,
+.nf-content .received-avatar {
+    background: var(--nf-primary-soft) !important;
+    color: #818CF8 !important;
+    border: 1px solid var(--nf-primary-border) !important;
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 12px !important;
+}
+
+.nf-content .method-badge,
+.nf-content .payment-method {
+    background: var(--nf-primary-soft) !important;
+    color: #A5B4FC !important;
+    border: 1px solid var(--nf-primary-border) !important;
+    border-radius: 999px !important;
+    padding: 3px 9px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+}
+
+[data-theme="light"] .nf-content .method-badge,
+[data-theme="light"] .nf-content .payment-method {
+    color: #4338CA !important;
+}
+
+/* Banner Overviews (Details Pages) */
+.nf-content .job-overview,
+.nf-content .customer-overview,
+.nf-content .device-overview {
+    background: linear-gradient(135deg, #161B2E 0%, #1E2442 60%, #1B2A4A 100%) !important;
+    border: 1px solid var(--nf-primary-border) !important;
+    color: #F8FAFC !important;
+}
+
+/* Info / Detail Rows */
+.nf-content .financial-method,
+.nf-content .info-row,
+.nf-content .detail-row,
+.nf-content .detail-item {
+    border-bottom-color: var(--nf-divider) !important;
+    color: var(--nf-text-secondary) !important;
+}
+
+.nf-content .financial-method strong,
+.nf-content .info-value,
+.nf-content .detail-value {
+    color: var(--nf-text) !important;
+}
+
+.nf-content .section-divider,
+.nf-content hr {
+    border-color: var(--nf-border) !important;
+    opacity: 1;
+}
+
+/* Compact Forms & Inputs */
+.nf-content .form-label,
+.nf-content label {
+    color: var(--nf-text-secondary) !important;
+    font-size: 12.5px !important;
+}
+
+.nf-content .form-control,
+.nf-content .form-select,
+.nf-content .search-input,
+.nf-content textarea.form-control {
+    background-color: var(--nf-input-bg) !important;
+    border: 1px solid var(--nf-border-strong) !important;
+    color: var(--nf-text) !important;
+    border-radius: 8px !important;
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+}
+
+.nf-content textarea.form-control {
+    min-height: 86px !important;
+}
+
+.nf-content .form-control::placeholder,
+.nf-content .search-input::placeholder {
+    color: var(--nf-subtle) !important;
+}
+
+.nf-content .form-control:focus,
+.nf-content .form-select:focus,
+.nf-content .search-input:focus {
+    background-color: var(--nf-input-bg) !important;
+    border-color: var(--nf-primary) !important;
+    box-shadow: 0 0 0 3px var(--nf-primary-soft) !important;
+    color: var(--nf-text) !important;
+}
+
+.nf-content .form-control:disabled,
+.nf-content .form-control[readonly] {
+    background-color: var(--nf-surface-2) !important;
+    color: var(--nf-muted) !important;
+}
+
+.nf-content .input-group-text {
+    background: var(--nf-surface-2) !important;
+    border: 1px solid var(--nf-border-strong) !important;
+    color: var(--nf-muted) !important;
+    min-height: 36px !important;
+    padding: 6px 11px !important;
+}
+
+.nf-content .input-group > .input-group-text:first-child {
+    border-top-left-radius: 8px !important;
+    border-bottom-left-radius: 8px !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.nf-content .input-group > .form-control:not(:first-child),
+.nf-content .input-group > .form-select:not(:first-child) {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    border-top-right-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
+}
+
+.nf-content .form-check-input {
+    background-color: var(--nf-input-bg);
+    border-color: var(--nf-border-strong);
+}
+
+.nf-content .form-check-input:checked {
+    background-color: var(--nf-primary);
+    border-color: var(--nf-primary);
+}
+
+/* Standard Bootstrap Tables */
+.nf-content .table-responsive,
+.nf-content .customer-grid-wrapper {
+    border: 1px solid var(--nf-border) !important;
+    border-radius: 10px !important;
+    background: var(--nf-surface) !important;
+    overflow-x: auto;
+}
+
+.nf-content .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--nf-text-secondary);
+    --bs-table-hover-bg: var(--nf-row-hover);
+    --bs-table-hover-color: var(--nf-text);
+    --bs-table-border-color: var(--nf-divider);
+    color: var(--nf-text-secondary) !important;
+}
+
+.nf-content .table thead th {
+    background: var(--nf-table-head) !important;
+    color: var(--nf-muted) !important;
+    border-bottom: 1px solid var(--nf-border) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 10px 14px !important;
+}
+
+.nf-content .table tbody td {
+    background: transparent !important;
+    color: var(--nf-text-secondary) !important;
+    border-bottom: 1px solid var(--nf-divider) !important;
+    padding: 10px 14px !important;
+    font-size: 13px !important;
+}
+
+.nf-content .table tbody tr:hover td {
+    background: var(--nf-row-hover) !important;
+    color: var(--nf-text) !important;
+}
+
+.nf-content .notes-row td {
+    background: var(--nf-surface-2) !important;
+    color: var(--nf-muted) !important;
+}
+
+.nf-content .table a.job-number-link,
+.nf-content .table a.job-number-link:visited {
+    color: #818CF8 !important;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* ==========================================================================
+   TABULATOR TABLES: HIGH-SPECIFICITY ANTI-WHITE-HOVER & COMPACT DENSITY
+   ========================================================================== */
+
+.nf-content .tabulator,
+.nf-content [id$="Table"].tabulator,
+.nf-content [id$="-table"].tabulator {
+    background: var(--nf-surface) !important;
+    border: none !important;
+    color: var(--nf-text-secondary) !important;
+    font-size: 12.5px !important;
+}
+
+.nf-content .tabulator .tabulator-header,
+.nf-content [id$="Table"].tabulator .tabulator-header,
+.nf-content [id$="-table"].tabulator .tabulator-header {
+    background: var(--nf-table-head) !important;
+    border-bottom: 1px solid var(--nf-border) !important;
+    color: var(--nf-muted) !important;
+}
+
+.nf-content .tabulator .tabulator-header .tabulator-col,
+.nf-content [id$="Table"].tabulator .tabulator-header .tabulator-col,
+.nf-content [id$="-table"].tabulator .tabulator-header .tabulator-col {
+    background: var(--nf-table-head) !important;
+    color: var(--nf-muted) !important;
+    border-right: 1px solid var(--nf-divider) !important;
+}
+
+.nf-content .tabulator .tabulator-header .tabulator-col:hover,
+.nf-content [id$="Table"].tabulator .tabulator-header .tabulator-col.tabulator-sortable:hover,
+.nf-content [id$="-table"].tabulator .tabulator-header .tabulator-col.tabulator-sortable:hover {
+    background: var(--nf-surface-hover) !important;
+    color: var(--nf-text) !important;
+}
+
+.nf-content .tabulator .tabulator-header .tabulator-col .tabulator-col-content {
+    padding: 10px 12px !important;
+}
+
+.nf-content .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--nf-muted) !important;
+}
+
+.nf-content .tabulator .tabulator-header .tabulator-col .tabulator-arrow {
+    border-bottom-color: var(--nf-muted) !important;
+}
+
+.nf-content .tabulator .tabulator-tableholder,
+.nf-content [id$="Table"].tabulator .tabulator-tableholder,
+.nf-content [id$="-table"].tabulator .tabulator-tableholder,
+.nf-content .tabulator .tabulator-tableholder .tabulator-table {
+    background: var(--nf-surface) !important;
+    color: var(--nf-text-secondary) !important;
+}
+
+.nf-content .tabulator .tabulator-row,
+.nf-content .tabulator .tabulator-row.tabulator-row-even,
+.nf-content .tabulator .tabulator-row.tabulator-row-odd,
+.nf-content [id$="Table"].tabulator .tabulator-row,
+.nf-content [id$="Table"].tabulator .tabulator-row.tabulator-row-even,
+.nf-content [id$="Table"].tabulator .tabulator-row.tabulator-row-odd,
+.nf-content [id$="-table"].tabulator .tabulator-row,
+.nf-content [id$="-table"].tabulator .tabulator-row.tabulator-row-even,
+.nf-content [id$="-table"].tabulator .tabulator-row.tabulator-row-odd {
+    background-color: var(--nf-surface) !important;
+    background: var(--nf-surface) !important;
+    border-bottom: 1px solid var(--nf-divider) !important;
+    color: var(--nf-text-secondary) !important;
+    min-height: 44px !important;
+}
+
+.nf-content .tabulator .tabulator-row:hover,
+.nf-content .tabulator .tabulator-row.tabulator-selectable:hover,
+.nf-content .tabulator .tabulator-row.tabulator-row-even:hover,
+.nf-content .tabulator .tabulator-row.tabulator-row-odd:hover,
+.nf-content [id$="Table"].tabulator .tabulator-row:hover,
+.nf-content [id$="Table"].tabulator .tabulator-row.tabulator-selectable:hover,
+.nf-content [id$="Table"].tabulator .tabulator-row.tabulator-row-even:hover,
+.nf-content [id$="Table"].tabulator .tabulator-row.tabulator-row-odd:hover,
+.nf-content [id$="-table"].tabulator .tabulator-row:hover,
+.nf-content [id$="-table"].tabulator .tabulator-row.tabulator-selectable:hover,
+.nf-content [id$="-table"].tabulator .tabulator-row.tabulator-row-even:hover,
+.nf-content [id$="-table"].tabulator .tabulator-row.tabulator-row-odd:hover {
+    background-color: var(--nf-row-hover) !important;
+    background: var(--nf-row-hover) !important;
+    color: var(--nf-text) !important;
+}
+
+.nf-content .tabulator .tabulator-row .tabulator-cell,
+.nf-content [id$="Table"].tabulator .tabulator-row .tabulator-cell,
+.nf-content [id$="-table"].tabulator .tabulator-row .tabulator-cell {
+    padding: 9px 12px !important;
+    color: var(--nf-text-secondary) !important;
+    border-right: none !important;
+    font-size: 12.5px !important;
+}
+
+.nf-content .tabulator .tabulator-row:hover .tabulator-cell {
+    color: var(--nf-text) !important;
+}
+
+.nf-content .tabulator .tabulator-footer,
+.nf-content [id$="Table"].tabulator .tabulator-footer,
+.nf-content [id$="-table"].tabulator .tabulator-footer {
+    background: var(--nf-surface-2) !important;
+    border-top: 1px solid var(--nf-border) !important;
+    color: var(--nf-muted) !important;
+    padding: 8px 12px !important;
+}
+
+.nf-content .tabulator .tabulator-footer .tabulator-page,
+.nf-content .tabulator .tabulator-footer .tabulator-page-size,
+.nf-content [id$="Table"].tabulator .tabulator-footer .tabulator-page,
+.nf-content [id$="Table"].tabulator .tabulator-footer .tabulator-page-size,
+.nf-content [id$="-table"].tabulator .tabulator-footer .tabulator-page,
+.nf-content [id$="-table"].tabulator .tabulator-footer .tabulator-page-size {
+    background: var(--nf-surface) !important;
+    border: 1px solid var(--nf-border-strong) !important;
+    color: var(--nf-text-secondary) !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    padding: 4px 8px !important;
+}
+
+.nf-content .tabulator .tabulator-footer .tabulator-page:not(:disabled):hover,
+.nf-content [id$="Table"].tabulator .tabulator-footer .tabulator-page:not(:disabled):hover,
+.nf-content [id$="-table"].tabulator .tabulator-footer .tabulator-page:not(:disabled):hover {
+    background: var(--nf-primary-soft) !important;
+    border-color: var(--nf-primary-border) !important;
+    color: var(--nf-text) !important;
+}
+
+.nf-content .tabulator .tabulator-footer .tabulator-page.active,
+.nf-content [id$="Table"].tabulator .tabulator-footer .tabulator-page.active,
+.nf-content [id$="-table"].tabulator .tabulator-footer .tabulator-page.active {
+    background: var(--nf-primary) !important;
+    border-color: var(--nf-primary) !important;
+    color: #FFFFFF !important;
+}
+
+/* Primary & Secondary Action Buttons */
+.nf-content .btn-primary,
+.nf-content .btn-add-job,
+.nf-content .btn-add-customer,
+.nf-content .btn-add-device,
+.nf-content .btn-add-expense,
+.nf-content .btn-add-payment,
+.nf-content .btn-add-employee,
+.nf-content .btn-add-company,
+.nf-content .primary-btn {
+    background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%) !important;
+    border: none !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25) !important;
+    min-height: 36px !important;
+    padding: 7px 14px !important;
+    font-size: 12.5px !important;
+    border-radius: 8px !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nf-content .btn-primary:hover,
+.nf-content .btn-add-job:hover,
+.nf-content .btn-add-customer:hover,
+.nf-content .btn-add-device:hover,
+.nf-content .btn-add-expense:hover,
+.nf-content .btn-add-payment:hover,
+.nf-content .btn-add-employee:hover,
+.nf-content .btn-add-company:hover,
+.nf-content .primary-btn:hover {
+    background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%) !important;
+    box-shadow: 0 7px 18px rgba(99, 102, 241, 0.36) !important;
+    color: #FFFFFF !important;
+}
+
+.nf-content .btn-search {
+    background: var(--nf-primary) !important;
+    border: 1px solid var(--nf-primary) !important;
+    color: #FFFFFF !important;
+    min-height: 36px !important;
+    padding: 6px 14px !important;
+    font-size: 12.5px !important;
+    border-radius: 8px !important;
+}
+
+.nf-content .btn-search:hover {
+    background: var(--nf-primary-hover) !important;
+    color: #FFFFFF !important;
+}
+
+.nf-content .btn-clear,
+.nf-content .btn-back,
+.nf-content .btn-outline-secondary,
+.nf-content .action-btn-outline {
+    background: var(--nf-surface-2) !important;
+    border: 1px solid var(--nf-border-strong) !important;
+    color: var(--nf-text-secondary) !important;
+    min-height: 36px !important;
+    padding: 6px 13px !important;
+    font-size: 12.5px !important;
+    border-radius: 8px !important;
+}
+
+.nf-content .btn-clear:hover,
+.nf-content .btn-back:hover,
+.nf-content .btn-outline-secondary:hover,
+.nf-content .action-btn-outline:hover {
+    background: var(--nf-surface-hover) !important;
+    color: var(--nf-text) !important;
+    border-color: var(--nf-primary-border) !important;
+}
+
+.nf-content .btn-outline-primary {
+    border-color: var(--nf-primary-border) !important;
+    color: #818CF8 !important;
+    background: var(--nf-primary-soft) !important;
+}
+
+[data-theme="light"] .nf-content .btn-outline-primary {
+    color: #4338CA !important;
+}
+
+.nf-content .btn-outline-primary:hover {
+    background: var(--nf-primary) !important;
+    color: #FFFFFF !important;
+}
+
+[data-theme="light"] .nf-content .heading-icon,
+[data-theme="light"] .nf-content .page-icon,
+[data-theme="light"] .nf-content .dashboard-heading-icon,
+[data-theme="light"] .nf-content .management-icon,
+[data-theme="light"] .nf-content .section-icon,
+[data-theme="light"] .nf-content .empty-icon,
+[data-theme="light"] .nf-content .summary-icon,
+[data-theme="light"] .nf-content .quick-link i {
+    color: #4F46E5 !important;
+}
+
+.nf-content .form-select option {
+    background-color: var(--nf-surface);
+    color: var(--nf-text);
+}
+
+.nf-content .form-text {
+    color: var(--nf-muted) !important;
+}
+
+/* Row Action Buttons inside Tables */
+.nf-content .action-btn,
+.nf-content .btn-receipt {
+    padding: 5px 9px !important;
+    font-size: 11.5px !important;
+    border-radius: 7px !important;
+    min-height: auto !important;
+    transition: all 0.16s ease !important;
+}
+
+.nf-content .btn-view,
+.nf-content .btn-details,
+.nf-content .btn-receipt {
+    background: var(--nf-primary-soft) !important;
+    color: #818CF8 !important;
+    border: 1px solid var(--nf-primary-border) !important;
+}
+
+.nf-content .btn-view:hover,
+.nf-content .btn-details:hover,
+.nf-content .btn-receipt:hover {
+    background: var(--nf-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.nf-content .btn-assign {
+    background: var(--nf-success-soft) !important;
+    color: #34D399 !important;
+    border: 1px solid var(--nf-success-border) !important;
+}
+
+.nf-content .btn-assign:hover {
+    background: var(--nf-success) !important;
+    color: #FFFFFF !important;
+}
+
+.nf-content .btn-edit {
+    background: var(--nf-info-soft) !important;
+    color: #38BDF8 !important;
+    border: 1px solid var(--nf-info-border) !important;
+}
+
+.nf-content .btn-edit:hover {
+    background: var(--nf-info) !important;
+    color: #FFFFFF !important;
+}
+
+.nf-content .btn-delete,
+.nf-content .btn-deactivate {
+    background: var(--nf-danger-soft) !important;
+    color: #F87171 !important;
+    border: 1px solid var(--nf-danger-border) !important;
+}
+
+.nf-content .btn-delete:hover,
+.nf-content .btn-deactivate:hover {
+    background: var(--nf-danger) !important;
+    color: #FFFFFF !important;
+}
+
+[data-theme="light"] .nf-content .btn-view,
+[data-theme="light"] .nf-content .btn-details,
+[data-theme="light"] .nf-content .btn-receipt {
+    color: #4338CA !important;
+}
+
+[data-theme="light"] .nf-content .btn-assign {
+    color: #047857 !important;
+}
+
+[data-theme="light"] .nf-content .btn-edit {
+    color: #0369A1 !important;
+}
+
+[data-theme="light"] .nf-content .btn-delete,
+[data-theme="light"] .nf-content .btn-deactivate {
+    color: #B91C1C !important;
+}
+
+[data-theme="light"] .nf-content .btn-export-pdf:hover,
+[data-theme="light"] .nf-content .export-pdf:hover {
+    background: #FEE2E2 !important;
+    color: #991B1B !important;
+}
+
+[data-theme="light"] .nf-content .btn-export-excel:hover,
+[data-theme="light"] .nf-content .export-excel:hover {
+    background: #D1FAE5 !important;
+    color: #065F46 !important;
+}
+
+/* Export Buttons */
+.nf-content .btn-export,
+.nf-content .export-btn {
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+}
+
+.nf-content .btn-export-pdf,
+.nf-content .export-pdf {
+    background: var(--nf-danger-soft) !important;
+    color: #F87171 !important;
+    border: 1px solid var(--nf-danger-border) !important;
+}
+
+.nf-content .btn-export-pdf:hover,
+.nf-content .export-pdf:hover {
+    background: rgba(239, 68, 68, 0.24) !important;
+    color: #FCA5A5 !important;
+}
+
+.nf-content .btn-export-excel,
+.nf-content .export-excel {
+    background: var(--nf-success-soft) !important;
+    color: #34D399 !important;
+    border: 1px solid var(--nf-success-border) !important;
+}
+
+.nf-content .btn-export-excel:hover,
+.nf-content .export-excel:hover {
+    background: rgba(16, 185, 129, 0.24) !important;
+    color: #6EE7B7 !important;
+}
+
+[data-theme="light"] .nf-content .btn-export-pdf,
+[data-theme="light"] .nf-content .export-pdf {
+    color: #B91C1C !important;
+}
+
+[data-theme="light"] .nf-content .btn-export-excel,
+[data-theme="light"] .nf-content .export-excel {
+    color: #047857 !important;
+}
+
+/* Status & Priority Badges */
+.nf-content .priority-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 4px 10px !important;
+    border-radius: 999px !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+}
+
+.nf-content .priority-badge i {
+    font-size: 10px !important;
+}
+
+.nf-content .status-pending,
+.nf-content .priority-high {
+    background: var(--nf-warning-soft) !important;
+    color: #FBBF24 !important;
+    border: 1px solid var(--nf-warning-border) !important;
+    border-radius: 999px !important;
+}
+
+.nf-content .status-inprogress,
+.nf-content .status-progress {
+    background: var(--nf-primary-soft) !important;
+    color: #818CF8 !important;
+    border: 1px solid var(--nf-primary-border) !important;
+    border-radius: 999px !important;
+}
+
+.nf-content .status-completed,
+.nf-content .status-delivered,
+.nf-content .status-active {
+    background: var(--nf-success-soft) !important;
+    color: #34D399 !important;
+    border: 1px solid var(--nf-success-border) !important;
+    border-radius: 999px !important;
+}
+
+.nf-content .status-cancelled,
+.nf-content .status-inactive,
+.nf-content .priority-urgent {
+    background: var(--nf-danger-soft) !important;
+    color: #F87171 !important;
+    border: 1px solid var(--nf-danger-border) !important;
+    border-radius: 999px !important;
+}
+
+.nf-content .priority-normal {
+    background: rgba(148, 163, 184, 0.14) !important;
+    color: var(--nf-text-secondary) !important;
+    border: 1px solid var(--nf-border) !important;
+    border-radius: 999px !important;
+}
+
+[data-theme="light"] .nf-content .priority-normal {
+    background: #F1F5F9 !important;
+    color: #475569 !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+[data-theme="light"] .nf-content .status-pending,
+[data-theme="light"] .nf-content .priority-high {
+    color: #B45309 !important;
+}
+
+[data-theme="light"] .nf-content .status-inprogress,
+[data-theme="light"] .nf-content .status-progress {
+    color: #4338CA !important;
+}
+
+[data-theme="light"] .nf-content .status-completed,
+[data-theme="light"] .nf-content .status-delivered,
+[data-theme="light"] .nf-content .status-active {
+    color: #047857 !important;
+}
+
+[data-theme="light"] .nf-content .status-cancelled,
+[data-theme="light"] .nf-content .status-inactive,
+[data-theme="light"] .nf-content .priority-urgent {
+    color: #B91C1C !important;
+}
+
+/* Dashboard Bento Icon Daylight Fixes */
+[data-theme="light"] .nf-queue-icon.indigo,
+[data-theme="light"] .nf-action-badge.indigo,
+[data-theme="light"] .nf-flow-num,
+[data-theme="light"] .nf-quick-tile i {
+    color: #4F46E5 !important;
+}
+
+[data-theme="light"] .nf-queue-icon.emerald,
+[data-theme="light"] .nf-action-badge.emerald {
+    color: #047857 !important;
+}
+
+[data-theme="light"] .nf-queue-icon.amber,
+[data-theme="light"] .nf-action-badge.amber {
+    color: #B45309 !important;
+}
+
+[data-theme="light"] .nf-queue-icon.rose {
+    color: #B91C1C !important;
+}
+
+[data-theme="light"] .nf-queue-icon.cyan,
+[data-theme="light"] .nf-action-badge.cyan {
+    color: #0E7490 !important;
+}
+
+/* Alerts, Modals, Dropdowns */
+.nf-content .alert-success,
+.nf-content .success-alert {
+    background: var(--nf-success-soft) !important;
+    border: 1px solid var(--nf-success-border) !important;
+    color: #34D399 !important;
+}
+
+.nf-content .alert-danger,
+.nf-content .error-alert,
+.nf-content .table-error {
+    background: var(--nf-danger-soft) !important;
+    border: 1px solid var(--nf-danger-border) !important;
+    color: #F87171 !important;
+}
+
+[data-theme="light"] .nf-content .alert-success,
+[data-theme="light"] .nf-content .success-alert {
+    color: #065F46 !important;
+}
+
+[data-theme="light"] .nf-content .alert-danger,
+[data-theme="light"] .nf-content .error-alert,
+[data-theme="light"] .nf-content .table-error {
+    color: #991B1B !important;
+}
+
+.dropdown-menu {
+    background: var(--nf-surface) !important;
+    border: 1px solid var(--nf-border-strong) !important;
+    box-shadow: var(--nf-shadow-lg) !important;
+    border-radius: 11px !important;
+    padding: 6px !important;
+}
+
+.dropdown-item {
+    color: var(--nf-text-secondary) !important;
+    border-radius: 7px !important;
+    padding: 7px 11px !important;
+    font-size: 12.5px;
+}
+
+.dropdown-item:hover {
+    background: var(--nf-primary-soft) !important;
+    color: var(--nf-text) !important;
+}
+
+.dropdown-divider {
+    border-top-color: var(--nf-border) !important;
+}
+
+.modal-content {
+    background: var(--nf-surface) !important;
+    border: 1px solid var(--nf-border-strong) !important;
+    color: var(--nf-text) !important;
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--nf-border) !important;
+}
+
+[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(180%);
+}
