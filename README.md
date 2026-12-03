@@ -1,6 +1,6 @@
 # NEXFIX — Repair Shop Management System
 
-**NEXFIX** is a multi-tenant web application built on **ASP.NET Core MVC (.NET 10)** and **PostgreSQL** for managing computer, laptop, and mobile device repair centers. It handles end-to-end shop operations—from ticket intake, diagnostics, and technician assignment to **payment-gated delivery** and **SSLCommerz** online billing.
+**NEXFIX** is a multi-tenant web application built on **ASP.NET Core MVC (.NET 10)** and **PostgreSQL** for managing computer, laptop, and mobile device repair centers. It handles end-to-end shop operations—from ticket intake, diagnostics, technician assignment, and **inventory & spare-parts procurement** to **payment-gated delivery** and **SSLCommerz** online billing.
 
 ---
 
@@ -12,6 +12,13 @@
 - **Repair Job Pipeline** — Full ticket tracking (`Pending`, `InProgress`, `WaitingForParts`, `Completed`, `Delivered`, `Cancelled`) with priority badges (`Normal`, `High`, `Urgent`), technician assignment, and slide-over quick-view inspection.
 - **Strict Payment-Before-Delivery Gate** — Completed repair jobs must settle their full invoice balance (`TotalPaid >= FinalCost`) before `CompleteDelivery` can release the device and mark it `Delivered`.
 - **Delivery Queue Console** — Live filterable queue (`All Completed`, `Ready for Delivery`, `Payment Due`) showing remaining balances, payment status pills, and direct `Pay` / `Deliver` actions.
+
+### Inventory, Procurement & Spare Parts
+- **Inventory & Parts Catalog** — Multi-tenant SKU tracking (`InventoryController`) with auto-seeded categories (`Screens & Displays`, `Batteries`, `Charging & Ports`, `ICs & Motherboards`, `Tools & Consumables`) and units (`Piece`, `Set`, `Box`, `Pack`), shelf/bin locations, cost & retail pricing, and live `In Stock` / `Low Stock` / `Out of Stock` KPI alerts.
+- **Suppliers & Purchase Orders** — Vendor registry (`SupplierController`) and multi-item Purchase Orders (`PO-yyyyMMdd-0001` via `PurchaseController`) that atomically increment stock on hand and update latest unit costs.
+- **Repair Job Spare Parts Usage** — Issue spare parts directly from inventory onto active repair tickets and return/reverse unused parts back to stock inside `RepairJob/Details` and `Technician/Details` (`_JobPartsPanel`).
+- **Stock Adjustments & Supplier Returns** — Record manual stock corrections (`Increase` / `Decrease` with negative-stock guards) and vendor return notes (`RET-yyyyMMdd-0001`).
+- **Immutable Stock Ledger** — Filterable transaction audit log (`Inventory/Transactions`) tracking every `Purchase`, `RepairUsage`, `RepairReversal`, `Adjustment`, and `SupplierReturn` movement with before/after running balances.
 
 ### Billing, Payments & Receipts
 - **SSLCommerz Payment Gateway Integration** — Supports Cards (Visa, Mastercard, Amex), Mobile Banking (bKash, Nagad, Rocket), and Internet Banking using SSLCommerz v4 Session Creation (`/gwprocess/v4/api.php`), HMAC-SHA256 callback verification, IPN handling, and server-side Transaction Validation (`/validator/api/validationserverAPI.php`).
@@ -55,6 +62,7 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Po
 ```powershell
 dotnet ef database update
 ```
+*(Pending EF Core migrations—including `20261204015500_AddInventoryAndProcurement`—also apply automatically on startup via `db.Database.MigrateAsync()` in `Program.cs`.)*
 
 ### 3. Configure SSLCommerz (Optional / Sandbox Ready)
 [appsettings.json](appsettings.json) comes pre-configured with SSLCommerz's public sandbox credentials (`testbox` / `qwerty`, `IsSandbox: true`) for local demo testing:
@@ -81,13 +89,13 @@ dotnet run
 
 ```text
 NEXFIX/
-├── Controllers/       # MVC & Tabulator JSON controllers (Admin, Manager, Payment, RepairJob, etc.)
+├── Controllers/       # MVC & Tabulator JSON controllers (Admin, Manager, Inventory, Purchase, Supplier, Payment, RepairJob, etc.)
 ├── Data/              # EF Core ApplicationDbContext
-├── Migrations/        # PostgreSQL schema migrations
-├── Models/            # Domain entities & SslCommerzOptions
-├── Services/          # ExportService, ISslCommerzService, SslCommerzService
-├── ViewModels/        # Typed view models for forms, queues, and dashboards
-├── Views/             # Razor views (unified Obsidian/Daylight UI & printable Receipt)
+├── Migrations/        # PostgreSQL schema migrations (including AddInventoryAndProcurement)
+├── Models/            # Core entities, SslCommerzOptions, & Inventory/Procurement entities (11 tables)
+├── Services/          # ExportService, IInventoryService, InventoryService, ISslCommerzService, SslCommerzService
+├── ViewModels/        # Typed view models for inventory, procurement, repair job parts, queues, and dashboards
+├── Views/             # Razor views (Inventory, Purchase, Supplier, _JobPartsPanel, Obsidian/Daylight UI & Receipt)
 └── wwwroot/           # Static assets, SVG logo, nexfix-theme.css, nexfix-overrides.css, site.js
 ```
 
