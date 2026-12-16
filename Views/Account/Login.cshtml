@@ -11,334 +11,639 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>@ViewData["Title"] - NEXFIX</title>
-    <link rel="icon" type="image/svg+xml" href="~/images/nexfix-icon.svg" />
+    <title>@ViewData["Title"] — NEXFIX</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/nexfix-icon.svg" asp-append-version="true" />
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("nexfix_theme") || "dark";
+                document.documentElement.setAttribute("data-theme", saved);
+            } catch (e) { }
+        })();
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
 
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
     <style>
-        :root {
-            --bg: #0B0D13;
-            --surface: #131722;
-            --surface-2: #181D2B;
-            --border: rgba(255, 255, 255, 0.09);
-            --text: #F1F5F9;
-            --muted: #94A3B8;
-            --primary: #6366F1;
-            --primary-hover: #4F46E5;
-            --cyan: #22D3EE;
+        /* =====================================================================
+           SHARED TOKENS & WIDE SHELL MATCHING LANDING PAGE (min(1620px, 94%))
+           ===================================================================== */
+        :root,
+        [data-theme="dark"] {
+            --nf-canvas: #0B0D13;
+            --nf-canvas-alt: #0F121B;
+            --nf-surface: #131722;
+            --nf-surface-2: #181D2B;
+            --nf-surface-3: #0E111A;
+            --nf-input-bg: #0B0E15;
+            --nf-input-border: rgba(255, 255, 255, 0.13);
+            --nf-nav-bg: rgba(11, 13, 19, 0.84);
+            --nf-border: rgba(255, 255, 255, 0.08);
+            --nf-border-strong: rgba(255, 255, 255, 0.15);
+            --nf-text: #F1F5F9;
+            --nf-text-sec: #CBD5E1;
+            --nf-muted: #94A3B8;
+            --nf-subtle: #64748B;
+            --nf-primary: #6366F1;
+            --nf-primary-hover: #4F46E5;
+            --nf-primary-soft: rgba(99, 102, 241, 0.14);
+            --nf-primary-border: rgba(99, 102, 241, 0.36);
+            --nf-primary-text: #A5B4FC;
+            --nf-cyan: #22D3EE;
+            --nf-blob-1: #161C2E;
+            --nf-blob-2: #1F2742;
+            --nf-blob-stroke: rgba(129, 140, 248, 0.20);
+            --nf-hero-glow: radial-gradient(ellipse 55% 50% at 26% 48%, rgba(99, 102, 241, 0.18), rgba(34, 211, 238, 0.05) 48%, transparent 72%);
+            --nf-card-shadow: 0 22px 60px rgba(0, 0, 0, 0.48);
+            --nf-laptop-shadow: 0 32px 64px rgba(0, 0, 0, 0.76), 0 12px 24px rgba(0, 0, 0, 0.45);
+            --nf-cta-shadow: 0 10px 28px rgba(99, 102, 241, 0.34);
+            color-scheme: dark;
         }
 
+        [data-theme="light"] {
+            --nf-canvas: #FFFFFF;
+            --nf-canvas-alt: #F5F7FC;
+            --nf-surface: #FFFFFF;
+            --nf-surface-2: #F1F5F9;
+            --nf-surface-3: #F8FAFC;
+            --nf-input-bg: #FFFFFF;
+            --nf-input-border: #CBD5E1;
+            --nf-nav-bg: rgba(255, 255, 255, 0.88);
+            --nf-border: #E2E8F0;
+            --nf-border-strong: #CBD5E1;
+            --nf-text: #0F172A;
+            --nf-text-sec: #334155;
+            --nf-muted: #64748B;
+            --nf-subtle: #94A3B8;
+            --nf-primary: #4F46E5;
+            --nf-primary-hover: #4338CA;
+            --nf-primary-soft: rgba(79, 70, 229, 0.09);
+            --nf-primary-border: rgba(79, 70, 229, 0.28);
+            --nf-primary-text: #4338CA;
+            --nf-cyan: #0891B2;
+            --nf-blob-1: #DCE3F0;
+            --nf-blob-2: #CFD8E8;
+            --nf-blob-stroke: rgba(79, 70, 229, 0.12);
+            --nf-hero-glow: radial-gradient(ellipse 55% 50% at 26% 48%, rgba(79, 70, 229, 0.06), transparent 70%);
+            --nf-card-shadow: 0 20px 52px rgba(15, 23, 42, 0.08);
+            --nf-laptop-shadow: 0 28px 50px rgba(15, 23, 42, 0.22), 0 10px 20px rgba(15, 23, 42, 0.11);
+            --nf-cta-shadow: 0 10px 24px rgba(79, 70, 229, 0.24);
+            color-scheme: light;
+        }
+
+        html { font-size: 16px; }
+
         body {
-            background:
-                radial-gradient(ellipse 55% 45% at 80% 10%, rgba(99, 102, 241, 0.18), transparent 60%),
-                radial-gradient(ellipse 45% 40% at 15% 85%, rgba(34, 211, 238, 0.10), transparent 60%),
-                var(--bg);
-            color: var(--text);
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--nf-canvas);
+            background-image: var(--nf-hero-glow);
+            color: var(--nf-text);
             margin: 0;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.22s ease, color 0.22s ease;
         }
 
-        .nf-auth-nav {
-            height: 64px;
-            border-bottom: 1px solid var(--border);
-            background: rgba(11, 13, 19, 0.8);
-            backdrop-filter: blur(12px);
+        .nf-mono {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        /* Exact same container width & alignment as Landing Page */
+        .nf-container {
+            width: min(1620px, 94%);
+            margin: 0 auto;
+        }
+
+        /* =====================================================================
+           STICKY 76PX NAVBAR (1:1 Alignment with Landing Page Navbar)
+           ===================================================================== */
+        .nf-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: 76px;
+            background: var(--nf-nav-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--nf-border);
+        }
+
+        .nf-nav-inner {
+            height: 76px;
             display: flex;
             align-items: center;
-            padding: 0 28px;
+            justify-content: space-between;
+            gap: 24px;
         }
 
-        .nf-brand {
+        .nf-logo {
             display: inline-flex;
             align-items: center;
-            gap: 11px;
-            color: #fff;
-            font-size: 18px;
+            gap: 12px;
+            font-size: 20px;
             font-weight: 800;
             letter-spacing: 0.08em;
+            color: var(--nf-text);
             text-decoration: none;
         }
 
-        .nf-brand-mark {
-            width: 34px;
-            height: 34px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+        .nf-logo:hover { color: var(--nf-text); }
 
-        .nf-brand-mark img {
-            width: 34px;
-            height: 34px;
+        .nf-logo img {
+            width: 38px;
+            height: 38px;
             display: block;
+            filter: drop-shadow(0 4px 14px rgba(99, 102, 241, 0.28));
         }
 
-        .nf-auth-main {
-            flex: 1;
+        .nf-nav-pill {
             display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 40px 16px;
-        }
-
-        .nf-auth-card {
-            width: 100%;
-            max-width: 980px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 28px 72px rgba(0, 0, 0, 0.52);
-        }
-
-        .nf-auth-left {
-            background:
-                radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.25), transparent 50%),
-                #0E111A;
-            border-right: 1px solid var(--border);
-            padding: 48px 40px;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .nf-auth-tag {
-            display: inline-block;
-            width: fit-content;
-            padding: 5px 12px;
+            gap: 32px;
+            padding: 8px 24px;
             border-radius: 999px;
-            background: rgba(99, 102, 241, 0.14);
-            border: 1px solid rgba(99, 102, 241, 0.35);
-            color: #A5B4FC;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-bottom: 18px;
+            background: var(--nf-surface);
+            border: 1px solid var(--nf-border);
         }
 
-        .nf-auth-left h1 {
-            font-size: 32px;
-            font-weight: 800;
-            line-height: 1.25;
-            letter-spacing: -0.8px;
-            margin-bottom: 14px;
+        .nf-nav-pill a {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--nf-text-sec);
+            text-decoration: none;
+            transition: color 0.18s ease;
         }
 
-        .nf-auth-left p {
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.75;
-            margin-bottom: 28px;
-        }
+        .nf-nav-pill a:hover { color: var(--nf-primary); }
 
-        .nf-auth-feature {
+        .nf-nav-actions {
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-bottom: 14px;
-            font-size: 13.5px;
-            color: #CBD5E1;
         }
 
-        .nf-auth-feature i {
-            width: 34px;
-            height: 34px;
-            border-radius: 9px;
-            background: rgba(99, 102, 241, 0.14);
-            border: 1px solid rgba(99, 102, 241, 0.28);
-            color: #818CF8;
+        .nf-theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--nf-border-strong);
+            background: var(--nf-surface);
+            color: var(--nf-text-sec);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .nf-theme-btn:hover {
+            border-color: var(--nf-primary-border);
+            color: var(--nf-text);
+            background: var(--nf-surface-2);
+        }
+
+        .nf-btn-outline-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 20px;
+            border-radius: 11px;
+            border: 1.5px solid var(--nf-primary-border);
+            background: var(--nf-primary-soft);
+            color: var(--nf-text);
+            font-size: 14.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.18s ease;
+        }
+
+        [data-theme="light"] .nf-btn-outline-nav {
+            color: #4338CA;
+            background: rgba(79, 70, 229, 0.06);
+            border-color: #6366F1;
+        }
+
+        .nf-btn-outline-nav:hover {
+            background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+            color: #FFFFFF !important;
+            border-color: transparent;
+        }
+
+        /* =====================================================================
+           MAIN WIDE SPLIT STAGE (Matches Landing Page Hero Proportions!)
+           ===================================================================== */
+        .nf-auth-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            padding: 52px 0 64px;
+        }
+
+        .nf-auth-grid {
+            display: grid;
+            grid-template-columns: 1.18fr 0.92fr;
+            gap: 64px;
+            align-items: center;
+        }
+
+        /* Left Hardware & Identity Showcase */
+        .nf-showcase-visual {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
+            padding: 12px 0 28px;
         }
 
-        .nf-auth-right {
-            padding: 48px 44px;
+        .nf-blob-svg {
+            width: 84%;
+            max-width: 490px;
+            height: auto;
+            display: block;
+            user-select: none;
+        }
+
+        .nf-laptop-wrap {
+            position: absolute;
+            inset: 0;
             display: flex;
-            flex-direction: column;
+            align-items: center;
             justify-content: center;
+            padding: 0 24px;
+            pointer-events: none;
+        }
+
+        .nf-laptop-tilt {
+            width: 100%;
+            max-width: 500px;
+            transform: rotate(-17deg);
+            border-radius: 3.7% / 5.4%;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.38);
+            box-shadow: var(--nf-laptop-shadow);
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .nf-showcase-visual:hover .nf-laptop-tilt {
+            transform: rotate(-15deg) scale(1.018);
+        }
+
+        .nf-laptop-tilt img {
+            width: 100%;
+            height: auto;
+            display: block;
+            user-select: none;
+        }
+
+        .nf-role-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .nf-role-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--nf-surface);
+            border: 1px solid var(--nf-border);
+            color: var(--nf-text-sec);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nf-role-chip i {
+            color: var(--nf-primary-text);
+        }
+
+        /* Right Elevated Sign-In Bento Card */
+        .nf-login-card {
+            background: var(--nf-surface);
+            border: 1px solid var(--nf-border);
+            border-radius: 24px;
+            padding: 46px 48px;
+            box-shadow: var(--nf-card-shadow);
+            width: 100%;
+            max-width: 560px;
+            justify-self: end;
+        }
+
+        .nf-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--nf-primary-soft);
+            border: 1px solid var(--nf-primary-border);
+            color: var(--nf-primary-text);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .nf-badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--nf-cyan);
+            box-shadow: 0 0 8px var(--nf-cyan);
+        }
+
+        .nf-login-title {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--nf-text);
+            margin-bottom: 8px;
+        }
+
+        .nf-login-sub {
+            font-size: 15.5px;
+            color: var(--nf-muted);
+            margin-bottom: 30px;
+            line-height: 1.6;
         }
 
         .form-label {
-            color: #CBD5E1;
-            font-size: 12.5px;
+            color: var(--nf-text-sec);
+            font-size: 14px;
             font-weight: 600;
-            margin-bottom: 7px;
+            margin-bottom: 8px;
         }
 
         .form-control {
-            min-height: 46px;
-            background: #0B0E15;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 10px;
-            color: #F1F5F9;
-            font-size: 14px;
-            padding: 10px 14px;
+            height: 50px;
+            background: var(--nf-input-bg);
+            border: 1.5px solid var(--nf-input-border);
+            border-radius: 12px;
+            color: var(--nf-text);
+            font-size: 15px;
+            padding: 0 16px;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
         }
 
         .form-control:focus {
-            background: #0B0E15;
-            color: #fff;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+            background: var(--nf-input-bg);
+            color: var(--nf-text);
+            border-color: var(--nf-primary);
+            box-shadow: 0 0 0 3px var(--nf-primary-soft);
         }
 
-        .form-control::placeholder { color: #64748B; }
+        .form-control::placeholder { color: var(--nf-subtle); }
+
+        .form-check-input {
+            background-color: var(--nf-input-bg);
+            border-color: var(--nf-input-border);
+            width: 17px;
+            height: 17px;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--nf-primary);
+            border-color: var(--nf-primary);
+        }
 
         .password-wrapper { position: relative; }
-        .password-wrapper .form-control { padding-right: 44px; }
+        .password-wrapper .form-control { padding-right: 46px; }
 
         .password-toggle {
             position: absolute;
-            right: 12px;
+            right: 14px;
             top: 50%;
             transform: translateY(-50%);
             border: none;
             background: transparent;
-            color: #94A3B8;
+            color: var(--nf-muted);
+            font-size: 17px;
             cursor: pointer;
         }
 
-        .btn-login {
+        .nf-btn-submit {
             width: 100%;
-            min-height: 46px;
-            border-radius: 10px;
-            border: none;
+            height: 52px;
+            border-radius: 12px;
+            border: 1.5px solid transparent;
             background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
-            color: #fff;
+            color: #FFFFFF !important;
             font-weight: 700;
-            font-size: 14px;
-            box-shadow: 0 8px 22px rgba(99, 102, 241, 0.34);
-            transition: all 0.18s ease;
+            font-size: 15.5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: var(--nf-cta-shadow);
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
         }
 
-        .btn-login:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.45);
-            color: #fff;
+        .nf-btn-submit:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
         }
 
+        /* =====================================================================
+           MATCHING WIDE FOOTER
+           ===================================================================== */
         .nf-auth-footer {
-            border-top: 1px solid var(--border);
-            padding: 14px 28px;
-            color: #64748B;
-            font-size: 12px;
+            border-top: 1px solid var(--nf-border);
+            padding: 20px 0;
+            color: var(--nf-subtle);
+            font-size: 13px;
         }
 
-        @@media (max-width: 767.98px) {
-            .nf-auth-left {
-                border-right: none;
-                border-bottom: 1px solid var(--border);
-                padding: 32px 24px;
+        .nf-footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        @@media (max-width: 1040px) {
+            .nf-auth-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
             }
-            .nf-auth-right {
-                padding: 32px 24px;
+            .nf-login-card {
+                justify-self: center;
+                max-width: 580px;
             }
+        }
+
+        @@media (max-width: 720px) {
+            .nf-nav-pill { display: none; }
+            .nf-login-card { padding: 32px 24px; }
         }
     </style>
 </head>
 <body>
-    <header class="nf-auth-nav">
-        <a class="nf-brand" asp-controller="Home" asp-action="Index">
-            <div class="nf-brand-mark"><img src="~/images/nexfix-icon.svg" alt="NEXFIX" width="34" height="34" /></div>
-            <div>NEXFIX</div>
-        </a>
+
+    <!-- STICKY 76PX NAVBAR (Identical width & positioning to Landing Page) -->
+    <header class="nf-navbar">
+        <div class="nf-container nf-nav-inner">
+            <a class="nf-logo" asp-controller="Home" asp-action="Index">
+                <img src="~/images/nexfix-icon.svg" asp-append-version="true" alt="NEXFIX" width="38" height="38" />
+                <span>NEXFIX</span>
+            </a>
+
+            <nav class="nf-nav-pill" aria-label="Landing Sections">
+                <a href="/#capabilities">Capabilities</a>
+                <a href="/#workflow">Pipeline</a>
+                <a href="/#workspaces">Workspaces</a>
+                <a href="/#faq">FAQ</a>
+            </nav>
+
+            <div class="nf-nav-actions">
+                <button type="button" class="nf-theme-btn" id="nfThemeToggle" aria-label="Toggle color theme" title="Toggle Dark / Light Mode">
+                    <i class="bi bi-sun"></i>
+                </button>
+                <a class="nf-btn-outline-nav" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Back to Home</span>
+                </a>
+            </div>
+        </div>
     </header>
 
-    <main class="nf-auth-main">
-        <div class="nf-auth-card">
-            <div class="row g-0">
-                <div class="col-md-6">
-                    <div class="nf-auth-left">
-                        <span class="nf-auth-tag">NEXFIX Workspace</span>
-                        <h1>Manage Your Repair Business Smarter.</h1>
-                        <p>
-                            A unified command center for repair tickets, customer records, device diagnostics, team scheduling, and financial analytics.
-                        </p>
+    <!-- WIDE SPLIT AUTH STAGE -->
+    <main class="nf-auth-stage">
+        <div class="nf-container nf-auth-grid">
 
-                        <div class="nf-auth-feature">
-                            <i class="bi bi-tools"></i>
-                            <span>Live repair job pipeline &amp; inspector</span>
-                        </div>
-                        <div class="nf-auth-feature">
-                            <i class="bi bi-people"></i>
-                            <span>Role-based team &amp; customer directory</span>
-                        </div>
-                        <div class="nf-auth-feature">
-                            <i class="bi bi-graph-up-arrow"></i>
-                            <span>Real-time revenue &amp; expense tracking</span>
+            <!-- Left: Matching Hardware Centerpiece & Role Strip -->
+            <div>
+                <div class="nf-showcase-visual">
+                    <svg viewBox="0 0 620 560" class="nf-blob-svg" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="nfAuthBlob" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="var(--nf-blob-1)" />
+                                <stop offset="100%" stop-color="var(--nf-blob-2)" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M98,108 C164,42 332,32 426,68 C518,104 548,214 510,308 C472,402 384,518 286,528 C188,538 78,448 44,344 C10,240 32,174 98,108 Z"
+                              fill="url(#nfAuthBlob)" stroke="var(--nf-blob-stroke)" stroke-width="2" />
+                    </svg>
+
+                    <div class="nf-laptop-wrap">
+                        <div class="nf-laptop-tilt">
+                            <img src="~/images/nexfix-hero-hardware.jpg" alt="Open MacBook Pro internal hardware chassis" width="920" height="630" />
                         </div>
                     </div>
                 </div>
 
-                <div class="col-md-6">
-                    <div class="nf-auth-right">
-                        <h2 class="fw-bold mb-1" style="font-size: 26px;">Sign In</h2>
-                        <p class="small mb-4" style="color: var(--muted);">Enter your account credentials to access your workspace.</p>
-
-                        <form asp-controller="Account" asp-action="Login" method="post">
-                            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
-
-                            <div class="mb-3">
-                                <label asp-for="Email" class="form-label">Email Address</label>
-                                <input asp-for="Email" class="form-control" placeholder="name@company.com" autocomplete="username" />
-                                <span asp-validation-for="Email" class="text-danger small"></span>
-                            </div>
-
-                            <div class="mb-3">
-                                <label asp-for="Password" class="form-label">Password</label>
-                                <div class="password-wrapper">
-                                    <input asp-for="Password" id="loginPassword" type="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" />
-                                    <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-                                </div>
-                                <span asp-validation-for="Password" class="text-danger small"></span>
-                            </div>
-
-                            <div class="form-check mb-4">
-                                <input asp-for="RememberMe" class="form-check-input" />
-                                <label asp-for="RememberMe" class="form-check-label small" style="color: var(--muted);">Remember me</label>
-                            </div>
-
-                            <button type="submit" class="btn btn-login">
-                                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to NEXFIX
-                            </button>
-                        </form>
-                    </div>
+                <div class="nf-role-strip">
+                    <span class="nf-role-chip"><i class="bi bi-shield-check"></i> Admin Analytics</span>
+                    <span class="nf-role-chip"><i class="bi bi-kanban"></i> Manager Floor</span>
+                    <span class="nf-role-chip"><i class="bi bi-person-workspace"></i> Front Desk</span>
+                    <span class="nf-role-chip"><i class="bi bi-tools"></i> Tech Workbench</span>
                 </div>
             </div>
+
+            <!-- Right: Elevated Sign-In Bento Card -->
+            <div class="nf-login-card">
+                <span class="nf-badge">
+                    <span class="nf-badge-dot"></span>
+                    <span>Workspace Access</span>
+                </span>
+
+                <h1 class="nf-login-title">Sign in to NEXFIX</h1>
+                <p class="nf-login-sub">Enter your account credentials to launch your role-scoped repair workspace.</p>
+
+                <form asp-controller="Account" asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email Address</label>
+                        <input asp-for="Email" class="form-control" placeholder="name@company.com" autocomplete="username" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">Password</label>
+                        <div class="password-wrapper">
+                            <input asp-for="Password" id="loginPassword" type="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" />
+                            <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check d-flex align-items-center gap-2 mb-4">
+                        <input asp-for="RememberMe" class="form-check-input mt-0" />
+                        <label asp-for="RememberMe" class="form-check-label" style="font-size: 14px; color: var(--nf-muted);">Keep me signed in on this device</label>
+                    </div>
+
+                    <button type="submit" class="nf-btn-submit">
+                        <span>Sign In to Workspace</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+
         </div>
     </main>
 
+    <!-- MATCHING WIDE FOOTER -->
     <footer class="nf-auth-footer">
-        <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div class="nf-container nf-footer-inner">
             <span>© @DateTime.Now.Year NEXFIX Platform. All rights reserved.</span>
-            <span>Repair Operations Command Center</span>
+            <span class="nf-mono">Intake · Diagnostics · Inventory · Billing · Analytics</span>
         </div>
     </footer>
 
     <script>
-        const passwordInput = document.getElementById("loginPassword");
-        const toggleButton = document.getElementById("togglePassword");
-        toggleButton.addEventListener("click", function () {
-            const isPassword = passwordInput.type === "password";
-            passwordInput.type = isPassword ? "text" : "password";
-            toggleButton.innerHTML = isPassword ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
-            toggleButton.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
-        });
+        (function () {
+            var THEME_KEY = "nexfix_theme";
+            var themeBtn = document.getElementById("nfThemeToggle");
+
+            function syncThemeIcon(theme) {
+                if (!themeBtn) return;
+                var icon = themeBtn.querySelector("i");
+                if (icon) {
+                    icon.className = theme === "dark" ? "bi bi-sun" : "bi bi-moon-stars";
+                }
+                themeBtn.setAttribute("title", theme === "dark" ? "Switch to Daylight Light Mode" : "Switch to Obsidian Dark Mode");
+            }
+
+            syncThemeIcon(document.documentElement.getAttribute("data-theme") || "dark");
+
+            if (themeBtn) {
+                themeBtn.addEventListener("click", function () {
+                    var current = document.documentElement.getAttribute("data-theme") || "dark";
+                    var next = current === "dark" ? "light" : "dark";
+                    document.documentElement.setAttribute("data-theme", next);
+                    try { localStorage.setItem(THEME_KEY, next); } catch (e) { }
+                    syncThemeIcon(next);
+                });
+            }
+
+            var passwordInput = document.getElementById("loginPassword");
+            var toggleButton = document.getElementById("togglePassword");
+            if (toggleButton && passwordInput) {
+                toggleButton.addEventListener("click", function () {
+                    var isPassword = passwordInput.type === "password";
+                    passwordInput.type = isPassword ? "text" : "password";
+                    toggleButton.innerHTML = isPassword ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+                    toggleButton.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
+                });
+            }
+        })();
     </script>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

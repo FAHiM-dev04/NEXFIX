@@ -1,776 +1,1545 @@
+@using System.Security.Claims
 @{
     Layout = null;
-    ViewData["Title"] = "NEXFIX - Modern Repair Operations Platform";
+    ViewData["Title"] = "NEXFIX — Modern Repair Operations Platform";
+
+    bool isSignedIn = User.Identity?.IsAuthenticated == true;
+    string? userRole = isSignedIn ? User.FindFirstValue(ClaimTypes.Role) : null;
+    string workspaceUrl = userRole switch
+    {
+        "SuperAdmin" => Url.Action("Index", "SuperAdmin") ?? "/Account/Login",
+        "Admin" => Url.Action("Index", "Admin") ?? "/Account/Login",
+        "Manager" => Url.Action("Index", "Manager") ?? "/Account/Login",
+        "Technician" => Url.Action("Index", "Technician") ?? "/Account/Login",
+        "Receptionist" => Url.Action("Index", "Receptionist") ?? "/Account/Login",
+        _ => Url.Action("Login", "Account") ?? "/Account/Login"
+    };
+    string navCtaLabel = isSignedIn ? "Open Workspace" : "Sign In";
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NEXFIX — Modern Repair Operations Platform</title>
-    <link rel="icon" type="image/svg+xml" href="~/images/nexfix-icon.svg" />
+    <link rel="icon" type="image/svg+xml" href="~/images/nexfix-icon.svg" asp-append-version="true" />
 
     <meta name="description"
-          content="NEXFIX helps computer, laptop and mobile repair businesses manage customers, devices, repair jobs, technicians and finances in real time." />
+          content="NEXFIX helps computer, laptop and mobile repair businesses manage customers, devices, repair jobs, spare-parts inventory, technicians and finances in real time." />
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("nexfix_theme") || "dark";
+                document.documentElement.setAttribute("data-theme", saved);
+            } catch (e) { }
+        })();
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
     <style>
-        :root {
-            --bg: #0B0D13;
-            --surface: #131722;
-            --surface-2: #181D2B;
-            --border: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.14);
-            --text: #F1F5F9;
-            --muted: #94A3B8;
-            --primary: #6366F1;
-            --primary-hover: #4F46E5;
-            --cyan: #22D3EE;
-            --emerald: #10B981;
+        /* =====================================================================
+           NEXFIX UNIFIED DESIGN TOKENS (Obsidian Dark & Daylight Light)
+           ===================================================================== */
+        :root,
+        [data-theme="dark"] {
+            --nf-canvas: #0B0D13;
+            --nf-canvas-alt: #0F121B;
+            --nf-surface: #131722;
+            --nf-surface-2: #181D2B;
+            --nf-surface-3: #0E111A;
+            --nf-nav-bg: rgba(11, 13, 19, 0.84);
+            --nf-border: rgba(255, 255, 255, 0.08);
+            --nf-border-strong: rgba(255, 255, 255, 0.15);
+            --nf-text: #F1F5F9;
+            --nf-text-sec: #CBD5E1;
+            --nf-muted: #94A3B8;
+            --nf-subtle: #64748B;
+            --nf-primary: #6366F1;
+            --nf-primary-hover: #4F46E5;
+            --nf-primary-soft: rgba(99, 102, 241, 0.14);
+            --nf-primary-border: rgba(99, 102, 241, 0.36);
+            --nf-primary-text: #A5B4FC;
+            --nf-cyan: #22D3EE;
+            --nf-cyan-soft: rgba(34, 211, 238, 0.12);
+            --nf-emerald: #34D399;
+            --nf-emerald-soft: rgba(16, 185, 129, 0.14);
+            --nf-amber: #FBBF24;
+            --nf-amber-soft: rgba(245, 158, 11, 0.14);
+            --nf-blob-1: #161C2E;
+            --nf-blob-2: #1F2742;
+            --nf-blob-stroke: rgba(129, 140, 248, 0.20);
+            --nf-hero-glow: radial-gradient(ellipse 55% 50% at 28% 48%, rgba(99, 102, 241, 0.18), rgba(34, 211, 238, 0.05) 48%, transparent 72%);
+            --nf-cta-glow: radial-gradient(ellipse 65% 80% at 85% 50%, rgba(99, 102, 241, 0.24), rgba(34, 211, 238, 0.08) 50%, transparent 75%);
+            --nf-card-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+            --nf-laptop-shadow: 0 36px 70px rgba(0, 0, 0, 0.78), 0 12px 24px rgba(0, 0, 0, 0.45);
+            --nf-cta-shadow: 0 10px 28px rgba(99, 102, 241, 0.34);
+            color-scheme: dark;
+        }
+
+        [data-theme="light"] {
+            --nf-canvas: #FFFFFF;
+            --nf-canvas-alt: #F5F7FC;
+            --nf-surface: #FFFFFF;
+            --nf-surface-2: #F1F5F9;
+            --nf-surface-3: #F8FAFC;
+            --nf-nav-bg: rgba(255, 255, 255, 0.88);
+            --nf-border: #E2E8F0;
+            --nf-border-strong: #CBD5E1;
+            --nf-text: #0F172A;
+            --nf-text-sec: #334155;
+            --nf-muted: #64748B;
+            --nf-subtle: #94A3B8;
+            --nf-primary: #4F46E5;
+            --nf-primary-hover: #4338CA;
+            --nf-primary-soft: rgba(79, 70, 229, 0.09);
+            --nf-primary-border: rgba(79, 70, 229, 0.28);
+            --nf-primary-text: #4338CA;
+            --nf-cyan: #0891B2;
+            --nf-cyan-soft: rgba(8, 145, 178, 0.10);
+            --nf-emerald: #059669;
+            --nf-emerald-soft: rgba(5, 150, 105, 0.10);
+            --nf-amber: #D97706;
+            --nf-amber-soft: rgba(217, 119, 6, 0.11);
+            --nf-blob-1: #DCE3F0;
+            --nf-blob-2: #CFD8E8;
+            --nf-blob-stroke: rgba(79, 70, 229, 0.12);
+            --nf-hero-glow: radial-gradient(ellipse 55% 50% at 28% 48%, rgba(79, 70, 229, 0.06), transparent 70%);
+            --nf-cta-glow: radial-gradient(ellipse 65% 80% at 85% 50%, rgba(79, 70, 229, 0.12), rgba(8, 145, 178, 0.06) 50%, transparent 75%);
+            --nf-card-shadow: 0 8px 26px rgba(15, 23, 42, 0.05);
+            --nf-laptop-shadow: 0 30px 55px rgba(15, 23, 42, 0.23), 0 10px 20px rgba(15, 23, 42, 0.11);
+            --nf-cta-shadow: 0 10px 24px rgba(79, 70, 229, 0.24);
+            color-scheme: light;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 88px;
+            font-size: 16px;
+        }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background: var(--bg);
-            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--nf-canvas);
+            color: var(--nf-text);
+            font-size: 16px;
             line-height: 1.6;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
+            transition: background-color 0.22s ease, color 0.22s ease;
         }
+
         a { text-decoration: none; color: inherit; }
 
-        .container { width: min(1180px, 92%); margin: 0 auto; }
+        .nf-mono {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
 
-        /* NAVBAR */
-        .navbar {
+        .nf-container {
+            width: min(1620px, 94%);
+            margin: 0 auto;
+        }
+
+        /* =====================================================================
+           1. STICKY 3-ZONE NAVBAR
+           ===================================================================== */
+        .nf-navbar {
             position: sticky;
             top: 0;
             z-index: 1000;
-            height: 68px;
-            background: rgba(11, 13, 19, 0.85);
+            height: 76px;
+            background: var(--nf-nav-bg);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid var(--nf-border);
         }
 
-        .nav-content {
-            height: 68px;
+        .nf-nav-inner {
+            height: 76px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 24px;
         }
 
-        .logo {
+        .nf-logo {
             display: inline-flex;
             align-items: center;
-            gap: 11px;
-            font-size: 18px;
+            gap: 12px;
+            font-size: 20px;
             font-weight: 800;
             letter-spacing: 0.08em;
+            color: var(--nf-text);
         }
 
-        .logo-mark {
-            width: 34px;
-            height: 34px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .logo-mark img {
-            width: 34px;
-            height: 34px;
+        .nf-logo img {
+            width: 38px;
+            height: 38px;
             display: block;
+            filter: drop-shadow(0 4px 14px rgba(99, 102, 241, 0.28));
         }
 
-        .nav-links {
+        .nf-nav-pill {
             display: flex;
             align-items: center;
-            gap: 28px;
+            gap: 32px;
+            padding: 8px 24px;
+            border-radius: 999px;
+            background: var(--nf-surface);
+            border: 1px solid var(--nf-border);
         }
 
-        .nav-links a {
-            color: var(--muted);
-            font-size: 13px;
+        .nf-nav-pill a {
+            font-size: 14.5px;
             font-weight: 600;
+            color: var(--nf-text-sec);
             transition: color 0.18s ease;
         }
 
-        .nav-links a:hover { color: #fff; }
+        .nf-nav-pill a:hover {
+            color: var(--nf-primary);
+        }
 
-        .btn {
+        .nf-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nf-theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--nf-border-strong);
+            background: var(--nf-surface);
+            color: var(--nf-text-sec);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            padding: 10px 20px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            transition: all 0.2s ease;
+            font-size: 17px;
             cursor: pointer;
+            transition: all 0.18s ease;
         }
 
-        .btn-primary {
-            background: linear-gradient(135deg, #6366F1, #4F46E5);
-            color: #fff;
-            box-shadow: 0 8px 22px rgba(99, 102, 241, 0.34);
+        .nf-theme-btn:hover {
+            border-color: var(--nf-primary-border);
+            color: var(--nf-text);
+            background: var(--nf-surface-2);
         }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.48);
-        }
-
-        .btn-outline {
-            border: 1px solid var(--border-strong);
-            color: var(--text);
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        .btn-outline:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.25);
-        }
-
-        /* HERO */
-        .hero {
-            position: relative;
-            padding: 84px 0 96px;
-            background:
-                radial-gradient(ellipse 60% 50% at 75% 15%, rgba(99, 102, 241, 0.22), transparent 60%),
-                radial-gradient(ellipse 45% 40% at 15% 80%, rgba(34, 211, 238, 0.12), transparent 60%),
-                var(--bg);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .hero-grid {
-            display: grid;
-            grid-template-columns: 1.02fr 0.98fr;
-            gap: 52px;
+        .nf-btn-outline-nav {
+            display: inline-flex;
             align-items: center;
+            gap: 8px;
+            padding: 9px 20px;
+            border-radius: 11px;
+            border: 1.5px solid var(--nf-primary-border);
+            background: var(--nf-primary-soft);
+            color: var(--nf-text);
+            font-size: 14.5px;
+            font-weight: 700;
+            transition: all 0.18s ease;
         }
 
-        .hero-tag {
+        [data-theme="light"] .nf-btn-outline-nav {
+            color: #4338CA;
+            background: rgba(79, 70, 229, 0.06);
+            border-color: #6366F1;
+        }
+
+        .nf-btn-outline-nav:hover {
+            background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+            color: #FFFFFF !important;
+            border-color: transparent;
+        }
+
+        /* =====================================================================
+           SHARED BUTTONS & BADGES
+           ===================================================================== */
+        .nf-badge {
             display: inline-flex;
             align-items: center;
             gap: 8px;
             padding: 6px 14px;
             border-radius: 999px;
-            background: rgba(99, 102, 241, 0.12);
-            border: 1px solid rgba(99, 102, 241, 0.32);
-            color: #A5B4FC;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-bottom: 22px;
-        }
-
-        .hero-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--cyan);
-            box-shadow: 0 0 8px var(--cyan);
-        }
-
-        .hero h1 {
-            font-size: clamp(38px, 4.8vw, 60px);
-            line-height: 1.1;
-            letter-spacing: -2px;
-            font-weight: 800;
-            margin-bottom: 20px;
-        }
-
-        .hero h1 span {
-            background: linear-gradient(90deg, #818CF8 0%, #22D3EE 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero-description {
-            color: var(--muted);
-            font-size: 16px;
-            line-height: 1.8;
-            max-width: 520px;
-            margin-bottom: 30px;
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .hero-note {
-            margin-top: 22px;
+            background: var(--nf-primary-soft);
+            border: 1px solid var(--nf-primary-border);
+            color: var(--nf-primary-text);
             font-size: 12px;
-            color: #64748B;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
         }
 
-        /* DARK BENTO PREVIEW CARD */
-        .preview-shell {
-            background: #10131C;
-            border: 1px solid var(--border-strong);
-            border-radius: 18px;
-            overflow: hidden;
-            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
-        }
-
-        .preview-bar {
-            height: 40px;
-            padding: 0 14px;
-            background: #0D1017;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .preview-dots { display: flex; gap: 6px; }
-        .preview-dots span {
+        .nf-badge-dot {
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.16);
+            background: var(--nf-cyan);
+            box-shadow: 0 0 8px var(--nf-cyan);
         }
 
-        .preview-search {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10px;
-            color: #64748B;
-            background: #161B28;
-            border: 1px solid var(--border);
-            padding: 3px 12px;
-            border-radius: 6px;
-        }
-
-        .preview-body {
-            display: grid;
-            grid-template-columns: 56px 1fr;
-        }
-
-        .preview-rail {
-            background: #0B0D14;
-            border-right: 1px solid var(--border);
-            padding: 14px 8px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .rail-pill {
-            width: 34px;
-            height: 34px;
-            border-radius: 9px;
-            display: flex;
+        .nf-btn-primary {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: #64748B;
-            font-size: 14px;
-        }
-
-        .rail-pill.active {
-            background: linear-gradient(135deg, #6366F1, #4F46E5);
-            color: #fff;
-            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
-        }
-
-        .preview-main { padding: 16px; }
-
-        .preview-kpis {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
             gap: 10px;
-            margin-bottom: 12px;
+            height: 52px;
+            min-width: 228px;
+            padding: 0 28px;
+            border-radius: 12px;
+            border: 1.5px solid transparent;
+            background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+            color: #FFFFFF !important;
+            font-size: 15.5px;
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+            box-sizing: border-box;
+            box-shadow: var(--nf-cta-shadow);
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
         }
 
-        .preview-kpi {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px;
-        }
-
-        .preview-kpi span {
-            display: block;
-            font-size: 9px;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .preview-kpi strong {
-            font-family: 'JetBrains Mono', monospace;
+        .nf-btn-primary i,
+        .nf-btn-ghost i {
             font-size: 16px;
-            color: #fff;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
         }
 
-        .preview-chart-box {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 12px;
+        .nf-btn-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
         }
 
-        .preview-chart-head {
-            display: flex;
-            justify-content: space-between;
-            font-size: 10px;
-            color: var(--muted);
-            margin-bottom: 6px;
+        .nf-btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            height: 52px;
+            min-width: 228px;
+            padding: 0 28px;
+            border-radius: 12px;
+            border: 1.5px solid var(--nf-border-strong);
+            background: var(--nf-surface);
+            color: var(--nf-text);
+            font-size: 15.5px;
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+            box-sizing: border-box;
+            transition: all 0.18s ease;
         }
 
-        .preview-table {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
+        .nf-btn-ghost:hover {
+            border-color: var(--nf-primary-border);
+            background: var(--nf-surface-2);
+        }
+
+        /* =====================================================================
+           2. SIGNATURE OPEN-HARDWARE HERO
+           ===================================================================== */
+        .nf-hero {
+            position: relative;
+            padding: 76px 0 96px;
+            background-image: var(--nf-hero-glow);
+            border-bottom: 1px solid var(--nf-border);
             overflow: hidden;
         }
 
-        .preview-row {
+        .nf-hero-grid {
             display: grid;
-            grid-template-columns: 0.9fr 1.2fr 0.9fr;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 64px;
             align-items: center;
-            padding: 9px 12px;
-            border-top: 1px solid var(--border);
-            font-size: 10.5px;
-            color: var(--muted);
         }
 
-        .preview-row:first-child { border-top: none; }
-        .preview-id { font-family: 'JetBrains Mono', monospace; color: #818CF8; font-weight: 600; }
-        .preview-badge {
-            justify-self: end;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 9px;
-            font-weight: 700;
-        }
-        .b-prog { background: rgba(99,102,241,.16); color: #818CF8; }
-        .b-done { background: rgba(16,185,129,.16); color: #34D399; }
-        .b-wait { background: rgba(245,158,11,.16); color: #FBBF24; }
-
-        /* SECTIONS */
-        .page-section { padding: 88px 0; border-bottom: 1px solid var(--border); }
-        .section-heading { text-align: center; max-width: 640px; margin: 0 auto 52px; }
-        .section-label {
-            color: var(--cyan);
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-        }
-        .section-heading h2 {
-            font-size: clamp(28px, 3.8vw, 38px);
-            letter-spacing: -1px;
-            margin: 12px 0;
-        }
-        .section-heading p { color: var(--muted); font-size: 15px; }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-        }
-
-        .feature-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 28px;
-            transition: all 0.2s ease;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(99, 102, 241, 0.4);
-        }
-
-        .feature-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 11px;
-            background: rgba(99, 102, 241, 0.14);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            color: #818CF8;
+        .nf-laptop-stage {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
-            margin-bottom: 18px;
+            padding: 24px 0;
         }
 
-        .feature-card h3 { font-size: 16px; margin-bottom: 8px; }
-        .feature-card p { color: var(--muted); font-size: 13px; line-height: 1.7; }
+        .nf-blob-svg {
+            width: 92%;
+            max-width: 640px;
+            height: auto;
+            display: block;
+            user-select: none;
+        }
 
-        .workflow-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
+        .nf-laptop-wrap {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 24px;
+            pointer-events: none;
+        }
+
+        .nf-laptop-tilt {
+            width: 100%;
+            max-width: 650px;
+            transform: rotate(-19deg);
+            border-radius: 3.7% / 5.4%;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.38);
+            box-shadow: var(--nf-laptop-shadow);
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+        }
+
+        .nf-laptop-stage:hover .nf-laptop-tilt {
+            transform: rotate(-16.5deg) scale(1.02);
+        }
+
+        .nf-laptop-tilt img {
+            width: 100%;
+            height: auto;
+            display: block;
+            user-select: none;
+        }
+
+        .nf-hero-copy h1 {
+            font-size: clamp(46px, 4.4vw, 66px);
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.035em;
+            color: var(--nf-text);
+            margin: 18px 0 12px;
+        }
+
+        .nf-hero-subtitle {
+            font-size: clamp(20px, 1.9vw, 25px);
+            font-weight: 700;
+            color: var(--nf-muted);
+            margin-bottom: 22px;
+            letter-spacing: -0.01em;
+        }
+
+        .nf-hero-desc {
+            font-size: 17px;
+            line-height: 1.72;
+            color: var(--nf-text-sec);
+            max-width: 560px;
+            margin-bottom: 28px;
+        }
+
+        .nf-hero-highlights {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            margin-bottom: 34px;
+        }
+
+        .nf-highlight-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--nf-text-sec);
+        }
+
+        .nf-highlight-icon {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 9px;
+            background: var(--nf-primary-soft);
+            border: 1px solid var(--nf-primary-border);
+            color: var(--nf-primary-text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .nf-hero-actions {
+            display: flex;
+            flex-wrap: wrap;
             gap: 14px;
         }
 
-        .workflow-step {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 24px 16px;
-            text-align: center;
+        /* =====================================================================
+           3. ASYMMETRIC 12-COL BENTO CAPABILITIES
+           ===================================================================== */
+        .nf-section {
+            padding: 92px 0;
         }
 
-        .step-number {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: rgba(34, 211, 238, 0.12);
-            border: 1px solid rgba(34, 211, 238, 0.3);
-            color: var(--cyan);
+        .nf-section-alt {
+            padding: 92px 0;
+            background: var(--nf-canvas-alt);
+            border-top: 1px solid var(--nf-border);
+            border-bottom: 1px solid var(--nf-border);
+        }
+
+        .nf-section-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 52px;
+        }
+
+        .nf-section-head h2 {
+            font-size: clamp(30px, 3.4vw, 40px);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+            color: var(--nf-text);
+            margin-top: 12px;
+            max-width: 620px;
+        }
+
+        .nf-section-lead {
+            font-size: 15.5px;
+            color: var(--nf-muted);
+            max-width: 430px;
+            line-height: 1.65;
+        }
+
+        .nf-bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .nf-span-7 { grid-column: span 7; }
+        .nf-span-5 { grid-column: span 5; }
+
+        .nf-bento-card {
+            background: var(--nf-surface);
+            border: 1px solid var(--nf-border);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: var(--nf-card-shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 26px;
+            transition: transform 0.22s ease, border-color 0.22s ease;
+        }
+
+        .nf-bento-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--nf-primary-border);
+        }
+
+        .nf-bento-card h3 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.015em;
+            color: var(--nf-text);
+            margin: 14px 0 10px;
+        }
+
+        .nf-bento-card p {
+            font-size: 15px;
+            line-height: 1.68;
+            color: var(--nf-muted);
+        }
+
+        .nf-pill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .nf-tag-indigo { background: var(--nf-primary-soft); color: var(--nf-primary-text); }
+        .nf-tag-cyan { background: var(--nf-cyan-soft); color: var(--nf-cyan); }
+        .nf-tag-amber { background: var(--nf-amber-soft); color: var(--nf-amber); }
+        .nf-tag-emerald { background: var(--nf-emerald-soft); color: var(--nf-emerald); }
+
+        .nf-subsurface {
+            background: var(--nf-surface-3);
+            border: 1px solid var(--nf-border);
+            border-radius: 14px;
+        }
+
+        .nf-mini-queue-row {
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--nf-border);
+            font-size: 14px;
+        }
+
+        .nf-mini-queue-row:last-child { border-bottom: none; }
+
+        .nf-mini-id {
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: var(--nf-primary-soft);
+            color: var(--nf-primary-text);
+            font-size: 12px;
             font-weight: 700;
-            margin: 0 auto 14px;
         }
 
-        .workflow-step h3 { font-size: 14px; margin-bottom: 6px; }
-        .workflow-step p { color: var(--muted); font-size: 12px; }
-
-        .faq-list { max-width: 780px; margin: 0 auto; display: grid; gap: 12px; }
-        .faq-list details {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 18px 22px;
+        .nf-pay-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
         }
-        .faq-list summary {
+
+        .nf-pay-chip {
+            padding: 7px 13px;
+            border-radius: 9px;
+            background: var(--nf-surface);
+            border: 1px solid var(--nf-border);
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .nf-analytics-split {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        /* =====================================================================
+           4. CONNECTED 5-STAGE PIPELINE
+           ===================================================================== */
+        .nf-pipeline-wrap {
+            position: relative;
+        }
+
+        .nf-pipeline-rail {
+            position: absolute;
+            top: 38px;
+            left: 5%;
+            right: 5%;
+            height: 2px;
+            background: var(--nf-border-strong);
+            z-index: 0;
+        }
+
+        .nf-pipeline-grid {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .nf-step-card {
+            background: var(--nf-surface);
+            border: 1px solid var(--nf-border);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: var(--nf-card-shadow);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .nf-step-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--nf-primary-border);
+        }
+
+        .nf-step-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .nf-step-num {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+            color: #FFFFFF;
             font-size: 14px;
             font-weight: 700;
-            cursor: pointer;
-            color: var(--text);
-        }
-        .faq-list p {
-            color: var(--muted);
-            font-size: 13px;
-            margin-top: 12px;
-            line-height: 1.75;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--nf-cta-shadow);
         }
 
-        .cta-section {
-            padding: 84px 0;
-            text-align: center;
-            background:
-                radial-gradient(ellipse 65% 70% at 50% 50%, rgba(99, 102, 241, 0.24), transparent 70%),
-                var(--surface);
-            border-bottom: 1px solid var(--border);
+        .nf-step-num.done {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
         }
 
-        .cta-section h2 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 14px; letter-spacing: -1px; }
-        .cta-section p { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+        .nf-step-owner {
+            padding: 4px 10px;
+            border-radius: 7px;
+            background: var(--nf-surface-3);
+            border: 1px solid var(--nf-border);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--nf-muted);
+        }
 
-        .footer { padding: 54px 0 28px; background: #080A0F; }
-        .footer-content {
+        .nf-step-card h3 {
+            font-size: 17.5px;
+            font-weight: 800;
+            color: var(--nf-text);
+            margin-bottom: 6px;
+        }
+
+        .nf-step-card p {
+            font-size: 14px;
+            color: var(--nf-muted);
+            line-height: 1.58;
+        }
+
+        /* =====================================================================
+           5. INTERACTIVE ROLE WORKSPACES
+           ===================================================================== */
+        .nf-roles-layout {
             display: grid;
-            grid-template-columns: 1.5fr 1fr 1fr;
-            gap: 40px;
-            margin-bottom: 36px;
-        }
-        .footer-about { color: var(--muted); font-size: 13px; max-width: 340px; margin-top: 12px; }
-        .footer h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text); margin-bottom: 14px; }
-        .footer-links { display: grid; gap: 10px; }
-        .footer-links a { color: var(--muted); font-size: 13px; }
-        .footer-links a:hover { color: #fff; }
-        .copyright { border-top: 1px solid var(--border); padding-top: 20px; text-align: center; color: #64748B; font-size: 12px; }
-
-        @@media (max-width: 900px) {
-            .hero-grid { grid-template-columns: 1fr; }
-            .features-grid { grid-template-columns: repeat(2, 1fr); }
-            .workflow-grid { grid-template-columns: repeat(3, 1fr); }
+            grid-template-columns: 0.88fr 1.12fr;
+            gap: 38px;
+            align-items: start;
         }
 
-        @@media (max-width: 650px) {
-            .nav-links { display: none; }
-            .features-grid, .workflow-grid, .footer-content { grid-template-columns: 1fr; }
+        .nf-role-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 26px;
+        }
+
+        .nf-role-btn {
+            width: 100%;
+            text-align: left;
+            padding: 16px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--nf-border);
+            background: var(--nf-surface);
+            color: var(--nf-text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.18s ease;
+        }
+
+        .nf-role-btn:hover {
+            border-color: var(--nf-border-strong);
+        }
+
+        .nf-role-btn.active {
+            border-color: var(--nf-primary-border);
+            background: var(--nf-primary-soft);
+        }
+
+        .nf-role-btn-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--nf-text);
+            margin-bottom: 2px;
+        }
+
+        .nf-role-btn-sub {
+            font-size: 13px;
+            color: var(--nf-muted);
+        }
+
+        .nf-role-pane { display: none; }
+        .nf-role-pane.active { display: block; }
+
+        .nf-role-card {
+            background: var(--nf-surface);
+            border: 1px solid var(--nf-border);
+            border-radius: 22px;
+            padding: 36px;
+            box-shadow: var(--nf-card-shadow);
+        }
+
+        .nf-role-card-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 22px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--nf-border);
+        }
+
+        .nf-role-checks {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+            margin-top: 26px;
+        }
+
+        .nf-role-check {
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: var(--nf-surface-3);
+            border: 1px solid var(--nf-border);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--nf-text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nf-role-check i {
+            color: var(--nf-emerald);
+            font-size: 16px;
+        }
+
+        /* =====================================================================
+           6. FAQ, CTA BANNER & STRUCTURED FOOTER
+           ===================================================================== */
+        .nf-faq-layout {
+            display: grid;
+            grid-template-columns: 0.72fr 1.28fr;
+            gap: 44px;
+            align-items: start;
+        }
+
+        .nf-faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .nf-faq-item {
+            background: var(--nf-surface);
+            border: 1px solid var(--nf-border);
+            border-radius: 16px;
+            padding: 22px 26px;
+            box-shadow: var(--nf-card-shadow);
+        }
+
+        .nf-faq-item summary {
+            list-style: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--nf-text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .nf-faq-item summary::-webkit-details-marker { display: none; }
+
+        .nf-faq-plus {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--nf-primary-text);
+            transition: transform 0.2s ease;
+        }
+
+        .nf-faq-item[open] .nf-faq-plus {
+            transform: rotate(45deg);
+        }
+
+        .nf-faq-item p {
+            margin-top: 12px;
+            font-size: 15px;
+            line-height: 1.72;
+            color: var(--nf-muted);
+        }
+
+        .nf-cta-banner {
+            background: var(--nf-surface);
+            background-image: var(--nf-cta-glow);
+            border: 1px solid var(--nf-border);
+            border-radius: 26px;
+            padding: 52px 56px;
+            box-shadow: var(--nf-card-shadow);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+        }
+
+        .nf-cta-banner h2 {
+            font-size: clamp(28px, 3.4vw, 38px);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--nf-text);
+            margin: 14px 0 10px;
+        }
+
+        .nf-footer {
+            border-top: 1px solid var(--nf-border);
+            padding: 52px 0 32px;
+        }
+
+        .nf-footer-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1.2fr 0.9fr;
+            gap: 36px;
+            padding-bottom: 36px;
+            border-bottom: 1px solid var(--nf-border);
+        }
+
+        .nf-footer-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--nf-text);
+            margin-bottom: 14px;
+        }
+
+        .nf-footer-links {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            font-size: 14px;
+            color: var(--nf-muted);
+        }
+
+        .nf-footer-links a:hover { color: var(--nf-text); }
+
+        .nf-footer-bottom {
+            padding-top: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--nf-subtle);
+        }
+
+        /* =====================================================================
+           RESPONSIVE BREAKPOINTS
+           ===================================================================== */
+        @@media (max-width: 1040px) {
+            .nf-hero-grid,
+            .nf-roles-layout,
+            .nf-faq-layout,
+            .nf-analytics-split {
+                grid-template-columns: 1fr;
+            }
+
+            .nf-span-7,
+            .nf-span-5 {
+                grid-column: span 12;
+            }
+
+            .nf-pipeline-rail { display: none; }
+            .nf-pipeline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .nf-footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @@media (max-width: 720px) {
+            .nf-nav-pill { display: none; }
+            .nf-pipeline-grid,
+            .nf-role-checks,
+            .nf-footer-grid,
+            .nf-footer-links {
+                grid-template-columns: 1fr;
+            }
+            .nf-cta-banner { padding: 34px 26px; }
+            .nf-bento-card,
+            .nf-role-card { padding: 24px; }
         }
     </style>
 </head>
 <body>
-    <header class="navbar">
-        <div class="container nav-content">
-            <a href="/" class="logo">
-                <div class="logo-mark"><img src="~/images/nexfix-icon.svg" alt="NEXFIX" width="34" height="34" /></div>
-                <div>NEXFIX</div>
+
+    <!-- 1. STICKY 3-ZONE NAVBAR -->
+    <header class="nf-navbar">
+        <div class="nf-container nf-nav-inner">
+            <a href="#top" class="nf-logo">
+                <img src="~/images/nexfix-icon.svg" asp-append-version="true" alt="NEXFIX" width="38" height="38" />
+                <span>NEXFIX</span>
             </a>
 
-            <nav class="nav-links">
-                <a href="/">Home</a>
-                <a href="#features">Features</a>
-                <a href="#workflow">Workflow</a>
+            <nav class="nf-nav-pill" aria-label="Primary">
+                <a href="#capabilities">Capabilities</a>
+                <a href="#workflow">Pipeline</a>
+                <a href="#workspaces">Workspaces</a>
                 <a href="#faq">FAQ</a>
             </nav>
 
-            <div>
-                <a href="/Account/Login" class="btn btn-primary">
-                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+            <div class="nf-nav-actions">
+                <button type="button" class="nf-theme-btn" id="nfThemeToggle" aria-label="Toggle color theme" title="Toggle Dark / Light Mode">
+                    <i class="bi bi-sun"></i>
+                </button>
+                <a href="@workspaceUrl" class="nf-btn-outline-nav">
+                    <span>@navCtaLabel</span>
                 </a>
             </div>
         </div>
     </header>
 
-    <section class="hero">
-        <div class="container hero-grid">
-            <div>
-                <span class="hero-tag">
-                    <span class="hero-dot"></span>
-                    2026 Repair Command Center
+    <!-- 2. SIGNATURE MINIMALIST HARDWARE HERO -->
+    <section class="nf-hero" id="top">
+        <div class="nf-container nf-hero-grid">
+
+            <!-- Left: Organic Sculpted Pebble + Cool-Graded Open MacBook Pro Hardware -->
+            <div class="nf-laptop-stage">
+                <svg viewBox="0 0 620 560" class="nf-blob-svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="nfBlobGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="var(--nf-blob-1)" />
+                            <stop offset="100%" stop-color="var(--nf-blob-2)" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M98,108 C164,42 332,32 426,68 C518,104 548,214 510,308 C472,402 384,518 286,528 C188,538 78,448 44,344 C10,240 32,174 98,108 Z"
+                          fill="url(#nfBlobGrad)" stroke="var(--nf-blob-stroke)" stroke-width="2" />
+                </svg>
+
+                <div class="nf-laptop-wrap">
+                    <div class="nf-laptop-tilt">
+                        <img src="~/images/nexfix-hero-hardware.jpg" alt="Open MacBook Pro internal hardware chassis" width="920" height="630" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Bold Editorial Typography & Primary CTAs -->
+            <div class="nf-hero-copy">
+                <span class="nf-badge">
+                    <span class="nf-badge-dot"></span>
+                    <span>Repair Shop Operating System</span>
                 </span>
 
-                <h1>
-                    Run Your Repair Shop
-                    <span>With Precision.</span>
-                </h1>
+                <h1>Precision Repair.</h1>
+                <div class="nf-hero-subtitle">MacBook, PC &amp; Mobile Operations Platform</div>
 
-                <p class="hero-description">
-                    Unify intake tickets, device diagnostics, technician dispatch, customer billing, and live financial analytics in a modern obsidian workspace built for high-velocity repair teams.
+                <p class="nf-hero-desc">
+                    From front-desk serial intake and bench diagnostics to spare-parts stock deduction and instant multi-method receipts—run your entire shop in one calm workspace.
                 </p>
 
-                <div class="hero-buttons">
-                    <a href="/Account/Login" class="btn btn-primary">
-                        Launch Workspace <i class="bi bi-arrow-right"></i>
-                    </a>
-                    <a href="#features" class="btn btn-outline">
-                        Explore Capabilities
-                    </a>
+                <div class="nf-hero-highlights">
+                    <div class="nf-highlight-item">
+                        <span class="nf-highlight-icon"><i class="bi bi-check2"></i></span>
+                        <span>Live ticket queue, spare-parts SKU ledger &amp; supplier POs</span>
+                    </div>
+                    <div class="nf-highlight-item">
+                        <span class="nf-highlight-icon"><i class="bi bi-check2"></i></span>
+                        <span>Cash, bKash, Nagad, Bank &amp; Card billing with printable receipts</span>
+                    </div>
                 </div>
 
-                <p class="hero-note">
-                    Role-based workspaces for Admins, Managers, Receptionists &amp; Technicians.
+                <div class="nf-hero-actions">
+                    <a href="@workspaceUrl" class="nf-btn-primary">
+                        <span>@(isSignedIn ? "Open My Workspace" : "Launch Workspace")</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a href="#capabilities" class="nf-btn-ghost">
+                        <span>Explore Platform</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 3. ASYMMETRIC BENTO CAPABILITIES -->
+    <section class="nf-section" id="capabilities">
+        <div class="nf-container">
+            <div class="nf-section-head">
+                <div>
+                    <span class="nf-badge">Core Architecture</span>
+                    <h2>Every bench, spare part, and payment—connected.</h2>
+                </div>
+                <p class="nf-section-lead">
+                    Purpose-built modules that update inventory, technician queues, and shop profit automatically as work happens.
                 </p>
             </div>
 
-            <div class="preview-shell">
-                <div class="preview-bar">
-                    <div class="preview-dots"><span></span><span></span><span></span></div>
-                    <div class="preview-search">Search workspace... Ctrl+K</div>
-                    <div style="width: 18px;"></div>
-                </div>
-                <div class="preview-body">
-                    <div class="preview-rail">
-                        <div class="rail-pill active"><i class="bi bi-bar-chart-line-fill"></i></div>
-                        <div class="rail-pill"><i class="bi bi-tools"></i></div>
-                        <div class="rail-pill"><i class="bi bi-people"></i></div>
-                        <div class="rail-pill"><i class="bi bi-laptop"></i></div>
-                        <div class="rail-pill"><i class="bi bi-credit-card"></i></div>
-                    </div>
-                    <div class="preview-main">
-                        <div class="preview-kpis">
-                            <div class="preview-kpi"><span>Active Jobs</span><strong>438</strong></div>
-                            <div class="preview-kpi"><span>Completion</span><strong style="color:#34D399;">99.8%</strong></div>
-                            <div class="preview-kpi"><span>Revenue</span><strong style="color:#22D3EE;">৳1.24M</strong></div>
+            <div class="nf-bento-grid">
+
+                <!-- Bento 1 (7 Cols): Ticket Pipeline + Live Queue Mini-UI -->
+                <div class="nf-bento-card nf-span-7">
+                    <div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                            <span class="nf-pill-tag nf-tag-indigo">Ticket Pipeline &amp; Slide-Over Drawer</span>
+                            <span class="nf-mono" style="font-size:12px;font-weight:600;color:var(--nf-muted);">SLA Priority Tracking</span>
                         </div>
-                        <div class="preview-chart-box">
-                            <div class="preview-chart-head">
-                                <span>Revenue Velocity</span>
-                                <span style="color:#22D3EE;">+15.6%</span>
+                        <h3>Inspect diagnostics and dispatch technicians in one click</h3>
+                        <p>
+                            Search by job ID, customer phone, or device serial. Open the slide-over ticket inspector to review diagnostic logs, assign bench specialists, and track status without leaving your queue.
+                        </p>
+                    </div>
+
+                    <div class="nf-subsurface" style="overflow:hidden;">
+                        <div class="nf-mini-queue-row">
+                            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                                <span class="nf-mini-id nf-mono">RJ-0841</span>
+                                <span style="font-weight:600;color:var(--nf-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">MacBook Pro 16" M3 · Logic Board Rail</span>
                             </div>
-                            <svg viewBox="0 0 300 68" width="100%" height="68" preserveAspectRatio="none">
+                            <span class="nf-pill-tag nf-tag-indigo">● In Progress</span>
+                        </div>
+                        <div class="nf-mini-queue-row">
+                            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                                <span class="nf-mini-id nf-mono">RJ-0842</span>
+                                <span style="font-weight:600;color:var(--nf-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">iPhone 15 Pro Max · Original OLED Swap</span>
+                            </div>
+                            <span class="nf-pill-tag nf-tag-amber">● Waiting Parts</span>
+                        </div>
+                        <div class="nf-mini-queue-row">
+                            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                                <span class="nf-mini-id nf-mono">RJ-0843</span>
+                                <span style="font-weight:600;color:var(--nf-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">ASUS ROG Zephyrus G16 · Thermal Overhaul</span>
+                            </div>
+                            <span class="nf-pill-tag nf-tag-emerald">● Ready for Pickup</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bento 2 (5 Cols): Multi-Method Billing -->
+                <div class="nf-bento-card nf-span-5">
+                    <div>
+                        <span class="nf-pill-tag nf-tag-cyan">Multi-Channel POS &amp; Receipts</span>
+                        <h3>Built for local payment channels</h3>
+                        <p>
+                            Record partial deposits or full settlements across five payment channels and generate instant printable customer receipts.
+                        </p>
+                    </div>
+
+                    <div class="nf-subsurface" style="padding:18px;">
+                        <div class="nf-pay-chips" style="margin-bottom:14px;">
+                            <span class="nf-pay-chip" style="color:var(--nf-emerald);">Cash Desk</span>
+                            <span class="nf-pay-chip" style="color:var(--nf-primary-text);">bKash</span>
+                            <span class="nf-pay-chip" style="color:var(--nf-amber);">Nagad</span>
+                            <span class="nf-pay-chip" style="color:var(--nf-cyan);">Bank Transfer</span>
+                            <span class="nf-pay-chip" style="color:var(--nf-text-sec);">Card</span>
+                        </div>
+                        <div class="nf-mono" style="padding-top:12px;border-top:1px solid var(--nf-border);display:flex;justify-content:space-between;font-size:12px;color:var(--nf-muted);">
+                            <span>Receipt #INV-2026</span>
+                            <span style="color:var(--nf-emerald);font-weight:700;">1-Click Print &amp; Ledger Sync ✓</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bento 3 (5 Cols): Spare Parts & Supplier POs -->
+                <div class="nf-bento-card nf-span-5">
+                    <div>
+                        <span class="nf-pill-tag nf-tag-amber">Warehouse &amp; Procurement</span>
+                        <h3>Spare-parts inventory &amp; supplier POs</h3>
+                        <p>
+                            Deduct screens, batteries, and ICs directly on repair jobs—with low-stock alerts, purchase orders, and defective supplier returns.
+                        </p>
+                    </div>
+
+                    <div class="nf-subsurface nf-mono" style="padding:16px 18px;font-size:12.5px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;">
+                            <span style="color:var(--nf-text);">M3 16" Display Assembly</span>
+                            <span class="nf-pill-tag nf-tag-emerald" style="font-size:11.5px;">8 in stock</span>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--nf-border);">
+                            <span style="color:var(--nf-text);">CD3217 USB-C Controller IC</span>
+                            <span class="nf-pill-tag nf-tag-amber" style="font-size:11.5px;">Reorder Alert</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bento 4 (7 Cols): Analytics, CRM & Exports -->
+                <div class="nf-bento-card nf-span-7">
+                    <div class="nf-analytics-split">
+                        <div>
+                            <span class="nf-pill-tag nf-tag-emerald">Analytics, CRM &amp; Audit Exports</span>
+                            <h3>Real-time P&amp;L and searchable device history</h3>
+                            <p style="margin-bottom:18px;">
+                                Track monthly revenue against shop expenses, look up past repairs by IMEI or serial number, and export filtered PDF or Excel reports anytime.
+                            </p>
+                            <div class="nf-pay-chips">
+                                <span class="nf-pay-chip" style="color:var(--nf-text-sec);"><i class="bi bi-file-earmark-pdf me-1"></i> PDF Reports</span>
+                                <span class="nf-pay-chip" style="color:var(--nf-text-sec);"><i class="bi bi-file-earmark-excel me-1"></i> Excel Ledgers</span>
+                                <span class="nf-pay-chip" style="color:var(--nf-text-sec);"><i class="bi bi-upc-scan me-1"></i> Serial CRM</span>
+                            </div>
+                        </div>
+
+                        <div class="nf-subsurface" style="padding:20px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                                <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--nf-muted);">Net Shop Velocity</span>
+                                <span class="nf-mono" style="font-size:12px;font-weight:700;color:var(--nf-emerald);">+24.6% MoM</span>
+                            </div>
+                            <div class="nf-mono" style="font-size:26px;font-weight:800;color:var(--nf-text);margin-bottom:12px;">৳3,14,200</div>
+                            <svg viewBox="0 0 260 64" width="100%" height="64" preserveAspectRatio="none">
                                 <defs>
-                                    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stop-color="#6366F1" stop-opacity="0.45" />
+                                    <linearGradient id="nfSpark" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#6366F1" stop-opacity="0.38" />
                                         <stop offset="100%" stop-color="#6366F1" stop-opacity="0" />
                                     </linearGradient>
                                 </defs>
-                                <path d="M0,56 C45,42 70,22 115,34 C155,44 195,14 240,22 C265,26 285,12 300,8 L300,68 L0,68 Z" fill="url(#g1)" />
-                                <path d="M0,56 C45,42 70,22 115,34 C155,44 195,14 240,22 C265,26 285,12 300,8" fill="none" stroke="#6366F1" stroke-width="2.5" />
-                                <path d="M0,62 C55,52 90,46 135,44 C180,42 225,28 300,18" fill="none" stroke="#22D3EE" stroke-width="2" />
+                                <path d="M0,52 C40,46 65,30 105,35 C145,40 175,16 215,20 C238,22 248,10 260,6 L260,64 L0,64 Z" fill="url(#nfSpark)" />
+                                <path d="M0,52 C40,46 65,30 105,35 C145,40 175,16 215,20 C238,22 248,10 260,6" fill="none" stroke="#6366F1" stroke-width="2.5" />
                             </svg>
                         </div>
-                        <div class="preview-table">
-                            <div class="preview-row">
-                                <span class="preview-id">RJ-0138</span>
-                                <span>MacBook Pro M3</span>
-                                <span class="preview-badge b-prog">InProgress</span>
-                            </div>
-                            <div class="preview-row">
-                                <span class="preview-id">RJ-0139</span>
-                                <span>iPhone 15 Pro</span>
-                                <span class="preview-badge b-wait">Parts</span>
-                            </div>
-                            <div class="preview-row">
-                                <span class="preview-id">RJ-0140</span>
-                                <span>Dell XPS 15</span>
-                                <span class="preview-badge b-done">Completed</span>
-                            </div>
-                        </div>
                     </div>
                 </div>
+
             </div>
         </div>
     </section>
 
-    <section class="page-section" id="features">
-        <div class="container">
-            <div class="section-heading">
-                <span class="section-label">Capabilities</span>
-                <h2>Engineered for Modern Repair Operations</h2>
-                <p>Everything your shop needs from intake to final payout in one cohesive interface.</p>
-            </div>
-
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="bi bi-tools"></i></div>
-                    <h3>Repair Ticket Pipeline</h3>
-                    <p>Create repair jobs, inspect ticket metadata in slide-over drawers, assign technicians, and track SLA progress.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="bi bi-bar-chart-line"></i></div>
-                    <h3>Live Financial Analytics</h3>
-                    <p>Monitor revenue vs expenses, payment channel splits, and net profit margins with interactive charts.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="bi bi-people"></i></div>
-                    <h3>Customer &amp; Device CRM</h3>
-                    <p>Maintain complete customer profiles, device serial numbers, and historical repair logs.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="bi bi-credit-card"></i></div>
-                    <h3>Multi-Method Billing</h3>
-                    <p>Accept Cash, bKash, Nagad, Bank Transfer, and Card payments with instant printable receipts.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
-                    <h3>Role-Based Workspaces</h3>
-                    <p>Tailored dashboards for SuperAdmins, Admins, Managers, Receptionists, and Technicians.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon"><i class="bi bi-file-earmark-spreadsheet"></i></div>
-                    <h3>PDF &amp; Excel Exports</h3>
-                    <p>Generate instant operational and financial exports filtered to your exact search criteria.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="page-section" id="workflow">
-        <div class="container">
-            <div class="section-heading">
-                <span class="section-label">Workflow</span>
-                <h2>Five Steps From Intake to Delivery</h2>
-                <p>Structured operational stages keep every technician and front-desk member aligned.</p>
-            </div>
-
-            <div class="workflow-grid">
-                <div class="workflow-step">
-                    <div class="step-number">01</div>
-                    <h3>Check In</h3>
-                    <p>Register customer &amp; device</p>
-                </div>
-                <div class="workflow-step">
-                    <div class="step-number">02</div>
-                    <h3>Log Ticket</h3>
-                    <p>Capture issue &amp; estimate</p>
-                </div>
-                <div class="workflow-step">
-                    <div class="step-number">03</div>
-                    <h3>Assign Tech</h3>
-                    <p>Route to bench specialist</p>
-                </div>
-                <div class="workflow-step">
-                    <div class="step-number">04</div>
-                    <h3>Diagnose &amp; Fix</h3>
-                    <p>Update repair status live</p>
-                </div>
-                <div class="workflow-step">
-                    <div class="step-number">05</div>
-                    <h3>Settle &amp; Deliver</h3>
-                    <p>Collect payment &amp; receipt</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="page-section" id="faq">
-        <div class="container">
-            <div class="section-heading">
-                <span class="section-label">FAQ</span>
-                <h2>Common Questions</h2>
-                <p>Quick answers about deploying NEXFIX in your repair business.</p>
-            </div>
-
-            <div class="faq-list">
-                <details>
-                    <summary>What is NEXFIX?</summary>
-                    <p>NEXFIX is a multi-tenant repair shop management platform built for computer, laptop, and mobile repair businesses to manage customers, devices, repair jobs, staff, and finances.</p>
-                </details>
-                <details>
-                    <summary>Who uses the platform?</summary>
-                    <p>Shop owners (Admins), operations Managers, front-desk Receptionists, and repair Technicians each get a dedicated workspace tailored to their permissions.</p>
-                </details>
-                <details>
-                    <summary>Can I track payments and expenses?</summary>
-                    <p>Yes. NEXFIX tracks Cash, bKash, Nagad, Bank Transfer, and Card settlements alongside business expenses and net profit analytics.</p>
-                </details>
-            </div>
-        </div>
-    </section>
-
-    <section class="cta-section">
-        <div class="container">
-            <h2>Ready to Upgrade Your Repair Operations?</h2>
-            <p>Sign in to your NEXFIX workspace and start managing tickets in real time.</p>
-            <a href="/Account/Login" class="btn btn-primary">
-                Sign In to NEXFIX <i class="bi bi-arrow-right"></i>
-            </a>
-        </div>
-    </section>
-
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
+    <!-- 4. CONNECTED 5-STAGE PIPELINE -->
+    <section class="nf-section-alt" id="workflow">
+        <div class="nf-container">
+            <div class="nf-section-head">
                 <div>
-                    <div class="logo">
-                        <div class="logo-mark"><img src="~/images/nexfix-icon.svg" alt="NEXFIX" width="34" height="34" /></div>
-                        <div>NEXFIX</div>
+                    <span class="nf-badge">End-to-End Pipeline</span>
+                    <h2>How a device moves through NEXFIX.</h2>
+                </div>
+                <p class="nf-section-lead">
+                    Clear handoffs from front desk to repair bench—so no customer device ever goes untracked.
+                </p>
+            </div>
+
+            <div class="nf-pipeline-wrap">
+                <div class="nf-pipeline-rail"></div>
+                <div class="nf-pipeline-grid">
+                    <div class="nf-step-card">
+                        <div class="nf-step-top">
+                            <span class="nf-step-num nf-mono">01</span>
+                            <span class="nf-step-owner">Front Desk</span>
+                        </div>
+                        <h3>Device Intake</h3>
+                        <p>Register customer contact, device model, and serial/IMEI in seconds.</p>
                     </div>
-                    <p class="footer-about">
-                        Modern repair shop management platform for streamlined intake, technician workflows, and financial clarity.
+
+                    <div class="nf-step-card">
+                        <div class="nf-step-top">
+                            <span class="nf-step-num nf-mono">02</span>
+                            <span class="nf-step-owner">Intake Ticket</span>
+                        </div>
+                        <h3>Fault &amp; Estimate</h3>
+                        <p>Capture reported symptoms, SLA priority tier, and upfront cost quote.</p>
+                    </div>
+
+                    <div class="nf-step-card">
+                        <div class="nf-step-top">
+                            <span class="nf-step-num nf-mono">03</span>
+                            <span class="nf-step-owner">Manager</span>
+                        </div>
+                        <h3>Bench Dispatch</h3>
+                        <p>Assign the ticket to the right specialist based on live bench workload.</p>
+                    </div>
+
+                    <div class="nf-step-card">
+                        <div class="nf-step-top">
+                            <span class="nf-step-num nf-mono">04</span>
+                            <span class="nf-step-owner">Technician</span>
+                        </div>
+                        <h3>Parts &amp; Repair</h3>
+                        <p>Log board diagnostics, pull spare parts from SKU stock, and mark QA complete.</p>
+                    </div>
+
+                    <div class="nf-step-card">
+                        <div class="nf-step-top">
+                            <span class="nf-step-num done nf-mono">05</span>
+                            <span class="nf-step-owner" style="color:var(--nf-emerald);">Handover</span>
+                        </div>
+                        <h3>Settle &amp; Receipt</h3>
+                        <p>Collect Cash, bKash, Nagad, or Card payment and print the customer receipt.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. INTERACTIVE ROLE WORKSPACES -->
+    <section class="nf-section" id="workspaces">
+        <div class="nf-container nf-roles-layout">
+            <div>
+                <span class="nf-badge">Role-Scoped Access</span>
+                <h2 style="font-size:clamp(30px,3.2vw,38px);font-weight:800;letter-spacing:-0.025em;line-height:1.15;margin:12px 0;">
+                    Tailored workspaces for every team member.
+                </h2>
+                <p style="font-size:15.5px;color:var(--nf-muted);">
+                    Each staff login opens a focused workspace containing only the tools, queues, and numbers relevant to their role.
+                </p>
+
+                <div class="nf-role-tabs" role="tablist">
+                    <button type="button" class="nf-role-btn active" data-role="admin" onclick="selectNfRole('admin')">
+                        <div>
+                            <div class="nf-role-btn-title">Shop Owner &amp; Admin</div>
+                            <div class="nf-role-btn-sub">Full financial P&amp;L, staff control, inventory &amp; exports</div>
+                        </div>
+                        <span class="nf-mono" style="font-size:12.5px;font-weight:700;color:var(--nf-primary-text);">01 →</span>
+                    </button>
+
+                    <button type="button" class="nf-role-btn" data-role="manager" onclick="selectNfRole('manager')">
+                        <div>
+                            <div class="nf-role-btn-title">Operations Manager</div>
+                            <div class="nf-role-btn-sub">Technician dispatch, delivery queue &amp; stock procurement</div>
+                        </div>
+                        <span class="nf-mono" style="font-size:12.5px;font-weight:700;color:var(--nf-primary-text);">02 →</span>
+                    </button>
+
+                    <button type="button" class="nf-role-btn" data-role="reception" onclick="selectNfRole('reception')">
+                        <div>
+                            <div class="nf-role-btn-title">Front-Desk Receptionist</div>
+                            <div class="nf-role-btn-sub">Rapid customer/device check-in, invoicing &amp; receipts</div>
+                        </div>
+                        <span class="nf-mono" style="font-size:12.5px;font-weight:700;color:var(--nf-primary-text);">03 →</span>
+                    </button>
+
+                    <button type="button" class="nf-role-btn" data-role="tech" onclick="selectNfRole('tech')">
+                        <div>
+                            <div class="nf-role-btn-title">Bench Technician</div>
+                            <div class="nf-role-btn-sub">Distraction-free assigned repair queue &amp; parts usage</div>
+                        </div>
+                        <span class="nf-mono" style="font-size:12.5px;font-weight:700;color:var(--nf-primary-text);">04 →</span>
+                    </button>
+                </div>
+            </div>
+
+            <div style="padding-top:12px;">
+                <div id="nf-role-admin" class="nf-role-pane active nf-role-card">
+                    <div class="nf-role-card-head">
+                        <div>
+                            <div class="nf-mono" style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--nf-primary-text);margin-bottom:4px;">Admin Command Center</div>
+                            <h3 style="font-size:24px;font-weight:800;">Complete operational &amp; financial visibility</h3>
+                        </div>
+                        <span class="nf-pill-tag nf-tag-emerald">Full Access</span>
+                    </div>
+                    <p style="font-size:15.5px;color:var(--nf-text-sec);line-height:1.7;">
+                        Monitor 12-month revenue vs. expense curves, audit Cash, bKash, and Nagad payment ledgers, manage employee accounts, oversee spare-parts valuation, and export PDF/Excel reports in one click.
+                    </p>
+                    <div class="nf-role-checks">
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Live Net Profit &amp; Expense Ledger</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Payment Channel Distribution</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Team Provisioning &amp; Role Control</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Inventory, Suppliers &amp; PO Audit</span></div>
+                    </div>
+                </div>
+
+                <div id="nf-role-manager" class="nf-role-pane nf-role-card">
+                    <div class="nf-role-card-head">
+                        <div>
+                            <div class="nf-mono" style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--nf-cyan);margin-bottom:4px;">Manager Workspace</div>
+                            <h3 style="font-size:24px;font-weight:800;">Keep the repair floor moving on schedule</h3>
+                        </div>
+                        <span class="nf-pill-tag nf-tag-cyan">Floor Operations</span>
+                    </div>
+                    <p style="font-size:15.5px;color:var(--nf-text-sec);line-height:1.7;">
+                        Balance technician workloads, clear bottlenecks on jobs waiting for spare parts, issue supplier purchase orders, and oversee final QA &amp; customer delivery handovers.
+                    </p>
+                    <div class="nf-role-checks">
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Technician Assignment &amp; Re-routing</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Ready-for-Pickup Delivery Queue</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Purchase Orders &amp; Supplier Returns</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Stock Adjustments &amp; Reorder Alerts</span></div>
+                    </div>
+                </div>
+
+                <div id="nf-role-reception" class="nf-role-pane nf-role-card">
+                    <div class="nf-role-card-head">
+                        <div>
+                            <div class="nf-mono" style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--nf-amber);margin-bottom:4px;">Front-Desk Workspace</div>
+                            <h3 style="font-size:24px;font-weight:800;">30-second check-in and instant billing</h3>
+                        </div>
+                        <span class="nf-pill-tag nf-tag-amber">Customer Facing</span>
+                    </div>
+                    <p style="font-size:15.5px;color:var(--nf-text-sec);line-height:1.7;">
+                        Greet customers, look up returning devices by phone or serial number, open clean repair tickets, and settle invoices across Cash, bKash, Nagad, Bank, or Card without seeing sensitive owner P&amp;L data.
+                    </p>
+                    <div class="nf-role-checks">
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Rapid Customer &amp; Device Check-In</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Live Ticket Status Lookup</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Multi-Channel Payment Collection</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Instant Printable Customer Receipts</span></div>
+                    </div>
+                </div>
+
+                <div id="nf-role-tech" class="nf-role-pane nf-role-card">
+                    <div class="nf-role-card-head">
+                        <div>
+                            <div class="nf-mono" style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--nf-emerald);margin-bottom:4px;">Technician Workbench</div>
+                            <h3 style="font-size:24px;font-weight:800;">Pure focus on diagnostics and hardware</h3>
+                        </div>
+                        <span class="nf-pill-tag nf-tag-emerald">Bench Queue</span>
+                    </div>
+                    <p style="font-size:15.5px;color:var(--nf-text-sec);line-height:1.7;">
+                        Technicians view only their assigned devices—logging board-level diagnostic notes, recording spare parts consumed from inventory, and updating repair progress cleanly.
+                    </p>
+                    <div class="nf-role-checks">
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Personal Assigned Bench Queue</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Diagnostic &amp; Repair Notes Logging</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>Direct Spare-Part Allocation</span></div>
+                        <div class="nf-role-check"><i class="bi bi-check-circle-fill"></i><span>1-Click Status Progression</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. CLEAN 2-COLUMN FAQ -->
+    <section class="nf-section-alt" id="faq">
+        <div class="nf-container nf-faq-layout">
+            <div>
+                <span class="nf-badge">FAQ</span>
+                <h2 style="font-size:clamp(30px,3.2vw,38px);font-weight:800;letter-spacing:-0.025em;line-height:1.15;margin:12px 0;">
+                    Frequently asked questions.
+                </h2>
+                <p style="font-size:15.5px;color:var(--nf-muted);">
+                    Everything you need to know about running your repair shop on NEXFIX.
+                </p>
+            </div>
+
+            <div class="nf-faq-list">
+                <details class="nf-faq-item" open>
+                    <summary>
+                        <span>Does NEXFIX support multiple repair companies or branches?</span>
+                        <span class="nf-faq-plus">+</span>
+                    </summary>
+                    <p>
+                        Yes. NEXFIX runs on a multi-tenant architecture where SuperAdmins can provision isolated shop workspaces while each company's tickets, customers, inventory, and financials remain completely private.
+                    </p>
+                </details>
+
+                <details class="nf-faq-item">
+                    <summary>
+                        <span>How does spare-parts stock connect to repair tickets?</span>
+                        <span class="nf-faq-plus">+</span>
+                    </summary>
+                    <p>
+                        When a technician or manager attaches a spare part to a repair job, NEXFIX automatically deducts the quantity from warehouse inventory, records an auditable stock ledger entry, and updates reorder alerts.
+                    </p>
+                </details>
+
+                <details class="nf-faq-item">
+                    <summary>
+                        <span>Does Dark or Light mode sync across the entire platform?</span>
+                        <span class="nf-faq-plus">+</span>
+                    </summary>
+                    <p>
+                        Yes. Switching between Obsidian Dark and Daylight Light on this page updates the shared theme setting used across Sign In and every role dashboard.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. BOTTOM CONVERSION BANNER -->
+    <section style="padding:84px 0 68px;">
+        <div class="nf-container">
+            <div class="nf-cta-banner">
+                <div style="max-width:580px;">
+                    <span class="nf-badge">Ready When You Are</span>
+                    <h2>Bring calm precision to your repair bench.</h2>
+                    <p style="font-size:16px;color:var(--nf-muted);">
+                        Sign in to your role workspace to manage live tickets, spare-parts inventory, and shop settlements.
                     </p>
                 </div>
 
                 <div>
-                    <h4>Platform</h4>
-                    <div class="footer-links">
-                        <a href="/">Home</a>
-                        <a href="#features">Features</a>
-                        <a href="#workflow">Workflow</a>
-                        <a href="#faq">FAQ</a>
+                    <a href="@workspaceUrl" class="nf-btn-primary">
+                        <span>@(isSignedIn ? "Go to My Workspace" : "Sign In to Workspace")</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. STRUCTURED FOOTER -->
+    <footer class="nf-footer">
+        <div class="nf-container">
+            <div class="nf-footer-grid">
+                <div>
+                    <a href="#top" class="nf-logo" style="margin-bottom:14px;">
+                        <img src="~/images/nexfix-icon.svg" asp-append-version="true" alt="NEXFIX" width="34" height="34" />
+                        <span>NEXFIX</span>
+                    </a>
+                    <p style="font-size:14.5px;color:var(--nf-muted);max-width:360px;line-height:1.65;">
+                        Modern multi-tenant repair operations platform for computer, laptop, and smartphone service teams.
+                    </p>
+                </div>
+
+                <div>
+                    <div class="nf-footer-title">Platform</div>
+                    <div class="nf-footer-links">
+                        <a href="#capabilities">Ticket Pipeline</a>
+                        <a href="#capabilities">Parts Inventory</a>
+                        <a href="#capabilities">Multi-Channel POS</a>
+                        <a href="#workflow">5-Step Workflow</a>
+                        <a href="#workspaces">Role Workspaces</a>
+                        <a href="#faq">Common Questions</a>
                     </div>
                 </div>
 
                 <div>
-                    <h4>Workspace</h4>
-                    <div class="footer-links">
-                        <a href="/Account/Login">Sign In</a>
+                    <div class="nf-footer-title">Workspace Access</div>
+                    <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px;">
+                        <a href="@workspaceUrl" style="font-weight:700;color:var(--nf-primary-text);">
+                            @(isSignedIn ? "Open Active Workspace →" : "Staff & Admin Sign In →")
+                        </a>
+                        <span style="font-size:13px;color:var(--nf-subtle);">Synced Obsidian Dark &amp; Daylight Light</span>
                     </div>
                 </div>
             </div>
 
-            <div class="copyright">
-                © @DateTime.Now.Year NEXFIX Platform. All rights reserved.
+            <div class="nf-footer-bottom">
+                <span>© @DateTime.Now.Year NEXFIX Platform. All rights reserved.</span>
+                <span class="nf-mono">Intake · Diagnostics · Inventory · Billing · Analytics</span>
             </div>
         </div>
     </footer>
+
+    <script>
+        (function () {
+            var THEME_KEY = "nexfix_theme";
+            var btn = document.getElementById("nfThemeToggle");
+
+            function syncIcon(theme) {
+                if (!btn) return;
+                var icon = btn.querySelector("i");
+                if (icon) {
+                    icon.className = theme === "dark" ? "bi bi-sun" : "bi bi-moon-stars";
+                }
+                btn.setAttribute("title", theme === "dark" ? "Switch to Daylight Light Mode" : "Switch to Obsidian Dark Mode");
+            }
+
+            var current = document.documentElement.getAttribute("data-theme") || "dark";
+            syncIcon(current);
+
+            if (btn) {
+                btn.addEventListener("click", function () {
+                    var active = document.documentElement.getAttribute("data-theme") || "dark";
+                    var next = active === "dark" ? "light" : "dark";
+                    document.documentElement.setAttribute("data-theme", next);
+                    try { localStorage.setItem(THEME_KEY, next); } catch (e) { }
+                    syncIcon(next);
+                });
+            }
+        })();
+
+        function selectNfRole(role) {
+            var roles = ["admin", "manager", "reception", "tech"];
+            for (var i = 0; i < roles.length; i++) {
+                var r = roles[i];
+                var pane = document.getElementById("nf-role-" + r);
+                if (pane) pane.classList.toggle("active", r === role);
+            }
+            var buttons = document.querySelectorAll(".nf-role-btn");
+            for (var j = 0; j < buttons.length; j++) {
+                buttons[j].classList.toggle("active", buttons[j].getAttribute("data-role") === role);
+            }
+        }
+    </script>
 </body>
 </html>

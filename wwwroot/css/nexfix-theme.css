@@ -51,14 +51,14 @@
     --nf-table-head: #151926;
     --nf-row-hover: #1C2233;
 
-    --nf-radius: 9px;
-    --nf-radius-lg: 12px;
+    --nf-radius: 10px;
+    --nf-radius-lg: 14px;
     --nf-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
     --nf-shadow-lg: 0 14px 38px rgba(0, 0, 0, 0.45);
 
-    --nf-sidebar-width: 80px;
-    --nf-sidebar-expanded: 214px;
-    --nf-topbar-height: 56px;
+    --nf-sidebar-width: 92px;
+    --nf-sidebar-expanded: 240px;
+    --nf-topbar-height: 64px;
 
     color-scheme: dark;
 }
@@ -113,9 +113,9 @@
     --nf-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
     --nf-shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.10);
 
-    --nf-sidebar-width: 80px;
-    --nf-sidebar-expanded: 214px;
-    --nf-topbar-height: 56px;
+    --nf-sidebar-width: 92px;
+    --nf-sidebar-expanded: 240px;
+    --nf-topbar-height: 64px;
 
     color-scheme: light;
 }
@@ -126,7 +126,7 @@
 
 html {
     min-height: 100%;
-    font-size: 13.5px !important;
+    font-size: 16px !important;
 }
 
 body.nf-body {
@@ -135,8 +135,8 @@ body.nf-body {
     background: var(--nf-bg);
     color: var(--nf-text);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 14.5px;
+    line-height: 1.55;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
 }
@@ -222,9 +222,9 @@ body.nf-sidebar-expanded .nf-sidebar-brand {
 }
 
 .nf-brand-mark {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -232,15 +232,15 @@ body.nf-sidebar-expanded .nf-sidebar-brand {
 
 .nf-brand-mark img,
 .nf-brand-mark svg {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
     display: block;
     filter: drop-shadow(0 4px 14px rgba(99, 102, 241, 0.28));
 }
 
 .nf-brand-text {
     color: #FFFFFF;
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 800;
     letter-spacing: 0.08em;
     white-space: nowrap;
@@ -283,27 +283,27 @@ body.nf-sidebar-expanded .nf-brand-text {
 
 .nf-sidebar-nav {
     flex: 1;
-    padding: 12px 8px;
+    padding: 14px 9px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
 }
 
 .nf-nav-item,
 .nf-sidebar-btn {
     width: 100%;
-    min-height: 54px;
+    min-height: 58px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 7px 4px;
-    border-radius: 10px;
+    gap: 5px;
+    padding: 8px 4px;
+    border-radius: 11px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.02);
     color: #94A3B8;
-    font-size: 9.5px;
+    font-size: 11px;
     font-weight: 600;
     text-align: center;
     text-decoration: none;
@@ -316,7 +316,7 @@ body.nf-sidebar-expanded .nf-brand-text {
 
 .nf-nav-item i,
 .nf-sidebar-btn i {
-    font-size: 17px;
+    font-size: 19px;
     line-height: 1;
     flex-shrink: 0;
 }
@@ -347,19 +347,19 @@ body.nf-sidebar-expanded .nf-brand-text {
 
 body.nf-sidebar-expanded .nf-nav-item,
 body.nf-sidebar-expanded .nf-sidebar-btn {
-    min-height: 40px;
+    min-height: 44px;
     flex-direction: row;
     justify-content: flex-start;
-    gap: 11px;
-    padding: 8px 12px;
-    font-size: 12.5px;
+    gap: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
     text-align: left;
 }
 
 body.nf-sidebar-expanded .nf-nav-item i,
 body.nf-sidebar-expanded .nf-sidebar-btn i {
-    font-size: 16px;
-    width: 18px;
+    font-size: 18px;
+    width: 20px;
     text-align: center;
 }
 
@@ -399,21 +399,21 @@ body.nf-sidebar-expanded .nf-main-wrap {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 0 24px;
+    gap: 18px;
+    padding: 0 32px;
 }
 
 .nf-topbar-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     min-width: 0;
 }
 
 .nf-icon-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
     border: 1px solid var(--nf-border);
     background: var(--nf-surface);
     color: var(--nf-text-secondary);
@@ -422,7 +422,7 @@ body.nf-sidebar-expanded .nf-main-wrap {
     justify-content: center;
     cursor: pointer;
     transition: all 0.18s ease;
-    font-size: 15px;
+    font-size: 17px;
     flex-shrink: 0;
 }
 
@@ -435,20 +435,20 @@ body.nf-sidebar-expanded .nf-main-wrap {
 .nf-workspace-pill {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 4px 11px;
+    gap: 8px;
+    padding: 6px 14px;
     border-radius: 999px;
     background: var(--nf-surface);
     border: 1px solid var(--nf-border);
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--nf-text-secondary);
     white-space: nowrap;
 }
 
 .nf-workspace-dot {
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--nf-success);
     box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
@@ -457,18 +457,18 @@ body.nf-sidebar-expanded .nf-main-wrap {
 /* Command Search Trigger */
 .nf-cmd-trigger {
     flex: 1;
-    max-width: 400px;
-    height: 34px;
+    max-width: 480px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 0 12px;
-    border-radius: 9px;
+    gap: 12px;
+    padding: 0 15px;
+    border-radius: 10px;
     background: var(--nf-surface);
     border: 1px solid var(--nf-border);
     color: var(--nf-muted);
-    font-size: 12.5px;
+    font-size: 13.5px;
     cursor: pointer;
     transition: all 0.18s ease;
 }
@@ -492,12 +492,12 @@ body.nf-sidebar-expanded .nf-main-wrap {
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    padding: 1px 6px;
-    border-radius: 5px;
+    padding: 2px 8px;
+    border-radius: 6px;
     background: var(--nf-surface-2);
     border: 1px solid var(--nf-border);
     color: var(--nf-muted);
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 600;
     font-family: 'JetBrains Mono', monospace;
     flex-shrink: 0;
@@ -506,20 +506,20 @@ body.nf-sidebar-expanded .nf-main-wrap {
 .nf-topbar-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-shrink: 0;
 }
 
 .nf-cta-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 34px;
-    padding: 0 13px;
-    border-radius: 9px;
+    gap: 7px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
     background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
     color: #FFFFFF !important;
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 600;
     border: none;
     box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28);
@@ -537,15 +537,15 @@ body.nf-sidebar-expanded .nf-main-wrap {
 .btn-clear {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     background: var(--nf-surface-2);
     border: 1px solid var(--nf-border-strong);
     color: var(--nf-text);
-    min-height: 36px;
-    padding: 6px 13px;
-    font-size: 12.5px;
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 13.5px;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 10px;
     text-decoration: none;
     transition: all 0.16s ease;
 }
@@ -559,9 +559,9 @@ body.nf-sidebar-expanded .nf-main-wrap {
 .nf-user-pill {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    height: 34px;
-    padding: 3px 10px 3px 4px;
+    gap: 10px;
+    height: 40px;
+    padding: 4px 13px 4px 5px;
     border-radius: 999px;
     background: var(--nf-surface);
     border: 1px solid var(--nf-border);
@@ -576,12 +576,12 @@ body.nf-sidebar-expanded .nf-main-wrap {
 }
 
 .nf-avatar {
-    width: 26px;
-    height: 26px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     background: linear-gradient(135deg, #6366F1, #22D3EE);
     color: #FFFFFF;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -592,18 +592,18 @@ body.nf-sidebar-expanded .nf-main-wrap {
 .nf-user-meta {
     display: flex;
     flex-direction: column;
-    line-height: 1.15;
+    line-height: 1.2;
     text-align: left;
 }
 
 .nf-user-name {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--nf-text);
 }
 
 .nf-user-role {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--nf-cyan);
     font-weight: 600;
 }
@@ -611,18 +611,18 @@ body.nf-sidebar-expanded .nf-main-wrap {
 /* Page Content & Footer */
 .nf-content {
     flex: 1;
-    padding: 18px 22px 28px;
+    padding: 26px 32px 38px;
     width: 100%;
-    max-width: 1520px;
+    max-width: 1840px;
     margin: 0 auto;
 }
 
 .nf-footer {
     border-top: 1px solid var(--nf-border);
     background: var(--nf-bg-elevated);
-    padding: 11px 22px;
+    padding: 14px 32px;
     color: var(--nf-subtle);
-    font-size: 11.5px;
+    font-size: 12.5px;
 }
 
 /* ==========================================================================
@@ -645,7 +645,7 @@ body.nf-sidebar-expanded .nf-main-wrap {
     background: var(--nf-surface);
     border: 1px solid var(--nf-border);
     border-radius: var(--nf-radius-lg);
-    padding: 16px 18px;
+    padding: 20px 22px;
     height: 100%;
     position: relative;
     overflow: hidden;
@@ -674,11 +674,11 @@ body.nf-sidebar-expanded .nf-main-wrap {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
 
 .nf-kpi-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -688,10 +688,10 @@ body.nf-sidebar-expanded .nf-main-wrap {
 .nf-kpi-badge {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
+    gap: 5px;
+    padding: 3px 10px;
     border-radius: 999px;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -721,17 +721,17 @@ body.nf-sidebar-expanded .nf-main-wrap {
 [data-theme="light"] .nf-val-cyan { color: #0891B2 !important; }
 
 .nf-kpi-value {
-    font-size: 23px;
+    font-size: 30px;
     font-weight: 800;
-    letter-spacing: -0.6px;
+    letter-spacing: -0.8px;
     color: var(--nf-text);
     line-height: 1.15;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
 }
 
 .nf-kpi-sub {
-    font-size: 11.5px;
-    color: var(--nf-subtle);
+    font-size: 13px;
+    color: var(--nf-muted);
 }
 
 /* Unified Directory / Workspace Page Pattern */
@@ -740,21 +740,21 @@ body.nf-sidebar-expanded .nf-main-wrap {
     justify-content: space-between;
     align-items: flex-end;
     flex-wrap: wrap;
-    gap: 14px;
-    margin-bottom: 18px;
+    gap: 16px;
+    margin-bottom: 22px;
 }
 
 .nf-page-title {
-    font-size: 20px;
+    font-size: 26px;
     font-weight: 800;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.6px;
     color: var(--nf-text);
-    margin: 0 0 2px;
+    margin: 0 0 4px;
 }
 
 .nf-page-sub {
     color: var(--nf-muted);
-    font-size: 12.5px;
+    font-size: 14px;
     margin: 0;
 }
 
@@ -767,18 +767,18 @@ body.nf-sidebar-expanded .nf-main-wrap {
 }
 
 .nf-workspace-toolbar {
-    padding: 13px 16px;
+    padding: 16px 20px;
     border-bottom: 1px solid var(--nf-border);
     background: var(--nf-surface-2);
 }
 
 .nf-workspace-body {
-    padding: 14px 16px;
+    padding: 18px 20px;
 }
 
 /* Unified Entry / Create / Edit Form System */
 .nf-entry-wrap {
-    max-width: 900px;
+    max-width: 1040px;
     margin: 0 auto;
 }
 
@@ -791,40 +791,40 @@ body.nf-sidebar-expanded .nf-main-wrap {
 }
 
 .nf-entry-header {
-    padding: 15px 20px;
+    padding: 18px 24px;
     border-bottom: 1px solid var(--nf-border);
     background: var(--nf-surface-2);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
 }
 
 .nf-entry-header h5 {
-    font-size: 14.5px;
+    font-size: 16.5px;
     font-weight: 700;
     color: var(--nf-text);
-    margin: 0 0 2px;
+    margin: 0 0 3px;
 }
 
 .nf-entry-header p {
-    font-size: 12px;
+    font-size: 13.5px;
     color: var(--nf-muted);
     margin: 0;
 }
 
 .nf-entry-icon {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    border-radius: 10px;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 11px;
     background: var(--nf-primary-soft);
     border: 1px solid var(--nf-primary-border);
     color: #818CF8;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
+    font-size: 19px;
 }
 
 [data-theme="light"] .nf-entry-icon {
@@ -832,16 +832,16 @@ body.nf-sidebar-expanded .nf-main-wrap {
 }
 
 .nf-entry-body {
-    padding: 20px;
+    padding: 24px;
 }
 
 .nf-entry-section-title {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--nf-muted);
-    margin-bottom: 14px;
+    margin-bottom: 16px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -860,18 +860,18 @@ body.nf-sidebar-expanded .nf-main-wrap {
 
 .nf-field-hint {
     color: var(--nf-subtle);
-    font-size: 11.5px;
-    margin-top: 5px;
+    font-size: 12.5px;
+    margin-top: 6px;
     line-height: 1.45;
 }
 
 .nf-callout {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    font-size: 12px;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 11px;
+    font-size: 13.5px;
     line-height: 1.55;
     background: var(--nf-primary-soft);
     border: 1px solid var(--nf-primary-border);
@@ -944,12 +944,12 @@ body.nf-sidebar-expanded .nf-main-wrap {
 }
 
 .nf-chip {
-    padding: 5px 12px;
+    padding: 7px 15px;
     border-radius: 999px;
     border: 1px solid var(--nf-border);
     background: var(--nf-surface-2);
     color: var(--nf-muted);
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.16s ease;
@@ -975,9 +975,9 @@ body.nf-sidebar-expanded .nf-main-wrap {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 999px;
-    font-size: 11.5px;
+    font-size: 12.5px;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -1008,10 +1008,10 @@ body.nf-sidebar-expanded .nf-main-wrap {
 .priority-badge {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
+    gap: 6px;
+    padding: 5px 12px;
     border-radius: 999px;
-    font-size: 11.5px;
+    font-size: 12.5px;
     font-weight: 600;
     line-height: 1.25;
     white-space: nowrap;
@@ -1165,7 +1165,7 @@ body.nf-sidebar-expanded .nf-main-wrap {
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(440px, 100vw);
+    width: min(500px, 100vw);
     background: var(--nf-surface);
     border-left: 1px solid var(--nf-border-strong);
     box-shadow: -16px 0 48px rgba(0, 0, 0, 0.45);
@@ -1277,7 +1277,7 @@ body.nf-sidebar-expanded .nf-main-wrap {
    ========================================================================== */
 
 .nf-detail-wrap {
-    max-width: 1140px;
+    max-width: 1320px;
     margin: 0 auto;
 }
 
@@ -1285,14 +1285,14 @@ body.nf-sidebar-expanded .nf-main-wrap {
     background: linear-gradient(135deg, #161B2E 0%, #1C2340 55%, #16243D 100%);
     border: 1px solid var(--nf-primary-border);
     border-radius: var(--nf-radius-lg);
-    padding: 20px 22px;
+    padding: 24px 26px;
     color: #F8FAFC;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 18px;
+    gap: 18px;
+    margin-bottom: 22px;
     box-shadow: var(--nf-shadow);
 }
 
@@ -1302,7 +1302,7 @@ body.nf-sidebar-expanded .nf-main-wrap {
 }
 
 .nf-hero-eyebrow {
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -1311,31 +1311,31 @@ body.nf-sidebar-expanded .nf-main-wrap {
 }
 
 .nf-hero-title {
-    font-size: 21px;
+    font-size: 25px;
     font-weight: 800;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.5px;
     color: #FFFFFF;
     margin: 0;
 }
 
 .nf-hero-sub {
-    font-size: 12px;
+    font-size: 13.5px;
     color: #CBD5E1;
-    margin-top: 4px;
+    margin-top: 5px;
 }
 
 .nf-hero-avatar {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    border-radius: 12px;
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    border-radius: 13px;
     background: rgba(255, 255, 255, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.20);
     color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
 }
 
@@ -1349,17 +1349,17 @@ body.nf-sidebar-expanded .nf-main-wrap {
 }
 
 .nf-detail-card-head {
-    padding: 13px 18px;
+    padding: 15px 22px;
     border-bottom: 1px solid var(--nf-border);
     background: var(--nf-surface-2);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
 }
 
 .nf-detail-card-head h6 {
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--nf-text);
     margin: 0;
@@ -1373,12 +1373,12 @@ body.nf-sidebar-expanded .nf-main-wrap {
 }
 
 .nf-detail-card-head > span:not(.nf-pill):not(.fs-6):not(.fs-5) {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--nf-muted);
 }
 
 .nf-detail-card-body {
-    padding: 16px 18px;
+    padding: 20px 22px;
 }
 
 .nf-kv-grid {
@@ -1399,7 +1399,7 @@ body.nf-sidebar-expanded .nf-main-wrap {
 }
 
 .nf-kv-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1407,7 +1407,7 @@ body.nf-sidebar-expanded .nf-main-wrap {
 }
 
 .nf-kv-value {
-    font-size: 13px;
+    font-size: 14.5px;
     font-weight: 600;
     color: var(--nf-text);
     word-break: break-word;
@@ -1422,9 +1422,9 @@ body.nf-sidebar-expanded .nf-main-wrap {
 .nf-prose-box {
     background: var(--nf-surface-2);
     border: 1px solid var(--nf-border);
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 13px;
+    border-radius: 11px;
+    padding: 14px 16px;
+    font-size: 14.5px;
     line-height: 1.6;
     color: var(--nf-text-secondary);
     white-space: pre-wrap;
